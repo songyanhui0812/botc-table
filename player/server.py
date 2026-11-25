@@ -182,7 +182,17 @@ PLAYER_PAGE = """<!doctype html>
     display:grid; place-items:center; transition: transform .22s, box-shadow .22s;
   }
   .draw-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.28); }
-  .draw-card.picked { animation: cardFlip .72s ease-in forwards; }
+  .draw-card { animation: dealIn .55s cubic-bezier(.2,.8,.3,1.2) backwards; }
+  .draw-card.picked { animation: cardZoom .75s ease-in forwards; }
+  @keyframes dealIn {
+    from { opacity:0; transform: translateY(46px) rotate(var(--r, 0deg)) scale(.65); }
+    to { opacity:1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
+  }
+  @keyframes cardZoom {
+    0% { transform: translateY(0) rotate(var(--r,0deg)) scale(1); }
+    55% { transform: translateY(-10px) rotate(12deg) scale(1.35); }
+    100% { transform: translateY(0) rotate(24deg) scale(2.4); opacity:0; }
+  }
   .draw-grid.dimmed .draw-card:not(.picked) { opacity:.22; transform: scale(.94); }
   @keyframes cardFlip {
     0% { transform: rotateY(0) scale(1); }
@@ -190,6 +200,23 @@ PLAYER_PAGE = """<!doctype html>
     55% { transform: rotateY(90deg) scale(1.08); }
     100% { transform: rotateY(180deg) scale(1.14); opacity:0; }
   }
+  .fullcard {
+    position: fixed; inset: 0; z-index: 100; padding: 20px;
+    background: rgba(20, 16, 12, .94); display: grid; place-items: center;
+  }
+  .fullcard[hidden] { display: none; }
+  .fc-inner {
+    width: min(520px, 92vw); background: var(--panel); border-radius: 22px;
+    padding: 26px 24px 22px; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.45);
+    animation: zoomIn .5s cubic-bezier(.2,.8,.3,1.15);
+  }
+  @keyframes zoomIn { from { opacity:0; transform: scale(.55) rotate(10deg); } to { opacity:1; transform:none; } }
+  .fc-seat { color: var(--muted); font-size: 15px; letter-spacing:.12em; }
+  .fc-identity { display:flex; align-items:center; justify-content:center; gap:12px; margin:16px 0 0; font-size: 20px; color: var(--muted); }
+  .fc-identity .role-icon { width: 84px; height: 84px; border-radius: 18px; }
+  .fc-name { font-size: 40px; color: var(--ink); }
+  .fc-ability { margin-top: 18px; padding: 14px 16px; background:#faf5ea; border:1px dashed var(--line); border-radius:12px; font-size:14px; line-height:1.9; text-align:left; }
+  .fc-confirm { margin-top: 18px; width: 100%; font: inherit; font-size: 16px; padding: 13px 0; border: 0; border-radius: 12px; background: var(--ink); color: #fff8ea; cursor: pointer; }
   .role-card-enter { animation: roleIn .6s ease-out; }
   @keyframes roleIn { from { opacity:0; transform: translateY(16px) scale(.96); } to { opacity:1; transform:none; } }
 
@@ -252,6 +279,15 @@ PLAYER_PAGE = """<!doctype html>
   <div class="card draw" id="drawCard" hidden>
     <div class="draw-title">从下面选一张身份牌</div>
     <div class="draw-grid" id="drawGrid"></div>
+  </div>
+
+  <div class="fullcard" id="fullCard" hidden>
+    <div class="fc-inner">
+      <div class="fc-seat" id="fcSeat"></div>
+      <div class="fc-identity" id="fcIdentity"></div>
+      <div class="fc-ability" id="fcAbility"></div>
+      <button class="fc-confirm" id="fcConfirm">确认，开始游戏</button>
+    </div>
   </div>
 
   <div class="card board" id="boardCard" hidden>
@@ -318,6 +354,7 @@ async function join(seat) {
 }
 
 let drawBusy = false;
+let lastMe = null;
 
 function showDraw(me) {
   $('drawCard').hidden = false;
@@ -326,29 +363,50 @@ function showDraw(me) {
   const count = (me.board && me.board.players) || (lobby && lobby.seats && lobby.seats.length) || 8;
   const grid = $('drawGrid');
   grid.classList.remove('dimmed');
-  grid.innerHTML = Array.from({ length: count }, (_, i) => `<button class="draw-card" data-card="${i}">?</button>`).join('');
+  grid.innerHTML = Array.from({ length: count }, (_, i) => {
+    const spread = (i - (count - 1) / 2) * 6;      // 扇形角度
+    const delay = i * 70;                           // 依次发出的节奏
+    return `<button class="draw-card" data-card="${i}"
+      style="--r:${spread}deg; animation-delay:${delay}ms">?</button>`;
+  }).join('');
   grid.querySelectorAll('[data-card]').forEach(card => {
     card.addEventListener('click', () => pickCard(card, grid));
   });
 }
 
-async function pickCard(card, grid) {
+function pickCard(card, grid) {
   if (drawBusy) return;
   drawBusy = true;
   grid.classList.add('dimmed');
   card.classList.add('picked');
-  setTimeout(async () => {
-    try {
-      await api('/api/reveal', { token });
-    } catch (e) { /* 忽略，下一次轮询会刷新 */ }
-    drawBusy = false;
-    $('drawCard').hidden = true;
-    const role = $('roleCard');
-    role.hidden = false;
-    role.classList.add('role-card-enter');
-    setTimeout(() => role.classList.remove('role-card-enter'), 700);
-    await tick();
-  }, 700);
+  const me = lastMe;
+  setTimeout(() => {
+    showFullCard(me);
+  }, 780);
+}
+
+function showFullCard(me) {
+  const info = (me && me.roleInfo) || {};
+  $('fcSeat').textContent = me ? `（${me.seat}）号` : '';
+  const icon = me && me.icon
+    ? `<img class="role-icon" src="${esc(me.icon)}" alt="">`
+    : `<span class="role-icon fallback">${esc(((me && me.role) || '?').slice(0, 1))}</span>`;
+  $('fcIdentity').innerHTML = `你的身份是 ${icon}<span class="fc-name">${esc((me && me.role) || '')}</span>`;
+  $('fcAbility').textContent = info.a || '（这个角色没有能力文本）';
+  $('fullCard').hidden = false;
+}
+
+async function confirmReveal() {
+  if (!drawBusy) return;
+  $('fcConfirm').disabled = true;
+  try { await api('/api/reveal', { token }); } catch (e) { /* 轮询兜底 */ }
+  drawBusy = false;
+  $('fullCard').hidden = true;
+  const role = $('roleCard');
+  role.hidden = false;
+  role.classList.add('role-card-enter');
+  setTimeout(() => role.classList.remove('role-card-enter'), 700);
+  await tick();
 }
 
 async function renderMe() {
@@ -356,6 +414,7 @@ async function renderMe() {
   const me = await api('/api/me?token=' + encodeURIComponent(token));
   if (!me.active) { token = ''; localStorage.removeItem(TOKEN_KEY); mySeat = null; return; }
   mySeat = me.seat;
+  lastMe = me;
   $('scriptLine').hidden = !!me.started;
   if (me.started && me.role && !me.revealed) {
     showDraw(me);
@@ -364,6 +423,7 @@ async function renderMe() {
   $('drawCard').hidden = true;
   if (!me.started || !me.role) { $('roleCard').hidden = true; $('boardCard').hidden = true; return; }
   const info = me.roleInfo || {};
+  lastMe = me;
   $('roleCard').hidden = false;
   $('mySeat').textContent = me.seat + '号位';
   const icon = me.icon
@@ -404,6 +464,8 @@ function renderBoard(board, myRole) {
           <div class="ra">${esc(row.a || '')}</div></div>
         </div>`).join('')}</div></div>`).join('');
 }
+
+document.getElementById('fcConfirm').addEventListener('click', confirmReveal);
 
 async function tick() {
   lobby = await api('/api/lobby');
