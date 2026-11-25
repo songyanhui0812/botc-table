@@ -268,7 +268,7 @@
   }
   .pad.pad-full .pad-body { grid-template-columns: 260px minmax(0, 1fr); }
   .pad.pad-full .pad-chips { max-height: none; }
-  .pad.pad-full .pad-text { min-height: 60vh; font-size: 16px; }
+  .pad.pad-full .pad-text { min-height: 0; }
   .pad.chips-collapsed .pad-body { grid-template-columns: minmax(0, 1fr); }
   .pad.chips-collapsed .pad-chips { display: none; }
   .pad-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -284,9 +284,12 @@
     padding: 3px 9px; font-size: 12px; color: var(--ink); cursor: pointer; text-align: left;
   }
   .pad-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .pad-text-wrap { display: flex; align-items: center; justify-content: center; min-height: 200px; }
+  .pad.pad-full .pad-text-wrap { min-height: 58vh; }
   .pad-text {
-    width: 100%; min-height: 132px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.8;
+    width: 100%; min-height: 132px; resize: none; font: inherit; font-size: 18px; line-height: 1.8;
     padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    text-align: center; overflow: hidden; display: block;
   }
   .pad-text:focus { outline: none; border-color: var(--gold); }
   .pad-empty { font-size: 11px; color: #c0b39c; padding: 2px 0; }
@@ -670,6 +673,9 @@
         <h2>话术板</h2>
         <span class="pad-sub">点左侧关键词插入，用来唤醒玩家 / 给玩家发信息</span>
         <div class="pad-actions">
+          <button class="btn small" id="padFontMinus" title="字号减小">A−</button>
+          <button class="btn small" id="padFontPlus" title="字号增大">A＋</button>
+          <button class="btn small" id="padBreak" title="插入换行">换行</button>
           <button class="btn small" id="padChipsToggle">隐藏关键词</button>
           <button class="btn small" id="padSave">保存</button>
           <button class="btn small" id="padFull">全屏</button>
@@ -680,7 +686,9 @@
       </div>
       <div class="pad-body">
         <div class="pad-chips" id="padChips"></div>
-        <textarea class="pad-text" id="padText" placeholder="在这里打字，或点左侧关键词快速插入…"></textarea>
+        <div class="pad-text-wrap">
+          <textarea class="pad-text" id="padText" placeholder="在这里打字，或点左侧关键词快速插入…"></textarea>
+        </div>
       </div>
     </section>
       <section class="card jinxbox" id="jinxBox" hidden></section>
@@ -775,6 +783,7 @@ function blank() {
     pad: '',                           // 话术板草稿（自动保存）
     padShown: true,
     padFull: false,
+  padSize: 18,
     padChips: true,                    // 话术板左侧关键词是否展开
     padSaved: [],                      // 本局保存的话术
     bluffs: [null, null, null],        // 恶魔伪装：给恶魔的三个不在场角色
@@ -805,6 +814,7 @@ function load() {
     parsed.pad = typeof parsed.pad === 'string' ? parsed.pad : '';
     parsed.padShown = parsed.padShown !== false;
     parsed.padFull = parsed.padFull === true;
+  parsed.padSize = Number(parsed.padSize) > 0 ? Number(parsed.padSize) : 18;
     parsed.padChips = parsed.padChips !== false;
     parsed.padSaved = Array.isArray(parsed.padSaved) ? parsed.padSaved : [];
     parsed.bluffs = Array.isArray(parsed.bluffs) ? parsed.bluffs.slice(0, 3) : [null, null, null];
@@ -1839,6 +1849,8 @@ function renderPad() {
   if (text.value !== (state.pad || '')) text.value = state.pad || '';
 
   card.classList.toggle('pad-full', !!state.padFull);
+  fitPad();
+  setTimeout(fitPad, 50);
   document.getElementById('padFull').textContent = state.padFull ? '退出全屏' : '全屏';
   card.classList.toggle('chips-collapsed', !state.padChips);
   document.getElementById('padChipsToggle').textContent = state.padChips ? '隐藏关键词' : '显示关键词';
@@ -1876,19 +1888,29 @@ function renderPad() {
 }
 
 // 在光标处插入关键词，保留已有草稿
-function insertPad(text) {
+function insertPad(text, raw = false) {
   const el = document.getElementById('padText');
   const start = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
   const end = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
   const before = el.value.slice(0, start);
   const after = el.value.slice(end);
-  const glue = before && !/[\s\n（(]$/.test(before) ? ' ' : '';
+  const glue = (!raw && before && !/[\s\n（(]$/.test(before)) ? ' ' : '';
   el.value = before + glue + text + after;
   el.focus();
   const caret = (before + glue + text).length;
   el.selectionStart = el.selectionEnd = caret;
   state.pad = el.value;
   save();
+  fitPad();
+}
+
+// 让文字块自适应高度，从而在话术板里垂直居中
+function fitPad() {
+  const el = document.getElementById('padText');
+  if (!el) return;
+  el.style.height = 'auto';
+  el.style.fontSize = Math.max(12, Math.min(64, Number(state.padSize) || 18)) + 'px';
+  el.style.height = Math.max(120, el.scrollHeight) + 'px';
 }
 
 /* ---------------------------------------------------------------- 玩家端大厅 */
@@ -2579,8 +2601,23 @@ document.addEventListener('keydown', event => {
 document.getElementById('addRoleBtn').addEventListener('click', () => openRoleEditor(null));
 document.getElementById('padText').addEventListener('input', event => {
   state.pad = event.target.value;
+  fitPad();
   save();
 });
+document.getElementById('padFontMinus').addEventListener('click', () => {
+  state.padSize = Math.max(12, (Number(state.padSize) || 18) - 2);
+  save();
+  fitPad();
+});
+document.getElementById('padFontPlus').addEventListener('click', () => {
+  state.padSize = Math.min(64, (Number(state.padSize) || 18) + 2);
+  save();
+  fitPad();
+});
+document.getElementById('padBreak').addEventListener('click', () => {
+  insertPad('\n', true);
+});
+window.addEventListener('resize', fitPad);
 document.getElementById('padChipsToggle').addEventListener('click', () => {
   state.padChips = !state.padChips;
   save();
@@ -2600,6 +2637,7 @@ document.getElementById('padFull').addEventListener('click', () => {
   state.padFull = !state.padFull;
   save();
   renderPad();
+  setTimeout(fitPad, 80);
   document.getElementById('padText').focus();
 });
 document.getElementById('padCopy').addEventListener('click', async () => {
