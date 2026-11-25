@@ -185,12 +185,6 @@ PLAYER_PAGE = """<!doctype html>
     transition: transform .45s cubic-bezier(.25,.8,.3,1), opacity .35s ease;
   }
   .draw-stage.shown .draw-card { opacity: 1; }
-  .draw-stage.shuffling .draw-card { animation: shuffleMove .23s ease-in-out 6 alternate; }
-  @keyframes shuffleMove {
-    0% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 6px)) rotate(0deg); }
-    50% { transform: translate(calc(-50% - var(--dx)), calc(-50% - 6px)) rotate(calc(var(--dx) * .18)); }
-    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 6px)) rotate(0deg); }
-  }
   .draw-stage.ready .draw-card { cursor:pointer; pointer-events:auto; }
   .draw-stage.ready .draw-card:hover { z-index: 50; scale: 1.06; }
   .draw-stage.shown .draw-card.taken { opacity: .3; filter: grayscale(1) brightness(.65); pointer-events: none; }
@@ -396,8 +390,6 @@ function showDraw(me) {
     el.dataset.x = String(t * gap);
     el.dataset.y = String(Math.abs(t) * 4);
     el.dataset.rot = String(t * 5);
-    el.dataset.dx = String(i % 2 === 0 ? -30 : 30);
-    el.style.setProperty('--dx', (i % 2 === 0 ? -30 : 30) + 'px');
     el.style.transform = cardTransform(0, -6 - (i % 3) * 2, 0);
     if (takenList.includes(i)) el.classList.add('taken');
     stage.appendChild(el);
@@ -424,15 +416,11 @@ function showDraw(me) {
   // ② 收拢成一叠
   setTimeout(() => place('stack', false), 1050);
 
-  // ③ 洗牌
-  setTimeout(() => stage.classList.add('shuffling'), 1500);
-  setTimeout(() => {
-    stage.classList.remove('shuffling');
-    place('spread', true);
-  }, 1500 + 1400);
+  // ③ 从牌堆发到桌面上
+  setTimeout(() => place('spread', true), 1750);
 
   // ④ 发完可以点
-  setTimeout(() => stage.classList.add('ready'), 1500 + 1400 + count * 45 + 500);
+  setTimeout(() => stage.classList.add('ready'), 1750 + count * 45 + 500);
   // 兜底：动画万一被浏览器节流，最多 6 秒后也允许点
   setTimeout(() => stage.classList.add('ready'), 6000);
 }
