@@ -613,6 +613,8 @@
   </div>
   <div class="chips" id="meta"></div>
   <div class="phase-switch" id="phase"></div>
+  <button class="btn" id="shuffleRoles" title="随机分配所有座位角色（已锁定的保留）">随机角色</button>
+  <button class="btn" id="clearRoles" title="清空所有玩家角色，改为手动分配">清空</button>
   <button class="btn" id="padOpen">话术板</button>
   <button class="btn" id="logOpen">对局记录</button>
   <button class="btn" id="export">导出流程</button>
@@ -1452,14 +1454,14 @@ function renderPlayers() {
     const roleIndex = state.roles.findIndex(r => r.id === p.id);
     const locked = roleIndex >= 0 && state.locks[roleIndex] !== undefined;
     return `<div class="pcard ${dead ? 'dead' : ''} ${locked ? 'locked' : ''}" data-pid="${p.id}">
-      ${roleIndex >= 0 ? `<button class="lock" data-lock="${roleIndex}" title="${locked ? '解除锁定（重发牌时会被随机）' : '锁定这个座位的角色（重发牌时保留）'}">${locked ? '🔒' : '🔓'}</button>` : ''}
+      ${roleIndex >= 0 && p.role ? `<button class="lock" data-lock="${roleIndex}" title="${locked ? '解除锁定（重发牌时会被随机）' : '锁定这个座位的角色（重发牌时保留）'}">${locked ? '🔒' : '🔓'}</button>` : ''}
       <button class="kill" data-kill="${p.id}" title="${dead ? '复活' : '死亡'}">${dead ? '✚' : '☠'}</button>
       <button class="rm" data-seat="${p.id}" title="移除这个座位">✕</button>
       ${iconHtml(p.role, 'avatar')}
       <div class="pbody">
         <div class="who">${seatName(p)}</div>
-        <div class="role editable" data-seat-edit="${p.id}" title="点击修改这个座位的角色">${esc(p.role)}</div>
-        <div class="type"><i class="${TYPE_CLASS[roleType(p.role)] || 't-other'}"></i>${esc(roleType(p.role) || '未知')}</div>
+        <div class="role editable ${p.role ? '' : 'empty-role'}" data-seat-edit="${p.id}" title="点击修改这个座位的角色">${esc(p.role || '待分配')}</div>
+        <div class="type"><i class="${TYPE_CLASS[roleType(p.role)] || 't-other'}"></i>${esc(roleType(p.role) || '未分配')}</div>
         <div class="ptokens">${tokens}</div>
         <div class="ptags">${poisonTag}${autoTag}${tags}<button class="ptag-add" data-tag-add="${p.id}" title="加自定义标签">＋</button><button class="ptag-add" data-token-add="${p.id}" title="放置 / 移除标记">✚</button></div>
       </div>
@@ -1932,6 +1934,37 @@ async function resetLobby() {
     toast('已重置座位');
     refreshLobby();
   } catch (e) { toast('连不上本地服务器'); }
+}
+
+function randomizeRoles() {
+  deal(state.script, state.roles.length, '已随机角色（锁定座位保留）');
+}
+
+function clearAllRoles() {
+  const btn = document.getElementById('clearRoles');
+  if (btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1';
+    btn.textContent = '确认清空?';
+    toast('再点一次「确认清空」将清空所有角色');
+    setTimeout(() => {
+      btn.dataset.armed = '';
+      btn.textContent = '清空';
+    }, 2600);
+    return;
+  }
+  btn.dataset.armed = '';
+  btn.textContent = '清空';
+  state.roles = state.roles.map(item => ({ id: item.id, role: '' }));
+  state.locks = {};
+  state.tokens = {};
+  state.tags = {};
+  state.dead = [];
+  state.bluffs = [null, null, null];
+  state.lunaticBluffs = [null, null, null];
+  addLog('编辑', '清空所有玩家角色');
+  save();
+  renderAll();
+  toast('已清空所有玩家角色，可手动分配或点「随机角色」');
 }
 
 async function closeLobby() {
@@ -2535,6 +2568,8 @@ document.getElementById('plus').addEventListener('click', () => {
 });
 document.getElementById('deal').addEventListener('click', () => deal(state.script, state.roles.length, '已重新发牌'));
 document.getElementById('addTraveler').addEventListener('click', addTraveler);
+document.getElementById('shuffleRoles').onclick = randomizeRoles;
+document.getElementById('clearRoles').onclick = clearAllRoles;
 document.getElementById('reset').addEventListener('click', () => {
   state.tokens = {};
   state.dead = [];
