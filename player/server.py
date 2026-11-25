@@ -457,13 +457,23 @@ function showFullCard(me) {
     : `<span class="role-icon fallback">${esc(((me && me.role) || '?').slice(0, 1))}</span>`;
   $('fcIdentity').innerHTML = `你的身份是 ${icon}<span class="fc-name">${esc((me && me.role) || '')}</span>`;
   $('fcAbility').textContent = info.a || '（这个角色没有能力文本）';
+  $('fcConfirm').disabled = false;
   $('fullCard').hidden = false;
 }
 
 async function confirmReveal() {
   if (!drawBusy) return;
   $('fcConfirm').disabled = true;
-  try { await api('/api/reveal', { token }); } catch (e) { /* 轮询兜底 */ }
+  let ok = true;
+  try {
+    const res = await api('/api/reveal', { token });
+    if (res.error) ok = false;
+  } catch (e) { ok = false; }
+  if (!ok) {
+    // 失败时允许重按，不要卡死在禁用状态
+    $('fcConfirm').disabled = false;
+    return;
+  }
   drawBusy = false;
   $('fullCard').hidden = true;
   const role = $('roleCard');
