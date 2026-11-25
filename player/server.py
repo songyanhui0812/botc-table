@@ -43,6 +43,7 @@ def _new_session(script: str, seats: list[dict], role_info: dict, host_name: str
         },
         "role_info": role_info,
         "board": board if isinstance(board, dict) else {},
+        "taken_cards": {},
     }
 
 
@@ -192,6 +193,11 @@ PLAYER_PAGE = """<!doctype html>
   }
   .draw-stage.ready .draw-card { cursor:pointer; pointer-events:auto; }
   .draw-stage.ready .draw-card:hover { z-index: 50; scale: 1.06; }
+  .draw-stage.shown .draw-card.taken { opacity: .3; filter: grayscale(1) brightness(.65); pointer-events: none; }
+  .draw-card.taken::after {
+    content: "已选"; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; letter-spacing: .12em; color: #8f8271; font-family: -apple-system, "Microsoft YaHei", sans-serif;
+  }
   .draw-stage.dimmed .draw-card:not(.picked) { opacity:.2; }
   .draw-card.picked { z-index: 60; animation: cardZoom .78s ease-in forwards; }
   @keyframes cardZoom {
@@ -369,8 +375,12 @@ function showDraw(me) {
   $('boardCard').hidden = true;
   const count = (me.board && me.board.players) || (lobby && lobby.seats && lobby.seats.length) || 8;
   const stage = $('drawStage');
-  if (!$('drawCard').hidden && stage.dataset.count === String(count) && stage.children.length) return;
+  const takenList = (me.takenCards || []).filter(i => i !== me.card);
+  const takenKey = takenList.join(',');
+  if (!$('drawCard').hidden && stage.dataset.count === String(count)
+      && stage.dataset.taken === takenKey && stage.children.length) return;
   stage.dataset.count = String(count);
+  stage.dataset.taken = takenKey;
   stage.classList.remove('dimmed', 'ready', 'shown', 'shuffling');
   stage.innerHTML = '';
 
@@ -389,8 +399,9 @@ function showDraw(me) {
     el.dataset.dx = String(i % 2 === 0 ? -30 : 30);
     el.style.setProperty('--dx', (i % 2 === 0 ? -30 : 30) + 'px');
     el.style.transform = cardTransform(0, -6 - (i % 3) * 2, 0);
+    if (takenList.includes(i)) el.classList.add('taken');
     stage.appendChild(el);
-    el.addEventListener('click', () => pickCard(el, stage), { once: true });
+    if (!takenList.includes(i)) el.addEventListener('click', () => pickCard(el, stage), { once: true });
     cards.push(el);
   }
 
@@ -426,13 +437,28 @@ function showDraw(me) {
   setTimeout(() => stage.classList.add('ready'), 6000);
 }
 
-function pickCard(card, stage) {
+async function pickCard(card, stage) {
   if (drawBusy) return;
   drawBusy = true;
+  const index = Number(card.dataset.card);
   stage.classList.add('dimmed');
   card.classList.add('picked');
-  const me = lastMe;
-  setTimeout(() => { showFullCard(me); }, 800);
+  let ok = true;
+  try {
+    const res = await api('/api/draw', { token, card: index });
+    if (res.error) ok = false;
+  } catch (e) { ok = false; }
+  if (!ok) {
+    // 被别人抢走了：重新拉牌面
+    drawBusy = false;
+    stage.classList.remove('dimmed');
+    card.classList.remove('picked');
+    stage.dataset.count = '';
+    stage.dataset.taken = '';
+    stage.innerHTML = '';
+    return tick();
+  }
+  setTimeout(() => showFullCard(lastMe), 800);
 }
 
 function showFullCard(me) {
@@ -467,6 +493,11 @@ async function renderMe() {
   lastMe = me;
   $('scriptLine').hidden = !!me.started;
   if (me.started && me.role && !me.revealed) {
+    if (me.card !== null && me.card !== undefined) {
+      $('drawCard').hidden = true;
+      if ($('fullCard').hidden) showFullCard(me);
+      return;
+    }
     showDraw(me);
     return;
   }
@@ -674,6 +705,8 @@ class Handler(BaseHTTPRequestHandler):
                             "icon": info_role.get("icon") or "",
                             "board": session.get("board") or {},
                             "revealed": bool(info.get("revealed")),
+                            "card": info.get("card"),
+                            "takenCards": sorted(int(k) for k in (session.get("taken_cards") or {}).keys()),
                             "dead": bool(info.get("dead")),
                         })
                 return _json(self, {"active": True, "seat": None, "started": session["started"]})
@@ -769,7 +802,30 @@ class Handler(BaseHTTPRequestHandler):
                 info["player"] = name
                 info["token"] = secrets.token_urlsafe(12)
                 info["revealed"] = False
+                info["card"] = None
                 return _json(self, {"ok": True, "seat": seat, "token": info["token"]})
+
+        if path == "/api/draw":
+            token = str(body.get("token") or "")
+            try:
+                card = int(body.get("card"))
+            except (TypeError, ValueError):
+                return _json(self, {"error": "牌号不对"}, 400)
+            with _LOCK:
+                session = STATE["session"]
+                if not session or not session["started"]:
+                    return _json(self, {"error": "游戏还没开始"}, 400)
+                taken = session.setdefault("taken_cards", {})
+                if str(card) in taken or card in taken:
+                    return _json(self, {"error": "这张牌已经被拿走了"}, 409)
+                for info in session["seats"].values():
+                    if info["token"] and info["token"] == token:
+                        if info.get("card") is not None:
+                            return _json(self, {"error": "你已经抽过牌了", "card": info["card"]}, 409)
+                        info["card"] = card
+                        taken[str(card)] = info["player"]
+                        return _json(self, {"ok": True, "card": card})
+                return _json(self, {"error": "找不到这个座位"}, 403)
 
         if path == "/api/reveal":
             token = str(body.get("token") or "")
@@ -804,10 +860,13 @@ class Handler(BaseHTTPRequestHandler):
                     return _json(self, {"ok": True})
                 if body.get("hostToken") != session["host_token"]:
                     return _json(self, {"error": "说书人凭证不对"}, 403)
+                session["taken_cards"] = {}
                 for info in session["seats"].values():
                     info["player"] = None
                     info["token"] = None
                     info["revealed"] = False
+                    info["card"] = None
+                info["card"] = None
                 session["started"] = False
                 return _json(self, {"ok": True})
 

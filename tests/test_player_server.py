@@ -107,6 +107,28 @@ class LobbyServerTest(unittest.TestCase):
         self.assertTrue(me["started"])
         self.assertEqual(me["role"], "角色3")
 
+    def test_shared_deck_cards(self):
+        created = self.create()
+        a = self.call("/api/join", {"seat": 1, "name": "甲"})
+        b = self.call("/api/join", {"seat": 2, "name": "乙"})
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+
+        first = self.call("/api/draw", {"token": a["token"], "card": 0})
+        self.assertTrue(first.get("ok"))
+        # 同一张牌别人不能再拿
+        conflict = self.call("/api/draw", {"token": b["token"], "card": 0})
+        self.assertIn("error", conflict)
+        # 换一张可以
+        second = self.call("/api/draw", {"token": b["token"], "card": 1})
+        self.assertTrue(second.get("ok"))
+        # 自己不能重复抽
+        again = self.call("/api/draw", {"token": a["token"], "card": 2})
+        self.assertIn("error", again)
+
+        me = self.call(f"/api/me?token={b['token']}")
+        self.assertEqual(me["card"], 1)
+        self.assertEqual(me["takenCards"], [0, 1])
+
     def test_reveal_flow(self):
         created = self.create()
         joined = self.call("/api/join", {"seat": 4, "name": "丙"})
