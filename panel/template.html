@@ -355,6 +355,21 @@
 
   /* 板子一览：按阵营 × 类型列出整副角色 */
   .roster { padding: 16px 18px; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .legend-chip {
+    font: inherit; font-size: 12px; line-height: 1; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .legend-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .legend-chip.on { border-color: var(--gold); background: #fdf6e5; color: #8c6420; font-weight: 600; }
+  .legend-delta { display: flex; gap: 6px; flex-wrap: wrap; }
+  .legend-opt {
+    font: inherit; font-size: 11px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+    border: 1px dashed var(--line); background: #fffdf7; color: var(--muted);
+  }
+  .legend-opt.on { border-style: solid; border-color: var(--gold); color: var(--ink); background: #fdf6e5; }
+  .legend-hint { font-size: 11px; color: var(--muted); margin-top: 8px; }
   .roster-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .roster-head h2 { margin: 0; font-size: 13px; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
   .btn.small { padding: 4px 10px; font-size: 12px; border-radius: 8px; }
