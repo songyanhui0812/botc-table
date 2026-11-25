@@ -1043,14 +1043,55 @@ function deal(script, n, note) {
   if (!canPlay(script, n)) { toast(`「${scriptLabel(script)}」在 ${n} 人局凑不齐配比`); return false; }
   const searchBox = document.getElementById('scriptSearch');
   if (searchBox) searchBox.value = '';
-  Object.keys(state.locks || {}).forEach(key => { if (Number(key) >= n) delete state.locks[key]; });
-  const { roles: drawn } = dealFor(script, n);
-  // 换到不包含该角色的板子时，对应锁定失效
-  const poolAll = new Set(TYPE_ORDER.flatMap(t => poolByType(script)[t] || []));
+  // 只保留有效的锁（座位在范围内、角色属于当前板子）
+  const pool = poolByType(script);
+  const poolAll = new Set(TYPE_ORDER.flatMap(t => pool[t] || []));
+  const locks = {};
   Object.keys(state.locks || {}).forEach(key => {
-    if (!poolAll.has(state.locks[key])) delete state.locks[key];
+    const i = Number(key);
+    const role = state.locks[key];
+    if (Number.isInteger(i) && i >= 0 && i < n && poolAll.has(role)) locks[i] = role;
   });
-  const roles = applyLocks(drawn, n);
+  state.locks = locks;
+  const lockedIndices = Object.keys(locks).map(Number);
+  const lockedRoles = lockedIndices.map(i => locks[i]);
+
+  // 目标配比按「已锁定角色」算（例如锁了男爵会加外来者）
+  const base = wantedCounts(script, n, lockedRoles);
+  const lockedCount = {};
+  TYPE_ORDER.forEach(t => { lockedCount[t] = 0; });
+  lockedRoles.forEach(r => {
+    const t = roleType(r);
+    if (lockedCount[t] !== undefined) lockedCount[t] += 1;
+  });
+
+  // 每种阵营还要随机几名（配额减去已锁定）
+  const fill = {};
+  let fillSum = 0;
+  TYPE_ORDER.forEach(t => {
+    fill[t] = Math.max(0, (base[t] || 0) - lockedCount[t]);
+    fillSum += fill[t];
+  });
+  const freeSeats = n - lockedIndices.length;
+  fill['镇民'] = Math.max(0, (fill['镇民'] || 0) + (freeSeats - fillSum));
+
+  // 从池子里抽取，避免和锁定角色重复
+  const used = new Set(lockedRoles);
+  const fillRoles = [];
+  TYPE_ORDER.forEach(t => {
+    const cands = shuffle((pool[t] || []).filter(r => !used.has(r)));
+    for (let k = 0; k < fill[t] && k < cands.length; k++) { fillRoles.push(cands[k]); used.add(cands[k]); }
+  });
+  const leftovers = shuffle([...poolAll].filter(r => !used.has(r)));
+  const out = new Array(n).fill(null);
+  lockedIndices.forEach(i => { out[i] = locks[i]; });
+  const open = [];
+  for (let i = 0; i < n; i++) if (out[i] === null) open.push(i);
+  const shuffled = shuffle(fillRoles);
+  open.forEach((idx, k) => {
+    out[idx] = shuffled[k] || leftovers.shift() || (pool['镇民'] || ['村民'])[0];
+  });
+  const roles = out;
   state.script = script;
   state.roles = roles.map((role, i) => ({ id: 'r' + (i + 1), role }));
   state.travelers = [];
