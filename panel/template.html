@@ -58,7 +58,33 @@
   .btn.primary:hover { filter: brightness(1.08); color: #fff; }
 
   .layout { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 18px; padding: 18px 22px 40px; max-width: 1380px; margin: 0 auto; }
-  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; padding: 12px 12px 96px; }
+    .side { position: static; max-height: none; overflow: visible; top: auto; }
+    .topbar { flex-wrap: wrap; gap: 8px; padding: 10px 12px; overflow-x: hidden; justify-content: flex-start; }
+    .topbar .brand h1 { font-size: 18px; }
+    .topbar .brand .sub { display: none; }
+    .topbar .chips { order: 5; width: 100%; flex-wrap: wrap; }
+    .topbar .btn { padding: 6px 10px; font-size: 12px; }
+    .phase-switch { margin-left: auto; }
+    .players-head h2, .roster-head h2 { font-size: 12px; }
+    .btn.small { padding: 6px 10px; font-size: 12px; }
+    .pad-chip { padding: 6px 11px; font-size: 12px; }
+    .ptag-add { width: 26px; height: 24px; font-size: 13px; }
+    .pcard .kill, .pcard .lock { width: 26px; height: 26px; font-size: 13px; }
+  }
+  .mobile-nav {
+    display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: rgba(255, 253, 247, .96); border-top: 1px solid var(--line);
+    backdrop-filter: blur(6px); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    gap: 6px;
+  }
+  .mobile-nav button {
+    flex: 1; font: inherit; font-size: 13px; padding: 9px 0; border-radius: 10px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  .mobile-nav button:active { background: #f6efe0; }
+  @media (max-width: 900px) { .mobile-nav { display: flex; } }
 
   .side { position: sticky; top: 78px; align-self: start; max-height: calc(100vh - 100px); overflow: auto; display: flex; flex-direction: column; gap: 14px; }
   .card {
@@ -595,7 +621,7 @@
 
 <div class="layout">
   <aside class="side">
-    <div class="card setup">
+    <div class="card setup" id="setupCard">
       <h2>板子</h2>
       <input id="scriptSearch" class="search" placeholder="搜索板子…">
       <label class="field"><span>剧本</span><select id="script"></select></label>
@@ -700,6 +726,11 @@
     <div class="modal-foot" id="modalFoot"></div>
   </div>
 </div>
+<nav class="mobile-nav" id="mobileNav">
+  <button data-jump="setupCard">板子</button>
+  <button data-jump="padCard">话术</button>
+  <button data-jump="playersCard">玩家</button>
+</nav>
 <div class="toast" id="toast"></div>
 
 <script id="botc-data" type="application/json">/*__DATA__*/null</script>
@@ -2390,6 +2421,12 @@ document.getElementById('padOpen').addEventListener('click', () => {
   save();
   renderPad();
   if (state.padShown) document.getElementById('padText').focus();
+});
+document.getElementById('mobileNav').addEventListener('click', event => {
+  const btn = event.target.closest('[data-jump]');
+  if (!btn) return;
+  const target = document.getElementById(btn.dataset.jump);
+  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
 document.getElementById('logOpen').addEventListener('click', openLogPage);
 document.getElementById('logClose').addEventListener('click', () => { document.getElementById('logPage').hidden = true; });

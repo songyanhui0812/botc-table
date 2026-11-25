@@ -173,6 +173,26 @@ PLAYER_PAGE = """<!doctype html>
   .role-name { font-size:36px; letter-spacing:.06em; color: var(--ink); font-weight:400; }
   .role-dead { margin-top:8px; color: var(--blood); font-size:13px; }
 
+  .draw-title { text-align:center; color: var(--muted); font-size:13px; letter-spacing:.08em; margin-bottom:16px; }
+  .draw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:12px; }
+  .draw-card {
+    aspect-ratio: 3 / 4; border-radius:14px; cursor:pointer; font: inherit;
+    border:1px solid #3a322a; color:#e8c98a; font-size:40px; font-family: "Songti SC","Noto Serif SC",serif;
+    background: radial-gradient(circle at 50% 32%, #3b332b, #1d1814 78%);
+    display:grid; place-items:center; transition: transform .22s, box-shadow .22s;
+  }
+  .draw-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.28); }
+  .draw-card.picked { animation: cardFlip .72s ease-in forwards; }
+  .draw-grid.dimmed .draw-card:not(.picked) { opacity:.22; transform: scale(.94); }
+  @keyframes cardFlip {
+    0% { transform: rotateY(0) scale(1); }
+    45% { transform: rotateY(90deg) scale(1.08); }
+    55% { transform: rotateY(90deg) scale(1.08); }
+    100% { transform: rotateY(180deg) scale(1.14); opacity:0; }
+  }
+  .role-card-enter { animation: roleIn .6s ease-out; }
+  @keyframes roleIn { from { opacity:0; transform: translateY(16px) scale(.96); } to { opacity:1; transform:none; } }
+
   .board-title { font-size: 15px; letter-spacing:.08em; margin: 0 0 14px; }
   .night-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .night-col { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
@@ -229,6 +249,11 @@ PLAYER_PAGE = """<!doctype html>
     <div class="role-ability" id="abilityBox"></div>
   </div>
 
+  <div class="card draw" id="drawCard" hidden>
+    <div class="draw-title">从下面选一张身份牌</div>
+    <div class="draw-grid" id="drawGrid"></div>
+  </div>
+
   <div class="card board" id="boardCard" hidden>
     <div class="board-title" id="boardTitle"></div>
     <div class="night-cols" id="nightCols"></div>
@@ -269,7 +294,6 @@ function renderLobby() {
   const started = active && lobby.started;
   $('joinCard').hidden = !active || started || !!mySeat;
   $('waitCard').hidden = !active || started || !mySeat;
-  $('roleCard').hidden = !started || !mySeat;
 
   if (active) {
     $('seats').innerHTML = lobby.seats.map(s => `
@@ -293,14 +317,54 @@ async function join(seat) {
   await tick();
 }
 
+let drawBusy = false;
+
+function showDraw(me) {
+  $('drawCard').hidden = false;
+  $('roleCard').hidden = true;
+  $('boardCard').hidden = true;
+  const count = (me.board && me.board.players) || (lobby && lobby.seats && lobby.seats.length) || 8;
+  const grid = $('drawGrid');
+  grid.classList.remove('dimmed');
+  grid.innerHTML = Array.from({ length: count }, (_, i) => `<button class="draw-card" data-card="${i}">?</button>`).join('');
+  grid.querySelectorAll('[data-card]').forEach(card => {
+    card.addEventListener('click', () => pickCard(card, grid));
+  });
+}
+
+async function pickCard(card, grid) {
+  if (drawBusy) return;
+  drawBusy = true;
+  grid.classList.add('dimmed');
+  card.classList.add('picked');
+  setTimeout(async () => {
+    try {
+      await api('/api/reveal', { token });
+    } catch (e) { /* 忽略，下一次轮询会刷新 */ }
+    drawBusy = false;
+    $('drawCard').hidden = true;
+    const role = $('roleCard');
+    role.hidden = false;
+    role.classList.add('role-card-enter');
+    setTimeout(() => role.classList.remove('role-card-enter'), 700);
+    await tick();
+  }, 700);
+}
+
 async function renderMe() {
   if (!token) return;
   const me = await api('/api/me?token=' + encodeURIComponent(token));
   if (!me.active) { token = ''; localStorage.removeItem(TOKEN_KEY); mySeat = null; return; }
   mySeat = me.seat;
   $('scriptLine').hidden = !!me.started;
+  if (me.started && me.role && !me.revealed) {
+    showDraw(me);
+    return;
+  }
+  $('drawCard').hidden = true;
   if (!me.started || !me.role) { $('roleCard').hidden = true; $('boardCard').hidden = true; return; }
   const info = me.roleInfo || {};
+  $('roleCard').hidden = false;
   $('mySeat').textContent = me.seat + '号位';
   const icon = me.icon
     ? `<img class="role-icon" src="${esc(me.icon)}" alt="${esc(me.role)}">`
@@ -497,6 +561,7 @@ class Handler(BaseHTTPRequestHandler):
                             "roleInfo": info_role,
                             "icon": info_role.get("icon") or "",
                             "board": session.get("board") or {},
+                            "revealed": bool(info.get("revealed")),
                             "dead": bool(info.get("dead")),
                         })
                 return _json(self, {"active": True, "seat": None, "started": session["started"]})
@@ -591,7 +656,20 @@ class Handler(BaseHTTPRequestHandler):
                 name = str(body.get("name") or "").strip()[:16] or f"{seat}号玩家"
                 info["player"] = name
                 info["token"] = secrets.token_urlsafe(12)
+                info["revealed"] = False
                 return _json(self, {"ok": True, "seat": seat, "token": info["token"]})
+
+        if path == "/api/reveal":
+            token = str(body.get("token") or "")
+            with _LOCK:
+                session = STATE["session"]
+                if not session or not session["started"]:
+                    return _json(self, {"error": "游戏还没开始"}, 400)
+                for info in session["seats"].values():
+                    if info["token"] and info["token"] == token:
+                        info["revealed"] = True
+                        return _json(self, {"ok": True})
+                return _json(self, {"error": "找不到这个座位"}, 403)
 
         if path == "/api/start":
             if not self._is_host():
@@ -617,6 +695,7 @@ class Handler(BaseHTTPRequestHandler):
                 for info in session["seats"].values():
                     info["player"] = None
                     info["token"] = None
+                    info["revealed"] = False
                 session["started"] = False
                 return _json(self, {"ok": True})
 

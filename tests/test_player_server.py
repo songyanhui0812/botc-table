@@ -107,6 +107,19 @@ class LobbyServerTest(unittest.TestCase):
         self.assertTrue(me["started"])
         self.assertEqual(me["role"], "角色3")
 
+    def test_reveal_flow(self):
+        created = self.create()
+        joined = self.call("/api/join", {"seat": 4, "name": "丙"})
+        self.assertIn("error", self.call("/api/reveal", {"token": joined["token"]}))
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["started"])
+        self.assertFalse(me["revealed"])
+        ok = self.call("/api/reveal", {"token": joined["token"]})
+        self.assertTrue(ok.get("ok"))
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["revealed"])
+
     def test_me_returns_role_icon(self):
         created = self.create()
         joined = self.call("/api/join", {"seat": 1, "name": "甲"})
