@@ -102,6 +102,9 @@
   .step.on { background: #fdf3e2; border-color: var(--gold); }
   .step .no { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 2px; }
   .step.done .step-name { text-decoration: line-through; color: var(--muted); }
+  .step.inplay .step-name { font-weight: 700; }
+  .step.muted { opacity: .48; }
+  .step.muted .step-name { font-weight: 400; }
   .step-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .step-icon {
     width: 22px; height: 22px; border-radius: 6px; object-fit: cover;
@@ -1182,11 +1185,23 @@ function nightIndexOf(role, phase) {
 
 function stepsFor(phase) {
   const roles = new Set(allRoles());
+  const board = new Set(scriptRoster().map(r => r.name));
   const label = phase === 'first' ? '首个夜晚' : '其他夜晚';
   const wiki = (DATA.nightBook || []).filter(e =>
-    e.phase === label && (e.page === FIXED || roles.has(e.name) || roles.has(e.page))
+    e.phase === label && (e.page === FIXED || roles.has(e.name) || roles.has(e.page) || board.has(e.name) || board.has(e.page))
   );
   const list = wiki.concat(customSteps(phase)).sort((a, b) => a.index - b.index);
+  // wiki 夜间清单没收录的板子角色也列出来（排在最后，默认淡显）
+  const covered = new Set(list.map(s => s.name));
+  // 只补「另一个夜晚章节里出现过」的角色，避免把整晚没行动的角色也列进来
+  const otherLabel = phase === 'first' ? '其他夜晚' : '首个夜晚';
+  const knownAtNight = new Set((DATA.nightBook || []).filter(e => e.phase === otherLabel).map(e => e.name));
+  const missing = scriptRoster()
+    .map(r => r.name)
+    .filter(name => name && !covered.has(name) && name !== '黎明' && knownAtNight.has(name));
+  missing.forEach((name, i) => {
+    list.push({ index: 900 + i, name, page: 'board', action: '', note: '', manual: false, boardOnly: true });
+  });
   // 黎明永远是最后一步
   return list.filter(s => s.name !== '黎明').concat(list.filter(s => s.name === '黎明'));
 }
@@ -1350,8 +1365,11 @@ function renderSteps() {
     const player = seatOfRole(step.name);
     // 左列改成「这个角色由几号位玩家扮演」；固定步骤没有座位，用圆点占位
     const no = player ? player.seat : (fixed ? '·' : '—');
-    const cls = ['step', fixed ? 'fixed' : '', step.manual ? 'extra' : ''].join(' ');
-    const tags = fixed
+    const inPlay = names.has(step.name) || !!player;
+    const cls = ['step', fixed ? 'fixed' : '', step.manual ? 'extra' : '', inPlay ? 'inplay' : 'muted'].join(' ');
+    const tags = step.boardOnly
+      ? '<span class="tag">板子</span>'
+      : fixed
       ? '<span class="tag">固定</span>'
       : step.manual
         ? `<span class="tag">手动</span>${player ? '<span class="tag seat">场上</span>' : ''}`
@@ -1360,7 +1378,7 @@ function renderSteps() {
           : '';
     return `<li class="${cls}" data-i="${i}" title="行动顺序 #${step.index}">
       <span class="no">${no}</span>
-      <span class="step-label">${names.has(step.name) ? iconHtml(step.name, 'step-icon') : '<span class="step-icon ghost"></span>'}
+      <span class="step-label">${CATALOG[step.name] ? iconHtml(step.name, 'step-icon') : '<span class="step-icon ghost"></span>'}
         <span class="step-name">${esc(step.name)}${tags}</span></span>
     </li>`;
   }).join('');
