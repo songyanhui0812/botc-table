@@ -516,6 +516,7 @@
   }
   .pcard:hover { border-color: var(--gold); }
   .pcard.dead { background: #fdf1f1; border-color: #eccdcd; }
+  .pcard.dead-voted { opacity: .5; filter: grayscale(1); }
   .pcard.dead .type { color: #b57a7a; }
   .avatar {
     width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
@@ -1607,7 +1608,8 @@ function renderPlayers() {
     ).join('');
     const roleIndex = state.roles.findIndex(r => r.id === p.id);
     const locked = roleIndex >= 0 && state.locks[roleIndex] !== undefined;
-    return `<div class="pcard ${dead ? 'dead' : ''} ${locked ? 'locked' : ''}" data-pid="${p.id}">
+    const usedVote = (state.deadVotes || []).includes(p.id);
+    return `<div class="pcard ${dead ? 'dead' : ''} ${usedVote ? 'dead-voted' : ''} ${locked ? 'locked' : ''}" data-pid="${p.id}">
       ${roleIndex >= 0 && p.role ? `<button class="lock" data-lock="${roleIndex}" title="${locked ? '解除锁定（重发牌时会被随机）' : '锁定这个座位的角色（重发牌时保留）'}">${locked ? '🔒' : '🔓'}</button>` : ''}
       <button class="kill" data-kill="${p.id}" title="${dead ? '复活' : '死亡'}">${dead ? '✚' : '☠'}</button>
       ${dead ? `<button class="deadvote ${(state.deadVotes || []).includes(p.id) ? 'on' : ''}" data-deadvote="${p.id}" title="死亡票：点一下表示该玩家已用掉投票机会，玩家端会变灰">票</button>` : ''}
