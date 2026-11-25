@@ -173,38 +173,35 @@ PLAYER_PAGE = """<!doctype html>
   .role-name { font-size:36px; letter-spacing:.06em; color: var(--ink); font-weight:400; }
   .role-dead { margin-top:8px; color: var(--blood); font-size:13px; }
 
-  .draw-title { text-align:center; color: var(--muted); font-size:13px; letter-spacing:.08em; margin-bottom:16px; }
-  .draw-grid { display:flex; justify-content:center; align-items:flex-end; padding: 4px 0 10px; }
+  .draw-title { text-align:center; color: var(--muted); font-size:13px; letter-spacing:.08em; margin-bottom:6px; }
+  .draw-stage { position: relative; height: 210px; margin: 4px auto 6px; max-width: 760px; }
   .draw-card {
-    width: 96px; height: 128px; margin-left: -20px;
-    border-radius:14px; cursor:pointer; font: inherit;
+    position: absolute; left: 50%; top: 50%; width: 96px; height: 128px;
+    border-radius:14px; cursor:default; font: inherit; pointer-events:none; opacity:0;
     border:1px solid #3a322a; color:#e8c98a; font-size:40px; font-family: "Songti SC","Noto Serif SC",serif;
     background: radial-gradient(circle at 50% 32%, #3b332b, #1d1814 78%);
-    display:grid; place-items:center; transition: transform .22s, box-shadow .22s;
+    display:grid; place-items:center; will-change: transform;
+    transition: transform .45s cubic-bezier(.25,.8,.3,1), opacity .35s ease;
   }
-  .draw-card:first-child { margin-left: 0; }
-  .draw-card:hover { z-index: 5; box-shadow: 0 10px 24px rgba(0,0,0,.28); }
-  @media (max-width: 640px) {
-    .draw-card { width: 72px; height: 96px; margin-left: -36px; font-size: 30px; }
-    .draw-card:first-child { margin-left: 0; }
+  .draw-stage.shown .draw-card { opacity: 1; }
+  .draw-stage.shuffling .draw-card { animation: shuffleMove .23s ease-in-out 6 alternate; }
+  @keyframes shuffleMove {
+    0% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 6px)) rotate(0deg); }
+    50% { transform: translate(calc(-50% - var(--dx)), calc(-50% - 6px)) rotate(calc(var(--dx) * .18)); }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% - 6px)) rotate(0deg); }
   }
-  .draw-card { animation: dealIn .55s cubic-bezier(.2,.8,.3,1.2) both; }
-  .draw-card.picked { animation: cardZoom .75s ease-in forwards; }
-  @keyframes dealIn {
-    from { opacity:0; transform: translateY(46px) rotate(var(--r, 0deg)) scale(.65); }
-    to { opacity:1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
-  }
+  .draw-stage.ready .draw-card { cursor:pointer; pointer-events:auto; }
+  .draw-stage.ready .draw-card:hover { z-index: 50; scale: 1.06; }
+  .draw-stage.dimmed .draw-card:not(.picked) { opacity:.2; }
+  .draw-card.picked { z-index: 60; animation: cardZoom .78s ease-in forwards; }
   @keyframes cardZoom {
-    0% { transform: translateY(0) rotate(var(--r,0deg)) scale(1); }
-    55% { transform: translateY(-10px) rotate(12deg) scale(1.35); }
-    100% { transform: translateY(0) rotate(24deg) scale(2.4); opacity:0; }
+    0% { scale: 1; rotate: 0deg; }
+    55% { scale: 1.35; rotate: 12deg; }
+    100% { scale: 2.6; rotate: 24deg; opacity: 0; }
   }
-  .draw-grid.dimmed .draw-card:not(.picked) { opacity:.22; transform: scale(.94); }
-  @keyframes cardFlip {
-    0% { transform: rotateY(0) scale(1); }
-    45% { transform: rotateY(90deg) scale(1.08); }
-    55% { transform: rotateY(90deg) scale(1.08); }
-    100% { transform: rotateY(180deg) scale(1.14); opacity:0; }
+  @media (max-width: 640px) {
+    .draw-stage { height: 170px; }
+    .draw-card { width: 72px; height: 96px; font-size: 30px; }
   }
   .fullcard {
     position: fixed; inset: 0; z-index: 100; padding: 20px;
@@ -284,7 +281,7 @@ PLAYER_PAGE = """<!doctype html>
 
   <div class="card draw" id="drawCard" hidden>
     <div class="draw-title">从下面选一张身份牌</div>
-    <div class="draw-grid" id="drawGrid"></div>
+    <div class="draw-stage" id="drawStage"></div>
   </div>
 
   <div class="fullcard" id="fullCard" hidden>
@@ -362,36 +359,80 @@ async function join(seat) {
 let drawBusy = false;
 let lastMe = null;
 
+function cardTransform(x, y, rot) {
+  return `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${rot}deg)`;
+}
+
 function showDraw(me) {
   $('drawCard').hidden = false;
   $('roleCard').hidden = true;
   $('boardCard').hidden = true;
   const count = (me.board && me.board.players) || (lobby && lobby.seats && lobby.seats.length) || 8;
-  const grid = $('drawGrid');
-  // 已经在展示同一副牌时不要重建，否则动画会每 1.5 秒重播一次
-  if (!$('drawCard').hidden && grid.dataset.count === String(count) && grid.children.length) return;
-  grid.dataset.count = String(count);
-  grid.classList.remove('dimmed');
-  grid.innerHTML = Array.from({ length: count }, (_, i) => {
-    const spread = (i - (count - 1) / 2) * 6;      // 扇形角度
-    const delay = i * 70;                           // 依次发出的节奏
-    return `<button class="draw-card" data-card="${i}"
-      style="--r:${spread}deg; animation-delay:${delay}ms">?</button>`;
-  }).join('');
-  grid.querySelectorAll('[data-card]').forEach(card => {
-    card.addEventListener('click', () => pickCard(card, grid));
+  const stage = $('drawStage');
+  if (!$('drawCard').hidden && stage.dataset.count === String(count) && stage.children.length) return;
+  stage.dataset.count = String(count);
+  stage.classList.remove('dimmed', 'ready', 'shown', 'shuffling');
+  stage.innerHTML = '';
+
+  const width = stage.clientWidth || 700;
+  const gap = Math.min(74, (width - 130) / Math.max(count - 1, 1));
+  const cards = [];
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('button');
+    el.className = 'draw-card';
+    el.dataset.card = String(i);
+    el.textContent = '?';
+    const t = i - (count - 1) / 2;
+    el.dataset.x = String(t * gap);
+    el.dataset.y = String(Math.abs(t) * 4);
+    el.dataset.rot = String(t * 5);
+    el.dataset.dx = String(i % 2 === 0 ? -30 : 30);
+    el.style.setProperty('--dx', (i % 2 === 0 ? -30 : 30) + 'px');
+    el.style.transform = cardTransform(0, -6 - (i % 3) * 2, 0);
+    stage.appendChild(el);
+    el.addEventListener('click', () => pickCard(el, stage), { once: true });
+    cards.push(el);
+  }
+
+  const place = (mode, stagger) => {
+    cards.forEach((el, i) => {
+      const x = Number(el.dataset.x), y = Number(el.dataset.y), rot = Number(el.dataset.rot);
+      el.style.transitionDelay = stagger ? (i * 45) + 'ms' : '0ms';
+      el.style.transform = mode === 'stack'
+        ? cardTransform((i % 3 - 1) * 2, -6 - (i % 3) * 2, 0)
+        : cardTransform(x, y, rot);
+    });
+  };
+
+  // ① 牌摊在桌面上
+  requestAnimationFrame(() => {
+    stage.classList.add('shown');
+    place('spread', true);
   });
+
+  // ② 收拢成一叠
+  setTimeout(() => place('stack', false), 1050);
+
+  // ③ 洗牌
+  setTimeout(() => stage.classList.add('shuffling'), 1500);
+  setTimeout(() => {
+    stage.classList.remove('shuffling');
+    place('spread', true);
+  }, 1500 + 1400);
+
+  // ④ 发完可以点
+  setTimeout(() => stage.classList.add('ready'), 1500 + 1400 + count * 45 + 500);
+  // 兜底：动画万一被浏览器节流，最多 6 秒后也允许点
+  setTimeout(() => stage.classList.add('ready'), 6000);
 }
 
-function pickCard(card, grid) {
+function pickCard(card, stage) {
   if (drawBusy) return;
   drawBusy = true;
-  grid.classList.add('dimmed');
+  stage.classList.add('dimmed');
   card.classList.add('picked');
   const me = lastMe;
-  setTimeout(() => {
-    showFullCard(me);
-  }, 780);
+  setTimeout(() => { showFullCard(me); }, 800);
 }
 
 function showFullCard(me) {
