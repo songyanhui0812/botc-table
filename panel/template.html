@@ -557,6 +557,11 @@
     width: 22px; height: 22px; border-radius: 7px; color: var(--muted); font-size: 12px; line-height: 1;
   }
   .kill { top: 8px; }
+  .cover-tag {
+    margin-top: 3px; font-size: 11px; color: #a8762a; cursor: pointer;
+    border: 1px dashed #d8b46a; border-radius: 6px; padding: 1px 5px; display: inline-block;
+  }
+  .cover-tag:hover { border-style: solid; }
   .lock {
     position: absolute; top: 8px; right: 36px; border: 1px solid var(--line); background: #fff;
     width: 22px; height: 22px; border-radius: 7px; color: var(--muted); font-size: 11px; line-height: 1;
@@ -957,6 +962,31 @@ function linkDamselRanger(roles) {
 }
 
 // 锁定的座位：重发牌时保留这些位置的角色（其余随机）
+function pickCoverFrom(script, type, roles, covers) {
+  const pool = (poolByType(script)[type] || []);
+  const used = new Set([].concat(roles, Object.values(covers || {})));
+  const cands = shuffle(pool.filter(r => !used.has(r)));
+  return cands[0] || pool.find(r => !roles.includes(r)) || pool[0] || '';
+}
+
+function coverForType(role) {
+  if (role === '酒鬼') return '镇民';
+  if (role === '疯子') return '恶魔';
+  return '';
+}
+
+function refreshCovers(script, roles) {
+  const prev = state.covers || {};
+  const covers = {};
+  roles.forEach((role, i) => {
+    const type = coverForType(role);
+    if (!type) return;
+    const back = prev[i];
+    covers[i] = (back && roleType(back) === type) ? back : pickCoverFrom(script, type, roles, covers);
+  });
+  state.covers = covers;
+}
+
 function applyLocks(roles, n) {
   const locks = state.locks || {};
   const indices = Object.keys(locks)
@@ -1092,6 +1122,8 @@ function deal(script, n, note) {
     out[idx] = shuffled[k] || leftovers.shift() || (pool['镇民'] || ['村民'])[0];
   });
   const roles = out;
+  state.covers = {};
+  refreshCovers(script, roles);
   state.script = script;
   state.roles = roles.map((role, i) => ({ id: 'r' + (i + 1), role }));
   state.travelers = [];
@@ -1509,6 +1541,7 @@ function renderPlayers() {
         <div class="who">${seatName(p)}</div>
         <div class="role editable ${p.role ? '' : 'empty-role'}" data-seat-edit="${p.id}" title="点击修改这个座位的角色">${esc(p.role || '待分配')}</div>
         <div class="type"><i class="${TYPE_CLASS[roleType(p.role)] || 't-other'}"></i>${esc(roleType(p.role) || '未分配')}</div>
+        ${roleIndex >= 0 && (state.covers || {})[roleIndex] ? `<div class="cover-tag" data-cover="${roleIndex}" title="玩家看到的身份，点击修改">认知：${esc(state.covers[roleIndex])}</div>` : ''}
         <div class="ptokens">${tokens}</div>
         <div class="ptags">${poisonTag}${autoTag}${tags}<button class="ptag-add" data-tag-add="${p.id}" title="加自定义标签">＋</button><button class="ptag-add" data-token-add="${p.id}" title="放置 / 移除标记">✚</button></div>
       </div>
@@ -1561,6 +1594,22 @@ function renderPlayers() {
   }));
   table.querySelectorAll('[data-seat]').forEach(el => el.addEventListener('click', () => removeSeat(el.dataset.seat)));
   table.querySelectorAll('[data-seat-edit]').forEach(el => el.addEventListener('click', () => openSeatRole(el.dataset.seatEdit)));
+  table.querySelectorAll('[data-cover]').forEach(el => el.addEventListener('click', () => {
+    const index = Number(el.dataset.cover);
+    const role = (state.roles[index] || {}).role;
+    const type = coverForType(role);
+    if (!type) return;
+    openRolePicker({
+      title: `${index + 1}号位的认知覆盖（玩家看到 ${type}）`,
+      current: (state.covers || {})[index] || '',
+      onPick: cover => {
+        state.covers = state.covers || {};
+        state.covers[index] = cover;
+        save();
+        renderAll();
+      },
+    });
+  }));
   table.querySelectorAll('[data-tag-add]').forEach(el => el.addEventListener('click', event => {
     event.stopPropagation();
     openTagEditor(el.dataset.tagAdd);
@@ -1882,9 +1931,11 @@ function renderLobbyCard() {
 }
 
 function buildLobbyPayload() {
+  refreshCovers(state.script, state.roles.map(item => item.role));
   const seats = state.roles.map((item, i) => ({
     seat: i + 1,
     role: item.role,
+    cover: (state.covers || {})[i] || '',
     locked: (state.locks || {})[i] !== undefined,
   }));
   const roleInfo = {};
@@ -1894,6 +1945,10 @@ function buildLobbyPayload() {
       a: abilityOf(p.role),
       icon: (CATALOG[p.role] || {}).i || '',
     };
+  });
+  Object.values(state.covers || {}).forEach(name => {
+    if (!name || roleInfo[name]) return;
+    roleInfo[name] = { t: roleType(name), a: abilityOf(name), icon: (CATALOG[name] || {}).i || '' };
   });
 
   const boardTeams = { 镇民: [], 外来者: [], 爪牙: [], 恶魔: [], 旅行者: [], 传奇角色: [], 奇遇角色: [] };
@@ -2003,6 +2058,7 @@ function clearAllRoles() {
   btn.textContent = '清空';
   state.roles = state.roles.map(item => ({ id: item.id, role: '' }));
   state.locks = {};
+  state.covers = {};
   state.tokens = {};
   state.tags = {};
   state.dead = [];
@@ -2313,6 +2369,16 @@ function applySeatRole(playerId, role) {
   if (seatIndex >= 0) {
     state.locks = state.locks || {};
     state.locks[seatIndex] = role;
+    state.covers = state.covers || {};
+    const coverType = coverForType(role);
+    if (coverType) {
+      const others = state.roles.filter(row => row.id !== item.id).map(row => row.role);
+      state.covers[seatIndex] = (state.covers[seatIndex] && roleType(state.covers[seatIndex]) === coverType)
+        ? state.covers[seatIndex]
+        : pickCoverFrom(state.script, coverType, others, state.covers);
+    } else {
+      delete state.covers[seatIndex];
+    }
   }
   addLog('编辑', `${seatName(p)} 角色 ${before} → ${role}`);
   // 手输的角色不在板子表里时，顺手加进去，之后可以在「板子一览」里编辑

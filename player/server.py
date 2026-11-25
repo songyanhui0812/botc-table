@@ -35,6 +35,7 @@ def _new_session(script: str, seats: list[dict], role_info: dict, host_name: str
         "seats": {
             int(item["seat"]): {
                 "role": item["role"],
+                "cover": (item.get("cover") or None),
                 "locked": bool(item.get("locked")),
                 "player": None,
                 "token": None,
@@ -697,8 +698,9 @@ class Handler(BaseHTTPRequestHandler):
                     return _json(self, {"active": False})
                 for seat, info in session["seats"].items():
                     if info["token"] and info["token"] == token:
-                        role = info["role"] if session["started"] else None
-                        info_role = (session["role_info"] or {}).get(role) or {}
+                        display = (info.get("cover") or info["role"]) if session["started"] else None
+                        role = display
+                        info_role = (session["role_info"] or {}).get(display) or (session["role_info"] or {}).get(info["role"]) or {}
                         return _json(self, {
                             "active": True,
                             "seat": seat,
@@ -828,6 +830,7 @@ class Handler(BaseHTTPRequestHandler):
                     role = item.get("role")
                     if info is not None and role:
                         info["role"] = str(role)
+                        info["cover"] = (item.get("cover") or None)
                 for info in session["seats"].values():
                     info["revealed"] = False
                     info["card"] = None

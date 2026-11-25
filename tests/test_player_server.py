@@ -158,6 +158,28 @@ class LobbyServerTest(unittest.TestCase):
         self.assertEqual(me["card"], 1)
         self.assertEqual(me["takenCards"], [0, 1])
 
+    def test_drunk_cover_role(self):
+        session = self.create()
+        # 把 2 号位改成酒鬼 + 伪装镇民
+        seats = [{"seat": i + 1, "role": r} for i, r in enumerate(["镇长", "酒鬼", "小恶魔"])]
+        seats[1]["cover"] = "占卜师"
+        created = self.call("/api/session", {
+            "script": "暗流涌动",
+            "seats": seats,
+            "roleInfo": {
+                "镇长": {"t": "镇民", "a": "a1"},
+                "酒鬼": {"t": "外来者", "a": "你是酒鬼"},
+                "占卜师": {"t": "镇民", "a": "a2"},
+                "小恶魔": {"t": "恶魔", "a": "a3"},
+            },
+            "board": {},
+        }, host=True)
+        joined = self.call("/api/join", {"seat": 2, "name": "乙"})
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertEqual(me["role"], "占卜师")
+        self.assertEqual(me["roleInfo"]["a"], "a2")
+
     def test_reveal_flow(self):
         created = self.create()
         joined = self.call("/api/join", {"seat": 4, "name": "丙"})
