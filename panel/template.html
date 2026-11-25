@@ -1814,12 +1814,7 @@ function renderLobbyCard() {
   document.getElementById('lobbyStart').onclick = startLobby;
   document.getElementById('lobbyNext').onclick = nextGame;
   document.getElementById('lobbyReset').onclick = resetLobby;
-  document.getElementById('lobbyClose').onclick = () => {
-    state.lobbyToken = '';
-    state.joinUrl = '';
-    save();
-    renderLobbyCard();
-  };
+  document.getElementById('lobbyClose').onclick = closeLobby;
   refreshLobby();
   refreshJoinUrl();
   if (!lobbyPoll) {
@@ -1929,6 +1924,40 @@ async function resetLobby() {
     toast('已重置座位');
     refreshLobby();
   } catch (e) { toast('连不上本地服务器'); }
+}
+
+async function closeLobby() {
+  try { await lobbyApi('/api/reset', { hostToken: state.lobbyToken }); } catch (e) { /* 网络问题也继续关掉本地 */ }
+  state.lobbyToken = '';
+  state.joinUrl = '';
+  save();
+  renderLobbyCard();
+  toast('大厅已关闭');
+}
+
+async function copyHostLink() {
+  const url = location.origin + '/host' + (location.search || '');
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('说书人链接已复制（自己收藏，别转发）');
+  } catch (e) {
+    toast(url);
+  }
+}
+
+async function refreshJoinUrl() {
+  if (!lobbyHosted() || !state.lobbyToken) return;
+  const url = location.origin + '/';
+  if (url !== state.joinUrl) {
+    state.joinUrl = url;
+    save();
+  }
+  const label = document.querySelector('.join-url');
+  if (label && label.textContent !== url) label.textContent = url;
+  const qr = document.querySelector('.join-qr');
+  if (qr && qr.getAttribute('src') !== '/api/qr?text=' + encodeURIComponent(url)) {
+    qr.setAttribute('src', '/api/qr?text=' + encodeURIComponent(url));
+  }
 }
 
 async function refreshLobby() {
@@ -2455,7 +2484,11 @@ document.getElementById('layoutSwitch').addEventListener('click', event => {
 });
 
 /* ---------------------------------------------------------------- 事件 */
-function renderAll() { renderMeta(); renderSetup(); renderSteps(); renderBluffs(); renderPad(); renderLobbyCard(); renderPlayers(); renderRoster(); renderJinxBox(); renderSummary(); }
+function renderAll() {
+  const safe = fn => { try { fn(); } catch (e) { console.error('[render]', fn.name, e); } };
+  [renderMeta, renderSetup, renderSteps, renderBluffs, renderPad, renderLobbyCard,
+   renderPlayers, renderRoster, renderJinxBox, renderSummary].forEach(safe);
+}
 
 document.getElementById('phase').addEventListener('click', e => {
   const btn = e.target.closest('[data-phase]');
