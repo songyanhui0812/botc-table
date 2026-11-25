@@ -12,11 +12,21 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 $zip = Join-Path (Split-Path -Parent $root) "botc-table.zip"
 
+$git = $null
+$cmd = Get-Command git -ErrorAction SilentlyContinue
+if ($cmd) { $git = $cmd.Source }
+if (-not $git) {
+    foreach ($candidate in @("C:\Program Files\Git\cmd\git.exe", "C:\Program Files (x86)\Git\cmd\git.exe")) {
+        if (Test-Path $candidate) { $git = $candidate; break }
+    }
+}
+if (-not $git) { throw "找不到 git，请先安装 Git 或把它加入 PATH" }
+
 Write-Host "==> 1/4 提交本地改动" -ForegroundColor Cyan
 Push-Location $root
 try {
-    git add .
-    git commit -m $Message 2>$null
+    & $git add .
+    & $git commit -m $Message 2>$null
     if ($LASTEXITCODE -ne 0) { Write-Host "（没有新改动，跳过提交）" -ForegroundColor DarkGray }
 } finally {
     Pop-Location
@@ -25,7 +35,7 @@ try {
 Write-Host "==> 2/4 打包" -ForegroundColor Cyan
 Push-Location $root
 try {
-    git archive --format=zip -o $zip HEAD
+    & $git archive --format=zip -o $zip HEAD
 } finally {
     Pop-Location
 }
