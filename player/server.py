@@ -36,6 +36,7 @@ def _new_session(script: str, seats: list[dict], role_info: dict, host_name: str
             int(item["seat"]): {
                 "role": item["role"],
                 "cover": (item.get("cover") or None),
+                "dead_vote": False,
                 "locked": bool(item.get("locked")),
                 "player": None,
                 "token": None,
@@ -503,8 +504,8 @@ async function renderMe() {
   if (!me.active) { token = ''; localStorage.removeItem(TOKEN_KEY); mySeat = null; return; }
   mySeat = me.seat;
   lastMe = me;
-  document.body.classList.toggle('is-dead', !!me.dead);
-  $('deadBanner').hidden = !me.dead;
+  document.body.classList.toggle('is-dead', !!me.deadVote);
+  $('deadBanner').hidden = !me.deadVote;
   $('scriptLine').hidden = !!me.started;
   if (me.started && me.role && !me.revealed) {
     if (me.card !== null && me.card !== undefined) {
@@ -742,6 +743,7 @@ class Handler(BaseHTTPRequestHandler):
                             "card": info.get("card"),
                             "takenCards": sorted(int(k) for k in (session.get("taken_cards") or {}).keys()),
                             "dead": bool(info.get("dead")),
+                            "deadVote": bool(info.get("dead_vote")),
                         })
                 return _json(self, {"active": True, "seat": None, "started": session["started"]})
         if path == "/api/session":
@@ -863,6 +865,7 @@ class Handler(BaseHTTPRequestHandler):
                     info["revealed"] = False
                     info["card"] = None
                     info["dead"] = False
+                    info["dead_vote"] = False
                 session["taken_cards"] = {}
                 session["started"] = False
                 if isinstance(body.get("roleInfo"), dict):
@@ -891,7 +894,14 @@ class Handler(BaseHTTPRequestHandler):
                 if not info:
                     return _json(self, {"error": "没有这个座位"}, 400)
                 info["dead"] = bool(body.get("dead"))
-                return _json(self, {"ok": True, "seat": seat, "dead": info["dead"]})
+                if "vote" in body:
+                    info["dead_vote"] = bool(body.get("vote"))
+                return _json(self, {
+                    "ok": True,
+                    "seat": seat,
+                    "dead": info["dead"],
+                    "deadVote": bool(info.get("dead_vote")),
+                })
 
         if path == "/api/draw":
             token = str(body.get("token") or "")

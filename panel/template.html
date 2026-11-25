@@ -515,7 +515,8 @@
     z-index: 1;
   }
   .pcard:hover { border-color: var(--gold); }
-  .pcard.dead { opacity: .55; filter: grayscale(1); }
+  .pcard.dead { background: #fdf1f1; border-color: #eccdcd; }
+  .pcard.dead .type { color: #b57a7a; }
   .avatar {
     width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
     border: 1px solid var(--line); background: #fff; display: block;
@@ -580,6 +581,12 @@
     width: 22px; height: 22px; border-radius: 7px; color: var(--muted); font-size: 12px; line-height: 1;
   }
   .kill { top: 8px; }
+  .deadvote {
+    position: absolute; top: 8px; right: 64px; border: 1px solid var(--line); background: #fff;
+    width: 22px; height: 22px; border-radius: 7px; color: var(--muted); font-size: 10px; line-height: 1; padding: 0;
+  }
+  .deadvote.on { border-color: var(--blood); color: var(--blood); background: #fff4f4; font-weight: 700; }
+  .deadvote:hover { border-color: var(--blood); color: var(--blood); }
   .cover-tag {
     margin-top: 3px; font-size: 11px; color: #a8762a; cursor: pointer;
     border: 1px dashed #d8b46a; border-radius: 6px; padding: 1px 5px; display: inline-block;
@@ -808,6 +815,7 @@ function blank() {
     padShown: true,
     padFull: false,
   padSize: 18,
+  deadVotes: [],                     // 已用掉死亡票的座位
   legendary: [],                     // 启用的传奇角色（哨兵等）
   sentinelDelta: 1,                  // 哨兵：+1 / -1 外来者
     padChips: true,                    // 话术板左侧关键词是否展开
@@ -841,6 +849,7 @@ function load() {
     parsed.padShown = parsed.padShown !== false;
     parsed.padFull = parsed.padFull === true;
   parsed.padSize = Number(parsed.padSize) > 0 ? Number(parsed.padSize) : 18;
+  parsed.deadVotes = Array.isArray(parsed.deadVotes) ? parsed.deadVotes : [];
   parsed.legendary = Array.isArray(parsed.legendary) ? parsed.legendary : [];
   parsed.sentinelDelta = parsed.sentinelDelta === -1 ? -1 : 1;
     parsed.padChips = parsed.padChips !== false;
@@ -1171,6 +1180,7 @@ function deal(script, n, note) {
   state.travelers = [];
   state.tokens = {};
   state.dead = [];
+  state.deadVotes = [];
   state.tags = {};
   state.bluffs = [null, null, null];
   state.lunaticBluffs = [null, null, null];
@@ -1600,6 +1610,7 @@ function renderPlayers() {
     return `<div class="pcard ${dead ? 'dead' : ''} ${locked ? 'locked' : ''}" data-pid="${p.id}">
       ${roleIndex >= 0 && p.role ? `<button class="lock" data-lock="${roleIndex}" title="${locked ? '解除锁定（重发牌时会被随机）' : '锁定这个座位的角色（重发牌时保留）'}">${locked ? '🔒' : '🔓'}</button>` : ''}
       <button class="kill" data-kill="${p.id}" title="${dead ? '复活' : '死亡'}">${dead ? '✚' : '☠'}</button>
+      ${dead ? `<button class="deadvote ${(state.deadVotes || []).includes(p.id) ? 'on' : ''}" data-deadvote="${p.id}" title="死亡票：点一下表示该玩家已用掉投票机会，玩家端会变灰">票</button>` : ''}
       <button class="rm" data-seat="${p.id}" title="移除这个座位">✕</button>
       ${iconHtml(p.role, 'avatar')}
       <div class="pbody">
@@ -1641,16 +1652,20 @@ function renderPlayers() {
     if (at >= 0) state.dead.splice(at, 1); else state.dead.push(id);
     const player = roster().find(p => p.id === id);
     if (player) addLog('死亡', `${seatName(player)}（${player.role}）${at >= 0 ? '标记复活' : '标记死亡'}`);
+    if (at < 0 && state.dead.includes(id)) state.deadVotes = (state.deadVotes || []).filter(x => x !== id);
+    if (at >= 0) state.deadVotes = (state.deadVotes || []).filter(x => x !== id);
     save(); renderPlayers(); renderSummary();
-    // 同步给玩家端
-    const seatIndex = state.roles.findIndex(row => row.id === id);
-    if (seatIndex >= 0 && state.lobbyToken && lobbyHosted()) {
-      lobbyApi('/api/dead', {
-        hostToken: state.lobbyToken,
-        seat: seatIndex + 1,
-        dead: state.dead.includes(id),
-      }).catch(() => {});
-    }
+    syncDeath(id);
+  }));
+  table.querySelectorAll('[data-deadvote]').forEach(el => el.addEventListener('click', () => {
+    const id = el.dataset.deadvote;
+    const list = state.deadVotes || (state.deadVotes = []);
+    const at = list.indexOf(id);
+    if (at >= 0) list.splice(at, 1); else list.push(id);
+    const player = roster().find(p => p.id === id);
+    if (player) addLog('死亡', `${seatName(player)} ${at >= 0 ? '恢复死亡票' : '用掉死亡票'}`);
+    save(); renderPlayers();
+    syncDeath(id);
   }));
   table.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => {
     toggleToken(el.dataset.rm, el.dataset.token);
@@ -1838,6 +1853,18 @@ function legendaryPool() {
   return Object.keys(CATALOG)
     .filter(name => roleType(name) === '传奇角色' && String((CATALOG[name] || {}).a || '').trim())
     .sort();
+}
+
+function syncDeath(id) {
+  if (!state.lobbyToken || !lobbyHosted()) return;
+  const seatIndex = state.roles.findIndex(row => row.id === id);
+  if (seatIndex < 0) return;
+  lobbyApi('/api/dead', {
+    hostToken: state.lobbyToken,
+    seat: seatIndex + 1,
+    dead: state.dead.includes(id),
+    vote: (state.deadVotes || []).includes(id),
+  }).catch(() => {});
 }
 
 function renderLegendary() {
@@ -2221,6 +2248,7 @@ function clearAllRoles() {
   state.tokens = {};
   state.tags = {};
   state.dead = [];
+  state.deadVotes = [];
   state.bluffs = [null, null, null];
   state.lunaticBluffs = [null, null, null];
   addLog('编辑', '清空所有玩家角色');
@@ -2883,6 +2911,7 @@ document.getElementById('clearRoles').onclick = clearAllRoles;
 document.getElementById('reset').addEventListener('click', () => {
   state.tokens = {};
   state.dead = [];
+  state.deadVotes = [];
   addLog('重置', '清空标记与死亡');
   save(); renderAll(); toast('已清空标记和死亡');
 });

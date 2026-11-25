@@ -190,9 +190,16 @@ class LobbyServerTest(unittest.TestCase):
         self.assertTrue(ok.get("ok"))
         me = self.call(f"/api/me?token={joined['token']}")
         self.assertTrue(me["dead"])
-        self.call("/api/dead", {"seat": 2, "dead": False, "hostToken": created["hostToken"]}, host=True)
+        # 用了死亡票
+        vote = self.call("/api/dead", {"seat": 2, "dead": True, "vote": True, "hostToken": created["hostToken"]}, host=True)
+        self.assertTrue(vote["deadVote"])
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["deadVote"])
+
+        self.call("/api/dead", {"seat": 2, "dead": False, "vote": False, "hostToken": created["hostToken"]}, host=True)
         me = self.call(f"/api/me?token={joined['token']}")
         self.assertFalse(me["dead"])
+        self.assertFalse(me["deadVote"])
 
     def test_reveal_flow(self):
         created = self.create()
