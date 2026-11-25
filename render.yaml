@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: botc-table
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/lobby
+    autoDeploy: true

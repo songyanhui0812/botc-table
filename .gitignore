@@ -1,0 +1,10 @@
+__pycache__/
+.cache/
+data/
+tmp_*/
+*.pyc
+
+.host_key
+.venv/
+*.log
+.DS_Store

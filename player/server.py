@@ -1,0 +1,718 @@
+"""玩家端大厅：一个只用标准库的小服务器。
+
+* ``/``      玩家页面（选座位坐下、等待开始、开始后翻看自己的身份）
+* ``/host``  说书人面板（由 ``--panel`` 指定，默认 examples/night_panel.html）
+* ``/api/*`` JSON 接口
+
+一次只维护一局（说书人重新「创建大厅」就覆盖），够用且省事。
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import os
+import secrets
+import socket
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Any
+
+MAX_BODY = 4 * 1024 * 1024  # 建大厅会带角色图标（data URI），放宽一点
+
+#: 当前这一局的大厅数据（进程内，重启即清空）
+_LOCK = threading.Lock()
+STATE: dict[str, Any] = {"session": None}
+
+
+def _new_session(script: str, seats: list[dict], role_info: dict, host_name: str, board: dict | None = None) -> dict:
+    return {
+        "script": script,
+        "host_name": host_name,
+        "host_token": secrets.token_urlsafe(16),
+        "started": False,
+        "seats": {
+            int(item["seat"]): {
+                "role": item["role"],
+                "locked": bool(item.get("locked")),
+                "player": None,
+                "token": None,
+            }
+            for item in seats
+        },
+        "role_info": role_info,
+        "board": board if isinstance(board, dict) else {},
+    }
+
+
+def _qr_svg(text: str) -> str | None:
+    """生成二维码 SVG（优先用随项目 vendor 的 segno，纯 Python）。"""
+    try:
+        import segno  # type: ignore
+    except ImportError:
+        import sys
+
+        vendor = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vendor")
+        if vendor not in sys.path:
+            sys.path.insert(0, vendor)
+        try:
+            import segno  # type: ignore
+        except ImportError:
+            return None
+    buf = io.BytesIO()
+    segno.make(text, error="m").save(buf, kind="svg", scale=6, border=2)
+    return buf.getvalue().decode("utf-8")
+
+
+def _lobby_view(session: dict | None) -> dict:
+    if not session:
+        return {"active": False, "seats": [], "started": False, "script": None}
+    seats = [
+        {"seat": seat, "taken": bool(info["player"]), "player": info["player"]}
+        for seat, info in sorted(session["seats"].items())
+    ]
+    return {
+        "active": True,
+        "script": session["script"],
+        "host": session["host_name"],
+        "started": session["started"],
+        "seats": seats,
+    }
+
+
+DECOY_PAGE = """<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>404</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f0e4;color:#837767;
+font-family:-apple-system,"Microsoft YaHei",sans-serif;font-size:14px}</style></head>
+<body><p>页面不存在。</p></body></html>
+"""
+
+
+LOGIN_PAGE = """<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需要口令</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f0e4;color:#2a241d;
+  font-family:-apple-system,"Microsoft YaHei",sans-serif}
+  .box{background:#fffdf7;border:1px solid #e3d8c3;border-radius:16px;padding:26px 24px;width:min(320px,86vw)}
+  h1{font-size:16px;font-weight:600;margin:0 0 6px}
+  p{color:#837767;font-size:12px;margin:0 0 14px;line-height:1.6}
+  input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid #e3d8c3;border-radius:10px;background:#fff}
+  button{width:100%;margin-top:12px;font:inherit;padding:10px 12px;border-radius:10px;border:0;background:#2a241d;color:#fff8ea;cursor:pointer}
+  .err{color:#9b2c2c;font-size:12px;margin-top:10px;min-height:16px}
+</style></head>
+<body>
+  <div class="box">
+    <h1>需要口令</h1>
+    <p>这是说书人入口，输入口令后继续。</p>
+    <input id="key" type="password" placeholder="说书人口令" autofocus autocomplete="current-password">
+    <button id="go">进入</button>
+    <div class="err" id="err"></div>
+  </div>
+<script>
+  const input = document.getElementById('key');
+  const err = document.getElementById('err');
+  async function login() {
+    err.textContent = '';
+    const key = input.value.trim();
+    if (!key) return;
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key }),
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (res.ok) { location.href = '/host'; return; }
+    err.textContent = data.error || '口令不对';
+    input.select();
+  }
+  document.getElementById('go').onclick = login;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body></html>
+"""
+
+
+PLAYER_PAGE = """<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>落座 · 血染钟楼</title>
+<style>
+  :root { --bg:#f6f0e4; --panel:#fffdf7; --line:#e3d8c3; --ink:#2a241d; --muted:#837767; --blood:#9b2c2c; --gold:#b0842f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Serif SC","Songti SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  h1 { font-size: 26px; letter-spacing:.08em; margin: 0 0 6px; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-top:16px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(92px,1fr)); gap:10px; margin-top:12px; }
+  .seat { border:1px solid var(--line); background:#fff; border-radius:12px; padding:14px 8px; text-align:center; cursor:pointer; font:inherit; }
+  .seat b { display:block; font-size:18px; }
+  .seat small { color: var(--muted); font-size:11px; }
+  .seat.taken { background:#f1e9d8; color:var(--muted); cursor:default; }
+  .seat.me { border-color: var(--gold); box-shadow: inset 0 0 0 2px var(--gold); }
+  .seat:disabled { cursor:default; }
+  .name { width:100%; font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:10px; margin-top:14px; background:#fff; }
+  .hint { color: var(--muted); font-size:12px; margin-top:10px; line-height:1.7; }
+  .role { text-align:center; padding: 8px 0 4px; }
+  .role-icon { width:96px; height:96px; border-radius:20px; border:1px solid var(--line); background:#fff; object-fit:cover; }
+  .role-icon.fallback { display:inline-grid; place-items:center; font-size:34px; color:#b9a88c; }
+  .role-seat { font-size:20px; color: var(--muted); letter-spacing:.12em; }
+  .role-identity {
+    display:flex; align-items:center; justify-content:center; gap:12px;
+    margin-top:12px; font-size:26px; color: var(--muted);
+  }
+  .role-identity .role-icon { width:52px; height:52px; border-radius:14px; object-fit:cover; border:1px solid var(--line); background:#fff; }
+  .role-identity .role-icon.fallback { display:inline-grid; place-items:center; font-size:22px; color:#b9a88c; }
+  .role-name { font-size:36px; letter-spacing:.06em; color: var(--ink); font-weight:400; }
+  .role-dead { margin-top:8px; color: var(--blood); font-size:13px; }
+
+  .board-title { font-size: 15px; letter-spacing:.08em; margin: 0 0 14px; }
+  .night-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .night-col { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .night-col h4 { margin:0 0 6px; font-size:12px; color: var(--muted); letter-spacing:.08em; }
+  .night-col ol { margin:0; padding-left:0; list-style:none; font-size:13px; }
+  .night-col li { display:flex; align-items:center; gap:8px; padding:3px 0; }
+  .night-col .ni { width:22px; height:22px; border-radius:6px; object-fit:cover; border:1px solid var(--line); background:#fff; flex:0 0 auto; }
+  .night-col .ni.fallback { display:grid; place-items:center; font-size:10px; color:#b9a88c; }
+  .team { margin-top:18px; }
+  .team h4 { margin:0 0 8px; font-size:13px; color: var(--blood); letter-spacing:.08em; }
+  .team-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:8px; }
+  .role-row {
+    display:flex; gap:9px; background:#fff; border:1px solid var(--line);
+    border-radius:10px; padding:8px 10px; align-items:flex-start;
+  }
+  .role-row.mine { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  .role-row img, .role-row .fallback {
+    width:34px; height:34px; border-radius:8px; object-fit:cover; flex:0 0 auto;
+    border:1px solid var(--line); background:#fff;
+  }
+  .role-row .fallback { display:grid; place-items:center; font-size:14px; color:#b9a88c; }
+  .role-row .rn { font-size:14px; color: var(--ink); }
+  .role-row .ra { font-size:12px; color: var(--muted); line-height:1.65; margin-top:2px; }
+  .role-row .tag {
+    font-style: normal; font-size:10px; color: var(--muted); border:1px solid var(--line);
+    border-radius:4px; padding:0 4px; margin-left:4px;
+  }
+  @media (max-width: 640px) { .night-cols { grid-template-columns:1fr; } }
+  .role-ability { margin-top:16px; padding:14px 16px; background:#faf5ea; border:1px dashed var(--line); border-radius:12px; font-size:14px; line-height:1.9; }
+  .started-badge { display:inline-block; background: var(--blood); color:#fff8ea; border-radius:999px; padding:3px 12px; font-size:12px; }
+  .waiting { text-align:center; color: var(--muted); padding: 28px 0; }
+  .dot { animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:.25} 50%{opacity:1} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sub" id="scriptLine">等待说书人创建大厅…</div>
+
+  <div class="card" id="joinCard" hidden>
+    <div class="sub">选一个空座位坐下，等说书人开始游戏。</div>
+    <input class="name" id="nameInput" maxlength="16" placeholder="你的名字（可留空）">
+    <div class="grid" id="seats"></div>
+    <div class="hint" id="hint">坐下后不要关页面，开始游戏时身份会直接显示在这里。</div>
+  </div>
+
+  <div class="card" id="waitCard" hidden>
+    <div class="waiting">已入座 <b id="mySeat"></b>，等待说书人开始游戏<span class="dot">…</span></div>
+    <div class="hint" style="text-align:center">说书人开始后，这里会自动显示你的身份。</div>
+  </div>
+
+  <div class="card" id="roleCard" hidden>
+    <div class="role" id="roleBox"></div>
+    <div class="role-ability" id="abilityBox"></div>
+  </div>
+
+  <div class="card board" id="boardCard" hidden>
+    <div class="board-title" id="boardTitle"></div>
+    <div class="night-cols" id="nightCols"></div>
+    <div id="teamSections"></div>
+  </div>
+</div>
+
+<script>
+const TOKEN_KEY = 'botc-player-token';
+const urlToken = new URLSearchParams(location.search).get('token') || '';
+let token = urlToken || localStorage.getItem(TOKEN_KEY) || '';
+if (urlToken) localStorage.setItem(TOKEN_KEY, urlToken);
+let lobby = null;
+let mySeat = null;
+
+const $ = id => document.getElementById(id);
+
+async function api(path, body) {
+  const res = await fetch(path, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'Content-Type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res.json();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+}
+
+function renderLobby() {
+  const active = lobby && lobby.active;
+  $('scriptLine').textContent = active
+    ? `剧本：${lobby.script}${lobby.host ? ' · 说书人：' + lobby.host : ''} · ${lobby.seats.length} 人局`
+    : '等待说书人创建大厅…';
+  if (!active) $('scriptLine').hidden = false;
+
+  const started = active && lobby.started;
+  $('joinCard').hidden = !active || started || !!mySeat;
+  $('waitCard').hidden = !active || started || !mySeat;
+  $('roleCard').hidden = !started || !mySeat;
+
+  if (active) {
+    $('seats').innerHTML = lobby.seats.map(s => `
+      <button class="seat ${s.taken ? 'taken' : ''} ${mySeat === s.seat ? 'me' : ''}"
+        data-seat="${s.seat}" ${s.taken || mySeat ? 'disabled' : ''}>
+        <b>${s.seat}号位</b><small>${s.taken ? esc(s.player || '已坐') : '空位'}</small>
+      </button>`).join('');
+    $('seats').querySelectorAll('[data-seat]:not([disabled])').forEach(btn => {
+      btn.addEventListener('click', () => join(Number(btn.dataset.seat)));
+    });
+  }
+}
+
+async function join(seat) {
+  const name = $('nameInput').value.trim();
+  const res = await api('/api/join', { seat, name });
+  if (res.error) { $('hint').textContent = res.error; return; }
+  token = res.token;
+  mySeat = res.seat;
+  localStorage.setItem(TOKEN_KEY, token);
+  await tick();
+}
+
+async function renderMe() {
+  if (!token) return;
+  const me = await api('/api/me?token=' + encodeURIComponent(token));
+  if (!me.active) { token = ''; localStorage.removeItem(TOKEN_KEY); mySeat = null; return; }
+  mySeat = me.seat;
+  $('scriptLine').hidden = !!me.started;
+  if (!me.started || !me.role) { $('roleCard').hidden = true; $('boardCard').hidden = true; return; }
+  const info = me.roleInfo || {};
+  $('mySeat').textContent = me.seat + '号位';
+  const icon = me.icon
+    ? `<img class="role-icon" src="${esc(me.icon)}" alt="${esc(me.role)}">`
+    : `<span class="role-icon fallback">${esc((me.role || '?').slice(0, 1))}</span>`;
+  $('roleBox').innerHTML = `
+    <div class="role-seat">（${me.seat}）号</div>
+    <div class="role-identity">你的身份是 ${icon}<span class="role-name">${esc(me.role)}</span></div>
+    ${me.dead ? '<div class="role-dead">你已经死亡</div>' : ''}`;
+  $('abilityBox').textContent = info.a || '（这个角色没有能力文本）';
+  renderBoard(me.board, me.role);
+}
+
+function renderBoard(board, myRole) {
+  const card = $('boardCard');
+  if (!card) return;
+  if (!board || !board.teams) { card.hidden = true; return; }
+  card.hidden = false;
+  $('boardTitle').textContent = `${board.script || ''} · ${board.players || ''} 人局 · 角色一览`;
+  const iconOf = {};
+  Object.values(board.teams || {}).forEach(list => (list || []).forEach(row => { iconOf[row.name] = row.icon || ''; }));
+  const col = (title, names) => `<div class="night-col"><h4>${title}</h4>
+    <ol>${(names || []).map(n => {
+      const icon = iconOf[n];
+      return `<li>${icon
+        ? `<img class="ni" src="${esc(icon)}" alt="">`
+        : `<span class="ni fallback">${esc((n || '?').slice(0, 1))}</span>`}<span>${esc(n)}</span></li>`;
+    }).join('')}</ol></div>`;
+  $('nightCols').innerHTML = col('首个夜晚行动顺序', board.firstNight) + col('其他夜晚行动顺序', board.otherNight);
+  const order = ['镇民','外来者','爪牙','恶魔','旅行者','传奇角色','奇遇角色'];
+  $('teamSections').innerHTML = order
+    .filter(t => (board.teams[t] || []).length)
+    .map(t => `<div class="team"><h4>${t}（${board.teams[t].length}）</h4>
+      <div class="team-grid">${board.teams[t].map(row => `
+        <div class="role-row ${row.name === myRole ? 'mine' : ''}">
+          ${row.icon ? `<img src="${esc(row.icon)}" alt="">` : `<span class="fallback">${esc((row.name || '?').slice(0, 1))}</span>`}
+          <div><div class="rn">${esc(row.name)}${row.first ? '<i class="tag">首夜</i>' : ''}${row.other ? '<i class="tag">夜晚</i>' : ''}</div>
+          <div class="ra">${esc(row.a || '')}</div></div>
+        </div>`).join('')}</div></div>`).join('');
+}
+
+async function tick() {
+  lobby = await api('/api/lobby');
+  await renderMe();
+  if (mySeat) $('mySeat').textContent = mySeat + '号位';
+  renderLobby();
+}
+
+renderLobby();
+tick();
+setInterval(tick, 1500);
+</script>
+</body>
+</html>
+"""
+
+
+def _json(handler: BaseHTTPRequestHandler, payload: dict, status: int = 200) -> None:
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Length", str(len(body)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.end_headers()
+    handler.wfile.write(body)
+
+
+def _html(handler: BaseHTTPRequestHandler, body: str, status: int = 200) -> None:
+    data = body.encode("utf-8")
+    handler.send_response(status)
+    handler.send_header("Content-Type", "text/html; charset=utf-8")
+    handler.send_header("Content-Length", str(len(data)))
+    handler.send_header("Cache-Control", "no-store")
+    handler.end_headers()
+    handler.wfile.write(data)
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "BOTC-Lobby/1.0"
+
+    def log_message(self, fmt: str, *args: Any) -> None:  # 安静一点
+        return
+
+    # ---------------------------------------------------------------- helpers
+    def _body(self) -> dict:
+        length = int(self.headers.get("Content-Length") or 0)
+        if length <= 0 or length > MAX_BODY:
+            return {}
+        raw = self.rfile.read(length)
+        try:
+            data = json.loads(raw.decode("utf-8"))
+            return data if isinstance(data, dict) else {}
+        except (ValueError, UnicodeDecodeError):
+            return {}
+
+    def _cookies(self) -> dict:
+        raw = self.headers.get("Cookie") or ""
+        out = {}
+        for part in raw.split(";"):
+            if "=" in part:
+                key, value = part.split("=", 1)
+                out[key.strip()] = value.strip()
+        return out
+
+    def _panel_html(self) -> str | None:
+        """面板文件改了自动重读，不用重启服务器。"""
+        path = getattr(self.server, "panel_path", None)
+        if not path:
+            return getattr(self.server, "panel_html", None)
+        try:
+            st = os.stat(path)
+        except OSError:
+            return getattr(self.server, "panel_html", None)
+        cache = getattr(self.server, "panel_cache", None)
+        if cache and cache[0] == st.st_mtime_ns and cache[1] == st.st_size:
+            return cache[2]
+        try:
+            with open(path, encoding="utf-8") as handle:
+                html = handle.read()
+        except OSError:
+            return getattr(self.server, "panel_html", None)
+        self.server.panel_cache = (st.st_mtime_ns, st.st_size, html)  # type: ignore[attr-defined]
+        return html
+
+    def _is_host(self) -> bool:
+        key = getattr(self.server, "host_key", "")
+        return bool(key) and self._cookies().get("botc_host") == key
+
+    def _query(self) -> dict:
+        from urllib.parse import parse_qs, urlparse
+
+        return {k: v[0] for k, v in parse_qs(urlparse(self.path).query).items()}
+
+    # ---------------------------------------------------------------- routes
+    def do_GET(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        if path == "/":
+            return _html(self, PLAYER_PAGE)
+        if path == "/host":
+            key = self._query().get("key", "")
+            if key and key == getattr(self.server, "host_key", ""):
+                # 说书人入口：种 cookie 后跳转，地址栏不留密钥
+                self.send_response(302)
+                self.send_header(
+                    "Set-Cookie",
+                    f"botc_host={key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000",
+                )
+                self.send_header("Location", "/host")
+                self.end_headers()
+                return
+            if not self._is_host():
+                return _html(self, LOGIN_PAGE)
+            panel = self._panel_html()
+            if panel is None:
+                return _html(self, "<p>没有找到说书人面板文件，请用 --panel 指定。</p>", 404)
+            return _html(self, panel)
+        if path == "/api/host-link":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能看到入口"}, 403)
+            base = self._join_url().rstrip("/")
+            return _json(self, {"url": f"{base}/host?key={self.server.host_key}"})
+        if path == "/api/qr":
+            text = self._query().get("text", "")
+            if not text or len(text) > 512:
+                return _json(self, {"error": "二维码内容不合法"}, 400)
+            svg = _qr_svg(text)
+            if svg is None:
+                return _json(self, {"error": "二维码组件不可用"}, 500)
+            data = svg.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "image/svg+xml; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if path == "/api/lobby":
+            with _LOCK:
+                return _json(self, _lobby_view(STATE["session"]))
+        if path == "/api/me":
+            token = self._query().get("token", "")
+            with _LOCK:
+                session = STATE["session"]
+                if not session:
+                    return _json(self, {"active": False})
+                for seat, info in session["seats"].items():
+                    if info["token"] and info["token"] == token:
+                        role = info["role"] if session["started"] else None
+                        info_role = (session["role_info"] or {}).get(role) or {}
+                        return _json(self, {
+                            "active": True,
+                            "seat": seat,
+                            "name": info["player"],
+                            "started": session["started"],
+                            "role": role,
+                            "roleInfo": info_role,
+                            "icon": info_role.get("icon") or "",
+                            "board": session.get("board") or {},
+                            "dead": bool(info.get("dead")),
+                        })
+                return _json(self, {"active": True, "seat": None, "started": session["started"]})
+        if path == "/api/session":
+            with _LOCK:
+                session = STATE["session"]
+                return _json(self, {
+                    "active": bool(session),
+                    "started": bool(session and session["started"]),
+                    "joinUrl": self._join_url() if session else "",
+                })
+        return _json(self, {"error": "not found"}, 404)
+
+    def _join_url(self) -> str:
+        """玩家要访问的地址：本地用局域网 IP，部署到公网时用请求的域名。"""
+        host_header = self.headers.get("Host") or ""
+        host = host_header.split(":")[0]
+        proto = self.headers.get("X-Forwarded-Proto") or "http"
+        port = self.server.server_address[1]
+        private = (
+            not host
+            or host in ("127.0.0.1", "localhost", "0.0.0.0")
+            or host.startswith("192.168.")
+            or host.startswith("10.")
+            or host.startswith("172.")
+        )
+        if private:
+            return f"http://{lan_ip()}:{port}/"
+        # 公网域名（Render/Fly/VPS）：带回端口就用请求里的 Host，否则用域名
+        if ":" in host_header:
+            return f"{proto}://{host_header}/"
+        return f"{proto}://{host}/"
+
+    def do_POST(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        body = self._body()
+
+        if path == "/api/login":
+            key = str(body.get("key") or "")
+            if not key or key != getattr(self.server, "host_key", ""):
+                return _json(self, {"error": "口令不对"}, 403)
+            self.send_response(200)
+            self.send_header(
+                "Set-Cookie",
+                f"botc_host={key}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000",
+            )
+            payload = json.dumps({"ok": True}).encode("utf-8")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        if path == "/api/session":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能开大厅"}, 403)
+            seats = body.get("seats") or []
+            if not seats:
+                return _json(self, {"error": "没有座位配置"}, 400)
+            with _LOCK:
+                STATE["session"] = _new_session(
+                    str(body.get("script") or ""),
+                    seats,
+                    body.get("roleInfo") or {},
+                    str(body.get("hostName") or ""),
+                    body.get("board") or {},
+                )
+                session = STATE["session"]
+            return _json(self, {
+                "ok": True,
+                "hostToken": session["host_token"],
+                "joinUrl": self._join_url(),
+                "seats": len(session["seats"]),
+            })
+
+        if path == "/api/join":
+            try:
+                seat = int(body.get("seat"))
+            except (TypeError, ValueError):
+                return _json(self, {"error": "座位号不对"}, 400)
+            with _LOCK:
+                session = STATE["session"]
+                if not session:
+                    return _json(self, {"error": "说书人还没开大厅"}, 400)
+                info = session["seats"].get(seat)
+                if not info:
+                    return _json(self, {"error": "没有这个座位"}, 400)
+                if info["player"]:
+                    return _json(self, {"error": "这个座位已经有人了"}, 400)
+                if session["started"]:
+                    return _json(self, {"error": "游戏已经开始了"}, 400)
+                name = str(body.get("name") or "").strip()[:16] or f"{seat}号玩家"
+                info["player"] = name
+                info["token"] = secrets.token_urlsafe(12)
+                return _json(self, {"ok": True, "seat": seat, "token": info["token"]})
+
+        if path == "/api/start":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能开始游戏"}, 403)
+            with _LOCK:
+                session = STATE["session"]
+                if not session:
+                    return _json(self, {"error": "还没有大厅"}, 400)
+                if body.get("hostToken") != session["host_token"]:
+                    return _json(self, {"error": "说书人凭证不对"}, 403)
+                session["started"] = True
+                return _json(self, {"ok": True})
+
+        if path == "/api/reset":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能重置"}, 403)
+            with _LOCK:
+                session = STATE["session"]
+                if not session:
+                    return _json(self, {"ok": True})
+                if body.get("hostToken") != session["host_token"]:
+                    return _json(self, {"error": "说书人凭证不对"}, 403)
+                for info in session["seats"].values():
+                    info["player"] = None
+                    info["token"] = None
+                session["started"] = False
+                return _json(self, {"ok": True})
+
+        return _json(self, {"error": "not found"}, 404)
+
+
+def load_or_create_key(key_file: str | None, explicit: str | None) -> str:
+    """说书人口令：显式指定 > 环境变量 > 本地文件（第一次随机生成后固定下来）。"""
+    if explicit:
+        return explicit
+    env = os.environ.get("HOST_KEY")
+    if env:
+        return env
+    if key_file:
+        try:
+            with open(key_file, encoding="utf-8") as handle:
+                saved = handle.read().strip()
+                if saved:
+                    return saved
+        except OSError:
+            pass
+        key = secrets.token_urlsafe(12)
+        try:
+            with open(key_file, "w", encoding="utf-8") as handle:
+                handle.write(key)
+            os.chmod(key_file, 0o600)
+        except OSError:
+            pass
+        return key
+    return secrets.token_urlsafe(12)
+
+
+def create_server(
+    port: int = 8777,
+    host: str = "0.0.0.0",
+    panel_path: str | None = None,
+    host_key: str | None = None,
+    key_file: str | None = None,
+) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.host_key = load_or_create_key(key_file, host_key)  # type: ignore[attr-defined]
+    panel_html = None
+    if panel_path:
+        try:
+            with open(panel_path, encoding="utf-8") as handle:
+                panel_html = handle.read()
+        except OSError:
+            panel_html = None
+    server.panel_html = panel_html  # type: ignore[attr-defined]
+    server.panel_path = panel_path  # type: ignore[attr-defined]
+    server.panel_cache = None  # type: ignore[attr-defined]
+    return server
+
+
+def lan_ip() -> str:
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        sock.connect(("8.8.8.8", 80))
+        return sock.getsockname()[0]
+    except OSError:
+        return "127.0.0.1"
+    finally:
+        sock.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="血染钟楼 · 玩家端大厅")
+    parser.add_argument("--port", type=int, default=8777)
+    parser.add_argument("--host", default="0.0.0.0")
+    parser.add_argument("--panel", default=os.path.join("examples", "night_panel.html"))
+    parser.add_argument(
+        "--host-key",
+        default="",
+        help="说书人口令；不填则用 HOST_KEY 环境变量，再不行用 --key-file 里保存的，第一次会自动生成并保存",
+    )
+    parser.add_argument("--key-file", default=".host_key", help="口令保存文件（默认 .host_key）")
+    args = parser.parse_args(argv)
+
+    server = create_server(
+        args.port, args.host, args.panel, host_key=args.host_key or None, key_file=args.key_file
+    )
+    host_key = server.host_key  # type: ignore[attr-defined]
+    ip = lan_ip()
+    print(f"玩家端：   http://{ip}:{args.port}/")
+    print(f"说书人端： http://{ip}:{args.port}/host")
+    print(f"说书人口令：{host_key}")
+    print(f"（口令已保存在 {os.path.abspath(args.key_file)}，下次启动不变；别人打开 /host 只会看到输入口令）")
+    print("（Ctrl+C 结束）")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,247 @@
+"""玩家端大厅服务器：API 行为测试（不依赖外网）。"""
+
+import json
+import os
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from player import server as lobby
+
+
+class LobbyServerTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        handle, cls.panel_path = tempfile.mkstemp(suffix=".html", text=True)
+        with os.fdopen(handle, "w", encoding="utf-8") as fp:
+            fp.write("<html><body>PANEL-HTML</body></html>")
+        cls.httpd = lobby.create_server(
+            port=0, host="127.0.0.1", panel_path=cls.panel_path, host_key="test-key"
+        )
+        cls.port = cls.httpd.server_address[1]
+        cls.thread = threading.Thread(target=cls.httpd.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.httpd.shutdown()
+        cls.httpd.server_close()
+        try:
+            os.unlink(cls.panel_path)
+        except OSError:
+            pass
+
+    def setUp(self):
+        lobby.STATE["session"] = None
+
+    # ---------------------------------------------------------------- helpers
+    def call(self, path, body=None, host=False):
+        data = json.dumps(body).encode() if body is not None else None
+        headers = {"Content-Type": "application/json"}
+        if host:
+            headers["Cookie"] = "botc_host=test-key"
+        req = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", data=data, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as exc:
+            return json.load(exc)
+
+    def create(self, seats=6):
+        return self.call(
+            "/api/session",
+            {
+                "script": "测试剧本",
+                "seats": [
+                    {"seat": i, "role": f"角色{i}", "locked": i <= 2}
+                    for i in range(1, seats + 1)
+                ],
+                "roleInfo": {"角色1": {"t": "镇民", "a": "能力", "icon": "data:image/png;base64,AAA"}},
+                "hostName": "说书人",
+            },
+            host=True,
+        )
+
+    # ---------------------------------------------------------------- tests
+    def test_empty_lobby(self):
+        data = self.call("/api/lobby")
+        self.assertFalse(data["active"])
+
+    def test_create_session(self):
+        res = self.create(5)
+        self.assertTrue(res["ok"])
+        self.assertEqual(res["seats"], 5)
+        self.assertTrue(res["hostToken"])
+        lobby_data = self.call("/api/lobby")
+        self.assertTrue(lobby_data["active"])
+        self.assertEqual(len(lobby_data["seats"]), 5)
+        self.assertFalse(lobby_data["seats"][0]["taken"])
+
+    def test_join_and_duplicate(self):
+        self.create()
+        first = self.call("/api/join", {"seat": 2, "name": "小王"})
+        self.assertTrue(first["ok"])
+        self.assertEqual(first["seat"], 2)
+        again = self.call("/api/join", {"seat": 2, "name": "小李"})
+        self.assertIn("error", again)
+        bad = self.call("/api/join", {"seat": 99, "name": "x"})
+        self.assertIn("error", bad)
+
+    def test_me_hides_role_before_start(self):
+        created = self.create()
+        joined = self.call("/api/join", {"seat": 3, "name": "阿明"})
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["active"])
+        self.assertEqual(me["seat"], 3)
+        self.assertFalse(me["started"])
+        self.assertIsNone(me["role"])
+
+        denied = self.call("/api/start", {"hostToken": "wrong"}, host=True)
+        self.assertIn("error", denied)
+
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["started"])
+        self.assertEqual(me["role"], "角色3")
+
+    def test_me_returns_role_icon(self):
+        created = self.create()
+        joined = self.call("/api/join", {"seat": 1, "name": "甲"})
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["icon"].startswith("data:image"))
+
+    def test_reset_clears_players(self):
+        created = self.create()
+        self.call("/api/join", {"seat": 1, "name": "甲"})
+        self.call("/api/reset", {"hostToken": created["hostToken"]}, host=True)
+        lobby_data = self.call("/api/lobby")
+        self.assertFalse(lobby_data["seats"][0]["taken"])
+        self.assertFalse(lobby_data["started"])
+
+    def test_join_url_uses_public_host(self):
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/session",
+            data=json.dumps({
+                "script": "s",
+                "seats": [{"seat": 1, "role": "占卜师"}],
+                "roleInfo": {},
+            }).encode(),
+            headers={
+                "Content-Type": "application/json",
+                "Host": "botc-demo.onrender.com",
+                "X-Forwarded-Proto": "https",
+                "Cookie": "botc_host=test-key",
+            },
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            data = json.load(resp)
+        self.assertEqual(data["joinUrl"], "https://botc-demo.onrender.com/")
+
+    def test_panel_file_hot_reload(self):
+        with open(self.panel_path, "w", encoding="utf-8") as fp:
+            fp.write("<html><body>VERSION-ONE</body></html>")
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/host", headers={"Cookie": "botc_host=test-key"}
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            self.assertIn("VERSION-ONE", resp.read().decode("utf-8"))
+
+        with open(self.panel_path, "w", encoding="utf-8") as fp:
+            fp.write("<html><body>VERSION-TWO-LONGER</body></html>")
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            self.assertIn("VERSION-TWO-LONGER", resp.read().decode("utf-8"))
+
+    def test_host_panel_shows_login_without_key(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/host", timeout=5) as resp:
+            body = resp.read().decode("utf-8")
+        self.assertEqual(resp.status, 200)
+        self.assertIn("需要口令", body)
+        self.assertNotIn("PANEL-HTML", body)
+
+    def test_login_endpoint(self):
+        wrong = self.call("/api/login", {"key": "nope"})
+        self.assertIn("error", wrong)
+        import http.client
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request(
+            "POST",
+            "/api/login",
+            body=json.dumps({"key": "test-key"}),
+            headers={"Content-Type": "application/json"},
+        )
+        resp = conn.getresponse()
+        self.assertEqual(resp.status, 200)
+        self.assertIn("botc_host=test-key", resp.getheader("Set-Cookie") or "")
+        conn.close()
+
+    def test_host_key_link_sets_cookie_and_redirects(self):
+        import http.client
+
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        conn.request("GET", "/host?key=test-key")
+        resp = conn.getresponse()
+        self.assertEqual(resp.status, 302)
+        self.assertIn("botc_host=test-key", resp.getheader("Set-Cookie") or "")
+        self.assertEqual(resp.getheader("Location"), "/host")
+        conn.close()
+
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/host", headers={"Cookie": "botc_host=test-key"}
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp2:
+            self.assertIn("PANEL-HTML", resp2.read().decode("utf-8"))
+
+    def test_session_requires_host_cookie(self):
+        data = self.call("/api/session", {"script": "s", "seats": [{"seat": 1, "role": "占卜师"}]})
+        self.assertIn("error", data)
+
+    def test_host_link_requires_cookie(self):
+        self.assertIn("error", self.call("/api/host-link"))
+
+    def test_host_link_returns_keyed_url(self):
+        data = self.call("/api/host-link", host=True)
+        self.assertIn("/host?key=test-key", data["url"])
+
+    def test_key_file_persists_between_starts(self):
+        handle, path = tempfile.mkstemp(suffix=".key")
+        os.close(handle)
+        os.unlink(path)
+        first = lobby.create_server(port=0, host="127.0.0.1", key_file=path)
+        first.server_close()
+        second = lobby.create_server(port=0, host="127.0.0.1", key_file=path)
+        try:
+            self.assertEqual(first.host_key, second.host_key)
+            self.assertTrue(os.path.exists(path))
+        finally:
+            second.server_close()
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+
+    def test_qr_endpoint_returns_svg(self):
+        with urllib.request.urlopen(
+            f"http://127.0.0.1:{self.port}/api/qr?text=" + urllib.parse.quote("http://192.168.1.5:8777/"),
+            timeout=5,
+        ) as resp:
+            self.assertIn("svg", resp.headers.get("Content-Type", ""))
+            body = resp.read().decode("utf-8")
+        self.assertIn("<svg", body)
+
+    def test_qr_rejects_empty(self):
+        self.assertIn("error", self.call("/api/qr"))
+
+    def test_player_page_served(self):
+        with urllib.request.urlopen(f"http://127.0.0.1:{self.port}/", timeout=5) as resp:
+            html = resp.read().decode("utf-8")
+        self.assertIn("落座", html)
+        self.assertIn("/api/join", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

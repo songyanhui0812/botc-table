@@ -1,0 +1,13 @@
+.git
+.venv
+__pycache__
+**/__pycache__
+tests
+data/raw
+data/images
+data/rag
+data/scripts
+data/bili
+examples/*.png
+*.pyc
+.host_key

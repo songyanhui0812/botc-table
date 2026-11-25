@@ -1,0 +1,12 @@
+
+===== 918#入梦鸠兹v1.41-无虎先生(1).json exists=True =====
+head bytes: b'[\r\n    {\r\n      "id":"_meta",\r\n      "name":"\xe5\x85\xa5\xe6\xa2\xa6\xe9\xb8\xa9\xe5\x85\xb9",\r\n      "author":"\xe6\x97\xa0\xe8\x99\x8e\xe5\x85\x88\xe7\x94\x9f",\r\n      "logo":"https://patch'
+parsed with utf-8-sig: type=list keys/len=31
+
+===== 918#入梦鸠兹v1.41-无虎先生.json exists=True =====
+head bytes: b'[\r\n    {\r\n      "id":"_meta",\r\n      "name":"\xe5\x85\xa5\xe6\xa2\xa6\xe9\xb8\xa9\xe5\x85\xb9",\r\n      "author":"\xe6\x97\xa0\xe8\x99\x8e\xe5\x85\x88\xe7\x94\x9f",\r\n      "logo":"https://patch'
+parsed with utf-8-sig: type=list keys/len=31
+
+===== #三推六问-讷之(1).json exists=True =====
+head bytes: b'[{"id":"washerwoman"},{"id":"chef"},{"id":"qintianjian"},{"id":"empath"},{"id":"mathematician"},{"id":"dreamer"},{"id":"'
+parsed with utf-8-sig: type=list keys/len=23
