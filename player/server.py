@@ -150,6 +150,13 @@ PLAYER_PAGE = """<!doctype html>
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Serif SC","Songti SC","Microsoft YaHei",sans-serif; }
   .wrap { max-width: 860px; margin: 0 auto; padding: 28px 18px 60px; }
+  body.is-dead .card { filter: grayscale(.8); opacity: .88; }
+  body.is-dead .dead-banner { filter: none; opacity: 1; }
+  .dead-banner {
+    margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; text-align: center;
+    font-size: 14px; letter-spacing: .04em; color: #8a3b3b;
+    background: #f7ecec; border: 1px solid #dcc3c3;
+  }
   h1 { font-size: 26px; letter-spacing:.08em; margin: 0 0 6px; }
   .sub { color: var(--muted); font-size: 13px; }
   .card { background: var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px; margin-top:16px; }
@@ -266,6 +273,7 @@ PLAYER_PAGE = """<!doctype html>
 </head>
 <body>
 <div class="wrap">
+  <div class="dead-banner" id="deadBanner" hidden>你已经死亡，直到游戏结束你将只会有一次投票机会</div>
   <div class="sub" id="scriptLine">等待说书人创建大厅…</div>
 
   <div class="card" id="joinCard" hidden>
@@ -495,6 +503,8 @@ async function renderMe() {
   if (!me.active) { token = ''; localStorage.removeItem(TOKEN_KEY); mySeat = null; return; }
   mySeat = me.seat;
   lastMe = me;
+  document.body.classList.toggle('is-dead', !!me.dead);
+  $('deadBanner').hidden = !me.dead;
   $('scriptLine').hidden = !!me.started;
   if (me.started && me.role && !me.revealed) {
     if (me.card !== null && me.card !== undefined) {
@@ -852,6 +862,7 @@ class Handler(BaseHTTPRequestHandler):
                 for info in session["seats"].values():
                     info["revealed"] = False
                     info["card"] = None
+                    info["dead"] = False
                 session["taken_cards"] = {}
                 session["started"] = False
                 if isinstance(body.get("roleInfo"), dict):
@@ -862,6 +873,25 @@ class Handler(BaseHTTPRequestHandler):
                     session["script"] = str(body["script"])
                 players = sum(1 for i in session["seats"].values() if i["player"])
                 return _json(self, {"ok": True, "players": players, "seats": len(session["seats"])})
+
+        if path == "/api/dead":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能标记死亡"}, 403)
+            try:
+                seat = int(body.get("seat"))
+            except (TypeError, ValueError):
+                return _json(self, {"error": "座位号不对"}, 400)
+            with _LOCK:
+                session = STATE["session"]
+                if not session:
+                    return _json(self, {"error": "还没有大厅"}, 400)
+                if body.get("hostToken") != session["host_token"]:
+                    return _json(self, {"error": "说书人凭证不对"}, 403)
+                info = session["seats"].get(seat)
+                if not info:
+                    return _json(self, {"error": "没有这个座位"}, 400)
+                info["dead"] = bool(body.get("dead"))
+                return _json(self, {"ok": True, "seat": seat, "dead": info["dead"]})
 
         if path == "/api/draw":
             token = str(body.get("token") or "")

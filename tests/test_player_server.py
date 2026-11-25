@@ -180,6 +180,20 @@ class LobbyServerTest(unittest.TestCase):
         self.assertEqual(me["role"], "占卜师")
         self.assertEqual(me["roleInfo"]["a"], "a2")
 
+    def test_host_marks_dead(self):
+        created = self.create()
+        joined = self.call("/api/join", {"seat": 2, "name": "乙"})
+        denied = self.call("/api/dead", {"seat": 2, "dead": True, "hostToken": created["hostToken"]})
+        self.assertIn("error", denied)
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        ok = self.call("/api/dead", {"seat": 2, "dead": True, "hostToken": created["hostToken"]}, host=True)
+        self.assertTrue(ok.get("ok"))
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertTrue(me["dead"])
+        self.call("/api/dead", {"seat": 2, "dead": False, "hostToken": created["hostToken"]}, host=True)
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertFalse(me["dead"])
+
     def test_reveal_flow(self):
         created = self.create()
         joined = self.call("/api/join", {"seat": 4, "name": "丙"})

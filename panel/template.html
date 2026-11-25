@@ -1627,6 +1627,15 @@ function renderPlayers() {
     const player = roster().find(p => p.id === id);
     if (player) addLog('死亡', `${seatName(player)}（${player.role}）${at >= 0 ? '标记复活' : '标记死亡'}`);
     save(); renderPlayers(); renderSummary();
+    // 同步给玩家端
+    const seatIndex = state.roles.findIndex(row => row.id === id);
+    if (seatIndex >= 0 && state.lobbyToken && lobbyHosted()) {
+      lobbyApi('/api/dead', {
+        hostToken: state.lobbyToken,
+        seat: seatIndex + 1,
+        dead: state.dead.includes(id),
+      }).catch(() => {});
+    }
   }));
   table.querySelectorAll('[data-rm]').forEach(el => el.addEventListener('click', () => {
     toggleToken(el.dataset.rm, el.dataset.token);
