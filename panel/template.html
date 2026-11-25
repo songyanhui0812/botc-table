@@ -971,10 +971,16 @@ function applyLocks(roles, n) {
       [out[i], out[at]] = [out[at], out[i]];
       return;
     }
+    // 锁定角色没被抽到时：把它放到锁定座位，并保证各阵营数量不变
     const type = roleType(role);
     const victim = out.findIndex((r, idx) => idx !== i && !indices.includes(idx) && roleType(r) === type);
-    if (victim >= 0) out[victim] = role;
-    else out[i] = role;
+    if (victim >= 0) {
+      const displaced = out[i];
+      out[i] = role;
+      out[victim] = displaced;
+    } else {
+      out[i] = role;
+    }
   });
   return out;
 }
