@@ -1834,9 +1834,6 @@ function toggleRoleSelect(name) {
 /* ---------------------------------------------------------------- 话术板 */
 const PAD_GROUPS = [
   ['唤醒', ['请睁眼', '请闭眼', '请选择一名玩家', '请选择两名玩家', '请选择三名玩家', '请指给我看', '请收回你的角色标记']],
-  ['状态', ['你中毒了', '你醉酒了', '你的能力失效了', '你被保护了', '你已经死亡', '你复活了']],
-  ['信息', ['你会得知：', '你的信息是错误的', '没有人死亡', '没有人被处决', '你得知的数字是：']],
-  ['流程', ['现在开始投票', '投票结束', '你被提名了', '你被处决了', '天亮，请睁眼']],
 ];
 
 function renderPad() {
@@ -1866,10 +1863,24 @@ function renderPad() {
   const savedChips = (state.padSaved || []).map((text, i) =>
     `<span class="pad-saved"><button class="pad-chip" data-pad="${esc(text)}" title="${esc(text)}">${esc(text.length > 14 ? text.slice(0, 14) + '…' : text)}</button><button class="pad-saved-del" data-saved-del="${i}" title="删除这条话术">×</button></span>`).join('');
 
+  const TEAM_ORDER = ['镇民', '外来者', '爪牙', '恶魔', '旅行者', '传奇角色', '奇遇角色', '其他'];
+  const roleGroups = {};
+  scriptRoster().forEach(row => {
+    const team = TEAM_ORDER.includes(row.team) ? row.team : '其他';
+    (roleGroups[team] = roleGroups[team] || []).push(row.name);
+  });
+  const roleChips = TEAM_ORDER
+    .filter(t => roleGroups[t] && roleGroups[t].length)
+    .map(t => `<div class="pad-group-title">${t}（${roleGroups[t].length}）</div>
+      <div class="pad-group-chips">${roleGroups[t].map(name =>
+        `<button class="pad-chip" data-pad="${esc(name)}">${esc(name)}</button>`).join('')}</div>`)
+    .join('');
+
   chips.innerHTML = PAD_GROUPS.map(([title, items]) => `
     <div class="pad-group-title">${esc(title)}</div>
     <div class="pad-group-chips">${items.map(t =>
       `<button class="pad-chip" data-pad="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('') +
+    roleChips +
     `<div class="pad-group-title">恶魔伪装</div><div class="pad-group-chips">${bluffChips(state.bluffs)}</div>` +
     (roster().some(p => p.role === '疯子')
       ? `<div class="pad-group-title">疯子伪装</div><div class="pad-group-chips">${bluffChips(state.lunaticBluffs)}</div>`
