@@ -174,15 +174,21 @@ PLAYER_PAGE = """<!doctype html>
   .role-dead { margin-top:8px; color: var(--blood); font-size:13px; }
 
   .draw-title { text-align:center; color: var(--muted); font-size:13px; letter-spacing:.08em; margin-bottom:16px; }
-  .draw-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(92px, 1fr)); gap:12px; }
+  .draw-grid { display:flex; justify-content:center; align-items:flex-end; padding: 4px 0 10px; }
   .draw-card {
-    aspect-ratio: 3 / 4; border-radius:14px; cursor:pointer; font: inherit;
+    width: 96px; height: 128px; margin-left: -20px;
+    border-radius:14px; cursor:pointer; font: inherit;
     border:1px solid #3a322a; color:#e8c98a; font-size:40px; font-family: "Songti SC","Noto Serif SC",serif;
     background: radial-gradient(circle at 50% 32%, #3b332b, #1d1814 78%);
     display:grid; place-items:center; transition: transform .22s, box-shadow .22s;
   }
-  .draw-card:hover { transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.28); }
-  .draw-card { animation: dealIn .55s cubic-bezier(.2,.8,.3,1.2) backwards; }
+  .draw-card:first-child { margin-left: 0; }
+  .draw-card:hover { z-index: 5; box-shadow: 0 10px 24px rgba(0,0,0,.28); }
+  @media (max-width: 640px) {
+    .draw-card { width: 72px; height: 96px; margin-left: -36px; font-size: 30px; }
+    .draw-card:first-child { margin-left: 0; }
+  }
+  .draw-card { animation: dealIn .55s cubic-bezier(.2,.8,.3,1.2) both; }
   .draw-card.picked { animation: cardZoom .75s ease-in forwards; }
   @keyframes dealIn {
     from { opacity:0; transform: translateY(46px) rotate(var(--r, 0deg)) scale(.65); }
@@ -362,6 +368,9 @@ function showDraw(me) {
   $('boardCard').hidden = true;
   const count = (me.board && me.board.players) || (lobby && lobby.seats && lobby.seats.length) || 8;
   const grid = $('drawGrid');
+  // 已经在展示同一副牌时不要重建，否则动画会每 1.5 秒重播一次
+  if (!$('drawCard').hidden && grid.dataset.count === String(count) && grid.children.length) return;
+  grid.dataset.count = String(count);
   grid.classList.remove('dimmed');
   grid.innerHTML = Array.from({ length: count }, (_, i) => {
     const spread = (i - (count - 1) / 2) * 6;      // 扇形角度
