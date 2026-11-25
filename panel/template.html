@@ -121,6 +121,8 @@
   .step .tag.seat { color: var(--ink); border-color: #cbbda3; background: #fffdf6; font-size: 11px; }
   .step.extra { border-color: #2a241d; box-shadow: inset 0 0 0 1px #2a241d; background: #fffdf7; }
   .step.extra .no { color: var(--ink); font-weight: 600; }
+  .step .no-fake { color: var(--blood); font-weight: 700; margin-left: 4px; border-bottom: 1px dashed var(--blood); }
+  .step.mimic { background: #fff5f3; }
 
   .extra-slots { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
   .extra-title { font-size: 11px; color: var(--muted); letter-spacing: .06em; margin-bottom: 8px; }
@@ -1373,10 +1375,17 @@ function renderSteps() {
   ul.innerHTML = steps.map((step, i) => {
     const fixed = step.page === FIXED;
     const player = seatOfRole(step.name);
+    // 疯子如果认知自己是这个角色，也在这里标出（红色）
+    const fakeSeats = Object.entries(state.covers || {})
+      .filter(([idx, role]) => role === step.name && (state.roles[Number(idx)] || {}).role === '疯子')
+      .map(([idx]) => Number(idx));
     // 左列改成「这个角色由几号位玩家扮演」；固定步骤没有座位，用圆点占位
-    const no = player ? player.seat : (fixed ? '·' : '—');
+    const noParts = [];
+    if (player) noParts.push(`<span class="no-real">${player.seat}</span>`);
+    fakeSeats.forEach(idx => noParts.push(`<span class="no-fake" title="疯子以为自己就是${esc(step.name)}">${idx + 1}</span>`));
+    const no = noParts.length ? noParts.join('') : (fixed ? '·' : '—');
     const inPlay = names.has(step.name) || !!player;
-    const cls = ['step', fixed ? 'fixed' : '', step.manual ? 'extra' : '', inPlay ? 'inplay' : 'muted'].join(' ');
+    const cls = ['step', fixed ? 'fixed' : '', step.manual ? 'extra' : '', inPlay ? 'inplay' : 'muted', fakeSeats.length ? 'mimic' : ''].join(' ');
     const tags = step.boardOnly
       ? '<span class="tag">板子</span>'
       : fixed
