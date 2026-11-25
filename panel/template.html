@@ -1990,6 +1990,7 @@ function buildLobbyPayload() {
   const board = {
     script: scriptLabel(state.script),
     players: state.roles.length,
+    dist: actualDistribution(),
     teams: boardTeams,
     firstNight: (DATA.nightBook || [])
       .filter(e => e.phase === '首个夜晚' && boardNames.has(e.name))

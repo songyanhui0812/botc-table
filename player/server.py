@@ -224,6 +224,11 @@ PLAYER_PAGE = """<!doctype html>
   .role-card-enter { animation: roleIn .6s ease-out; }
   @keyframes roleIn { from { opacity:0; transform: translateY(16px) scale(.96); } to { opacity:1; transform:none; } }
 
+  .board-dist {
+    display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: #fffdf7; font-size: 12px; color: var(--muted);
+    letter-spacing: .04em;
+  }
   .board-title { font-size: 15px; letter-spacing:.08em; margin: 0 0 14px; }
   .night-cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
   .night-col { background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
@@ -528,7 +533,11 @@ function renderBoard(board, myRole) {
   if (!card) return;
   if (!board || !board.teams) { card.hidden = true; return; }
   card.hidden = false;
-  $('boardTitle').textContent = `${board.script || ''} · ${board.players || ''} 人局 · 角色一览`;
+  const dist = (board.dist && board.dist.length)
+    ? board.dist
+    : ['镇民','外来者','爪牙','恶魔'].map(t => (board.teams && board.teams[t] || []).length);
+  $('boardTitle').innerHTML = `${esc(board.script || '')} · ${board.players || ''} 人局 · 夜晚行动顺序一览
+    <span class="board-dist">配板 ${dist.join(' / ')}</span>`;
   const iconOf = {};
   Object.values(board.teams || {}).forEach(list => (list || []).forEach(row => { iconOf[row.name] = row.icon || ''; }));
   const col = (title, names) => `<div class="night-col"><h4>${title}</h4>
