@@ -631,7 +631,7 @@
         <button id="plus" title="增加一名玩家">＋</button>
       </div>
       <div class="setup-actions">
-        <button class="btn" id="deal" title="同人数重新发牌">重发牌</button>
+        <button class="btn" id="deal" title="锁定座位的身份固定不变，其余座位随机">随机发牌</button>
         <button class="btn" id="addTraveler" title="按旅行者规则临时加人">＋旅行者</button>
       </div>
       <div class="setup-note" id="setupNote"></div>
@@ -1037,6 +1037,11 @@ function deal(script, n, note) {
   if (searchBox) searchBox.value = '';
   Object.keys(state.locks || {}).forEach(key => { if (Number(key) >= n) delete state.locks[key]; });
   const { roles: drawn } = dealFor(script, n);
+  // 换到不包含该角色的板子时，对应锁定失效
+  const poolAll = new Set(TYPE_ORDER.flatMap(t => poolByType(script)[t] || []));
+  Object.keys(state.locks || {}).forEach(key => {
+    if (!poolAll.has(state.locks[key])) delete state.locks[key];
+  });
   const roles = applyLocks(drawn, n);
   state.script = script;
   state.roles = roles.map((role, i) => ({ id: 'r' + (i + 1), role }));
@@ -1236,6 +1241,9 @@ function renderSetup() {
         <span class="bias-hint">${flex.join('、')}：点按钮直接换一张牌（候选不足时按钮禁用）</span></span>`;
     })(),
     `<span class="warn">换板子 / 改人数会重新发牌并清空标记</span>`,
+    Object.keys(state.locks || {}).filter(k => Number(k) < state.roles.length).length
+      ? `<span class="warn">已锁定 ${Object.keys(state.locks || {}).filter(k => Number(k) < state.roles.length).length} 个座位（随机发牌时保留）</span>`
+      : '',
   ].filter(Boolean);
   document.getElementById('setupNote').innerHTML = notes.join('<br>');
   document.querySelectorAll('#setupNote [data-bias]').forEach(btn => btn.addEventListener('click', () => {
@@ -2221,6 +2229,11 @@ function applySeatRole(playerId, role) {
   if (!item || !p) return;
   const before = item.role;
   item.role = role;
+  const seatIndex = state.roles.findIndex(row => row.id === item.id);
+  if (seatIndex >= 0) {
+    state.locks = state.locks || {};
+    state.locks[seatIndex] = role;
+  }
   addLog('编辑', `${seatName(p)} 角色 ${before} → ${role}`);
   // 手输的角色不在板子表里时，顺手加进去，之后可以在「板子一览」里编辑
   if (!scriptRoster().some(row => row.name === role)) {
