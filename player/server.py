@@ -375,7 +375,7 @@ function showDraw(me) {
       && stage.dataset.taken === takenKey && stage.children.length) return;
   stage.dataset.count = String(count);
   stage.dataset.taken = takenKey;
-  stage.classList.remove('dimmed', 'ready', 'shown', 'shuffling');
+  stage.classList.remove('dimmed', 'ready', 'shown');
   stage.innerHTML = '';
 
   const width = stage.clientWidth || 700;
