@@ -374,7 +374,7 @@
   .logpage-body { flex: 1; overflow: auto; padding: 16px 22px 40px; max-width: 1000px; width: 100%; margin: 0 auto; }
   .log-row {
     display: grid; grid-template-columns: 46px 44px minmax(0, 1fr); gap: 10px;
-    padding: 7px 10px; border-radius: 8px; font-size: 13px; align-items: baseline;
+    padding: 7px 10px; border-radius: 8px; font-size: 13px; align-items: start;
   }
   .log-row:nth-child(odd) { background: rgba(255, 253, 246, .7); }
   .log-time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -388,7 +388,7 @@
   .k-phase { color: var(--muted); }
   .k-reset { color: var(--blood); }
   .log-empty { color: var(--muted); padding: 24px 6px; }
-  .log-text { color: var(--ink); line-height: 1.65; word-break: break-word; }
+  .log-text { color: var(--ink); line-height: 1.65; word-break: break-word; white-space: pre-wrap; }
 
   .modal { position: fixed; inset: 0; z-index: 60; background: rgba(40, 32, 20, .38); display: grid; place-items: center; padding: 20px; }
   .modal[hidden] { display: none; }
@@ -1148,7 +1148,8 @@ function deal(script, n, note) {
   state.bluffs = [null, null, null];
   state.lunaticBluffs = [null, null, null];
   state.sel = { first: 0, other: 0 };
-  addLog('发牌', `${scriptLabel(script)} · ${n} 人：` + state.roles.map((item, i) => `${i + 1}号位=${item.role}`).join('，'));
+  addLog('发牌', `${scriptLabel(script)} · ${n} 人：\n` +
+    state.roles.map((item, i) => `${i + 1}：${item.role}`).join('\n'));
   const jx = currentJinx();
   if (jx.length) addLog('编辑', `本局相克：${jx.map(j => `${j.role_a} × ${j.role_b}`).join('、')}`);
   save(); renderAll();
