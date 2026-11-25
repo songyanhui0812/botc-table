@@ -285,13 +285,13 @@
   }
   .pad-chip:hover { border-color: var(--gold); color: var(--gold); }
   .pad-text-wrap { display: flex; align-items: center; justify-content: center; min-height: 200px; }
-  .pad.pad-full .pad-text-wrap { min-height: 58vh; }
+  .pad.pad-full .pad-text-wrap { height: calc(100vh - 150px); min-height: 0; }
   .pad-text {
-    width: 100%; min-height: 132px; resize: none; font: inherit; font-size: 18px; line-height: 1.8;
-    padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink);
+    width: 100%; min-height: 0; resize: none; font: inherit; font-size: 18px; line-height: 1.8;
+    padding: 6px 12px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink);
     text-align: center; overflow: hidden; display: block;
   }
-  .pad-text:focus { outline: none; border-color: var(--gold); }
+  .pad-text:focus { outline: none; border-color: var(--line); background: #fff; }
   .pad-empty { font-size: 11px; color: #c0b39c; padding: 2px 0; }
   .pad-saved { display: inline-flex; align-items: center; gap: 2px; }
   .pad-saved-del {
@@ -687,7 +687,7 @@
       <div class="pad-body">
         <div class="pad-chips" id="padChips"></div>
         <div class="pad-text-wrap">
-          <textarea class="pad-text" id="padText" placeholder="在这里打字，或点左侧关键词快速插入…"></textarea>
+          <textarea class="pad-text" id="padText"></textarea>
         </div>
       </div>
     </section>
@@ -1921,7 +1921,7 @@ function fitPad() {
   if (!el) return;
   el.style.height = 'auto';
   el.style.fontSize = Math.max(12, Math.min(64, Number(state.padSize) || 18)) + 'px';
-  el.style.height = Math.max(120, el.scrollHeight) + 'px';
+  el.style.height = Math.max(44, el.scrollHeight) + 'px';
 }
 
 /* ---------------------------------------------------------------- 玩家端大厅 */
