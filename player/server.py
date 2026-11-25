@@ -549,7 +549,16 @@ function renderBoard(board, myRole) {
     }).join('')}</ol></div>`;
   $('nightCols').innerHTML = col('首个夜晚行动顺序', board.firstNight) + col('其他夜晚行动顺序', board.otherNight);
   const order = ['镇民','外来者','爪牙','恶魔','旅行者','传奇角色','奇遇角色'];
-  $('teamSections').innerHTML = order
+  const legend = board.legendary || [];
+  const legendHtml = legend.length
+    ? `<div class="team legendary"><h4>传奇角色（${legend.length}）</h4>
+      <div class="team-grid">${legend.map(row => `
+        <div class="role-row">
+          ${row.icon ? `<img src="${esc(row.icon)}" alt="">` : `<span class="fallback">${esc((row.name || '?').slice(0, 1))}</span>`}
+          <div><div class="rn">${esc(row.name)}</div><div class="ra">${esc(row.a || '')}</div></div>
+        </div>`).join('')}</div></div>`
+    : '';
+  $('teamSections').innerHTML = legendHtml + order
     .filter(t => (board.teams[t] || []).length)
     .map(t => `<div class="team"><h4>${t}（${board.teams[t].length}）</h4>
       <div class="team-grid">${board.teams[t].map(row => `

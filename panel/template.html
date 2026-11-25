@@ -704,6 +704,13 @@
       </div>
       <div class="table" id="players"></div>
     </section>
+    <section class="card legendary" id="legendaryCard">
+      <div class="roster-head">
+        <h2>传奇角色</h2>
+        <button class="btn small" id="addLegendBtn">＋ 角色</button>
+      </div>
+      <div id="legendaryList"></div>
+    </section>
     <section class="card roster">
       <div class="roster-head">
         <h2>板子一览</h2>
@@ -786,6 +793,8 @@ function blank() {
     padShown: true,
     padFull: false,
   padSize: 18,
+  legendary: [],                     // 启用的传奇角色（哨兵等）
+  sentinelDelta: 1,                  // 哨兵：+1 / -1 外来者
     padChips: true,                    // 话术板左侧关键词是否展开
     padSaved: [],                      // 本局保存的话术
     bluffs: [null, null, null],        // 恶魔伪装：给恶魔的三个不在场角色
@@ -817,6 +826,8 @@ function load() {
     parsed.padShown = parsed.padShown !== false;
     parsed.padFull = parsed.padFull === true;
   parsed.padSize = Number(parsed.padSize) > 0 ? Number(parsed.padSize) : 18;
+  parsed.legendary = Array.isArray(parsed.legendary) ? parsed.legendary : [];
+  parsed.sentinelDelta = parsed.sentinelDelta === -1 ? -1 : 1;
     parsed.padChips = parsed.padChips !== false;
     parsed.padSaved = Array.isArray(parsed.padSaved) ? parsed.padSaved : [];
     parsed.bluffs = Array.isArray(parsed.bluffs) ? parsed.bluffs.slice(0, 3) : [null, null, null];
@@ -1044,7 +1055,8 @@ function wantedCounts(script, n, roles) {
   const dist = DATA.distribution[String(n)] || DATA.distribution['8'];
   const pool = poolByType(script);
   const { dOut, dMin, dDev, kazali } = modifiersOf(roles);
-  const out = clamp(dist[1] + dOut, 0, pool['外来者'].length);
+  const sentinel = state.legendary && state.legendary.includes('哨兵') ? (state.sentinelDelta === -1 ? -1 : 1) : 0;
+  const out = clamp(dist[1] + dOut + sentinel, 0, pool['外来者'].length);
   let min = clamp(dist[2] + dMin, 0, pool['爪牙'].length);
   const dev = clamp(dist[3] + dDev, 1, Math.max(1, pool['恶魔'].length));
   if (kazali) min = 0;
@@ -1798,6 +1810,55 @@ function rosterColumn(group, items, inPlay) {
   </div>`;
 }
 
+function legendaryPool() {
+  return Object.keys(CATALOG)
+    .filter(name => roleType(name) === '传奇角色' && String((CATALOG[name] || {}).a || '').trim())
+    .sort();
+}
+
+function renderLegendary() {
+  const box = document.getElementById('legendaryList');
+  if (!box) return;
+  const selected = state.legendary || [];
+  const sentinelOn = selected.includes('哨兵');
+  const delta = state.sentinelDelta === -1 ? -1 : 1;
+  const n = state.roles.length;
+  const base = DATA.distribution[String(n)] || DATA.distribution['8'];
+  const withDelta = d => {
+    const out = base[1] + d;
+    return [n - out - base[2] - base[3], out, base[2], base[3]].join('/');
+  };
+  const others = selected.filter(name => name !== '哨兵');
+  box.innerHTML = `
+    <div class="legend-row">
+      <button class="legend-chip ${sentinelOn ? 'on' : ''}" data-legend="哨兵" title="哨兵：本局外来者数量 +1 或 -1">哨兵</button>
+      ${sentinelOn ? `
+        <span class="legend-delta">
+          <button class="legend-opt ${delta === 1 ? 'on' : ''}" data-delta="1">外来者 +1（${withDelta(1)}）</button>
+          <button class="legend-opt ${delta === -1 ? 'on' : ''}" data-delta="-1">外来者 -1（${withDelta(-1)}）</button>
+        </span>` : ''}
+      ${others.map(name => `<span class="legend-chip on" data-legend="${esc(name)}" title="点击移除">${esc(name)} ×</span>`).join('')}
+    </div>
+    ${!sentinelOn || others.length ? '' : '<div class="legend-hint">哨兵已启用：外来者数量可 +1 或 -1，配比随之变化</div>'}`;
+
+  box.querySelectorAll('[data-legend]').forEach(el => el.addEventListener('click', () => {
+    const name = el.dataset.legend;
+    const list = state.legendary || (state.legendary = []);
+    const at = list.indexOf(name);
+    if (at >= 0) list.splice(at, 1);
+    else list.push(name);
+    save();
+    renderLegendary();
+    deal(state.script, state.roles.length, `${name}${at >= 0 ? '已移除' : '已启用'}`);
+  }));
+  box.querySelectorAll('[data-delta]').forEach(el => el.addEventListener('click', () => {
+    state.sentinelDelta = Number(el.dataset.delta) === -1 ? -1 : 1;
+    save();
+    renderLegendary();
+    deal(state.script, state.roles.length, `哨兵：外来者 ${state.sentinelDelta > 0 ? '+1' : '-1'}`);
+  }));
+}
+
 function renderRoster() {
   const box = document.getElementById('roster');
   const items = scriptRoster();
@@ -2041,6 +2102,11 @@ function buildLobbyPayload() {
     script: scriptLabel(state.script),
     players: state.roles.length,
     dist: actualDistribution(),
+    legendary: (state.legendary || []).map(name => ({
+      name,
+      a: abilityOf(name),
+      icon: (CATALOG[name] || {}).i || '',
+    })),
     teams: boardTeams,
     firstNight: (DATA.nightBook || [])
       .filter(e => e.phase === '首个夜晚' && boardNames.has(e.name))
@@ -2627,6 +2693,28 @@ document.addEventListener('keydown', event => {
   document.getElementById('logPage').hidden = true;
 });
 document.getElementById('addRoleBtn').addEventListener('click', () => openRoleEditor(null));
+document.getElementById('addLegendBtn').addEventListener('click', () => {
+  const pool = legendaryPool();
+  const list = state.legendary || [];
+  openModal('添加传奇角色',
+    `<div class="picker-grid">${pool.map(name =>
+      `<button class="pick-card ${list.includes(name) ? 'chosen' : ''}" data-add-legend="${esc(name)}" title="${esc(abilityOf(name) || '')}">
+        ${iconHtml(name, 'roster-icon')}<span>${esc(name)}</span></button>`).join('')}</div>`,
+    '<button class="btn" id="mCancel">关闭</button>',
+    () => {
+      document.getElementById('mCancel').onclick = closeModal;
+      document.querySelectorAll('[data-add-legend]').forEach(el => el.addEventListener('click', () => {
+        const name = el.dataset.addLegend;
+        const at = list.indexOf(name);
+        if (at >= 0) list.splice(at, 1); else list.push(name);
+        state.legendary = list;
+        save();
+        closeModal();
+        renderLegendary();
+        deal(state.script, state.roles.length, `${name}${at >= 0 ? '已移除' : '已启用'}`);
+      }));
+    });
+});
 document.getElementById('padText').addEventListener('input', event => {
   state.pad = event.target.value;
   fitPad();
@@ -2731,7 +2819,7 @@ document.getElementById('layoutSwitch').addEventListener('click', event => {
 function renderAll() {
   const safe = fn => { try { fn(); } catch (e) { console.error('[render]', fn.name, e); } };
   [renderMeta, renderSetup, renderSteps, renderBluffs, renderPad, renderLobbyCard,
-   renderPlayers, renderRoster, renderJinxBox, renderSummary].forEach(safe);
+   renderPlayers, renderLegendary, renderRoster, renderJinxBox, renderSummary].forEach(safe);
 }
 
 document.getElementById('phase').addEventListener('click', e => {
