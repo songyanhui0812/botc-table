@@ -1869,6 +1869,12 @@ function renderPad() {
       `<button class="pad-chip" data-pad="${esc(role)}">${esc(role)}</button>`).join('');
     return chipsHtml || '<span class="pad-empty">未设置</span>';
   };
+  const inPlayRoles = new Set(roster().map(p => p.role));
+  const absentChips = scriptRoster()
+    .map(row => row.name)
+    .filter(name => name && !inPlayRoles.has(name))
+    .map(name => `<button class="pad-chip" data-pad="${esc(name)}">${esc(name)}</button>`)
+    .join('');
   const savedChips = (state.padSaved || []).map((text, i) =>
     `<span class="pad-saved"><button class="pad-chip" data-pad="${esc(text)}" title="${esc(text)}">${esc(text.length > 14 ? text.slice(0, 14) + '…' : text)}</button><button class="pad-saved-del" data-saved-del="${i}" title="删除这条话术">×</button></span>`).join('');
 
@@ -1894,6 +1900,7 @@ function renderPad() {
     (roster().some(p => p.role === '疯子')
       ? `<div class="pad-group-title">疯子伪装</div><div class="pad-group-chips">${bluffChips(state.lunaticBluffs)}</div>`
       : '') +
+    (absentChips ? `<div class="pad-group-title">不在场</div><div class="pad-group-chips">${absentChips}</div>` : '') +
     (dynamic.length ? `<div class="pad-group-title">座位</div><div class="pad-group-chips">${dynamic
       .map(([label, value]) => `<button class="pad-chip" data-pad="${esc(value)}">${esc(label)}</button>`).join('')}</div>` : '') +
     (savedChips ? `<div class="pad-group-title">已存话术</div><div class="pad-group-chips">${savedChips}</div>` : '');
