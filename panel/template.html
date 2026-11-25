@@ -1805,12 +1805,14 @@ function renderLobbyCard() {
     <div class="lobby-row" id="lobbySeats"></div>
     <div class="lobby-row">
       <button class="btn" id="lobbyStart">开始游戏</button>
+      <button class="btn" id="lobbyNext">下一局</button>
       <button class="btn" id="lobbyReset">重置座位</button>
       <button class="btn" id="lobbyClose">关闭大厅</button>
     </div>
     <div class="lobby-hint" id="lobbyStatus">等待玩家入座…</div>`;
   document.getElementById('lobbyHostLink').onclick = copyHostLink;
   document.getElementById('lobbyStart').onclick = startLobby;
+  document.getElementById('lobbyNext').onclick = nextGame;
   document.getElementById('lobbyReset').onclick = resetLobby;
   document.getElementById('lobbyClose').onclick = () => {
     state.lobbyToken = '';
@@ -1827,7 +1829,7 @@ function renderLobbyCard() {
   }
 }
 
-async function createLobby() {
+function buildLobbyPayload() {
   const seats = state.roles.map((item, i) => ({
     seat: i + 1,
     role: item.role,
@@ -1842,7 +1844,6 @@ async function createLobby() {
     };
   });
 
-  // 整张板子的角色表 + 夜间顺序，给玩家端画「角色一览」
   const boardTeams = { 镇民: [], 外来者: [], 爪牙: [], 恶魔: [], 旅行者: [], 传奇角色: [], 奇遇角色: [] };
   scriptRoster().forEach(row => {
     const team = boardTeams[row.team] ? row.team : '镇民';
@@ -1874,8 +1875,12 @@ async function createLobby() {
       .sort((a, b) => a.index - b.index)
       .map(e => e.name),
   };
+  return { script: scriptLabel(state.script), seats, roleInfo, board };
+}
+
+async function createLobby() {
   try {
-    const res = await lobbyApi('/api/session', { script: scriptLabel(state.script), seats, roleInfo, board, hostName: '' });
+    const res = await lobbyApi('/api/session', { ...buildLobbyPayload(), hostName: '' });
     if (res.error) { toast(res.error); return; }
     state.lobbyToken = res.hostToken;
     state.joinUrl = res.joinUrl;
@@ -1883,34 +1888,29 @@ async function createLobby() {
     renderLobbyCard();
     toast('大厅已创建，把地址发给玩家');
   } catch (e) {
-    toast('连不上本地服务器');
-  }
-}
-
-async function copyHostLink() {
-  try {
-    const res = await lobbyApi('/api/host-link');
-    if (!res.url) { toast(res.error || '拿不到入口'); return; }
-    await navigator.clipboard.writeText(res.url);
-    toast('已复制说书人入口，别发给别人');
-  } catch (e) {
     toast('连不上服务器：请用 /host?key=… 地址打开，并确认服务器在运行');
   }
 }
 
-// 热点/局域网 IP 可能变，定期用服务器最新地址刷新二维码
-async function refreshJoinUrl() {
+// 下一局：保留座位（玩家不用重新选座），只重置身份/抽牌状态
+async function nextGame() {
   try {
-    const info = await lobbyApi('/api/session');
-    if (info.joinUrl && info.joinUrl !== state.joinUrl) {
-      state.joinUrl = info.joinUrl;
-      save();
-      const img = document.querySelector('.join-qr');
-      const link = document.querySelector('.join-url');
-      if (img) img.src = '/api/qr?text=' + encodeURIComponent(info.joinUrl);
-      if (link) link.textContent = info.joinUrl;
+    const res = await lobbyApi('/api/newgame', { ...buildLobbyPayload(), hostToken: state.lobbyToken });
+    if (res.error) {
+      if (String(res.error).includes('大厅')) {
+        state.lobbyToken = '';
+        state.joinUrl = '';
+        save();
+        renderLobbyCard();
+      }
+      toast(res.error);
+      return;
     }
-  } catch (e) { /* 连不上时保持原样，refreshLobby 会提示 */ }
+    toast(`新一局已就绪（${res.players} 名玩家保留座位）`);
+    refreshLobby();
+  } catch (e) {
+    toast('连不上服务器');
+  }
 }
 
 async function startLobby() {

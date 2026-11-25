@@ -107,6 +107,35 @@ class LobbyServerTest(unittest.TestCase):
         self.assertTrue(me["started"])
         self.assertEqual(me["role"], "角色3")
 
+    def test_newgame_keeps_players(self):
+        created = self.create()
+        joined = self.call("/api/join", {"seat": 2, "name": "阿明"})
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        self.call("/api/draw", {"token": joined["token"], "card": 0})
+        self.call("/api/reveal", {"token": joined["token"]})
+
+        res = self.call(
+            "/api/newgame",
+            {"hostToken": created["hostToken"], "seats": [{"seat": 2, "role": "新角色"}]},
+            host=True,
+        )
+        self.assertTrue(res.get("ok"))
+        self.assertEqual(res["players"], 1)
+
+        lobby = self.call("/api/lobby")
+        self.assertFalse(lobby["started"])
+        self.assertEqual(lobby["seats"][1]["player"], "阿明")
+        me = self.call(f"/api/me?token={joined['token']}")
+        self.assertFalse(me["started"])
+        self.assertFalse(me["revealed"])
+        self.assertIsNone(me["card"])
+        self.assertEqual(me["role"], None)
+
+    def test_newgame_requires_host(self):
+        created = self.create()
+        denied = self.call("/api/newgame", {"hostToken": created["hostToken"]})
+        self.assertIn("error", denied)
+
     def test_shared_deck_cards(self):
         created = self.create()
         a = self.call("/api/join", {"seat": 1, "name": "甲"})

@@ -490,7 +490,13 @@ async function renderMe() {
     return;
   }
   $('drawCard').hidden = true;
-  if (!me.started || !me.role) { $('roleCard').hidden = true; $('boardCard').hidden = true; return; }
+  if (!me.started || !me.role) {
+    $('roleCard').hidden = true;
+    $('boardCard').hidden = true;
+    $('fullCard').hidden = true;
+    drawBusy = false;
+    return;
+  }
   const info = me.roleInfo || {};
   lastMe = me;
   $('roleCard').hidden = false;
@@ -792,6 +798,39 @@ class Handler(BaseHTTPRequestHandler):
                 info["revealed"] = False
                 info["card"] = None
                 return _json(self, {"ok": True, "seat": seat, "token": info["token"]})
+
+        if path == "/api/newgame":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能开新局"}, 403)
+            with _LOCK:
+                session = STATE["session"]
+                if not session:
+                    return _json(self, {"error": "还没有大厅"}, 400)
+                if body.get("hostToken") != session["host_token"]:
+                    return _json(self, {"error": "说书人凭证不对"}, 403)
+                seats = body.get("seats") or []
+                for item in seats:
+                    try:
+                        seat = int(item.get("seat"))
+                    except (TypeError, ValueError):
+                        continue
+                    info = session["seats"].get(seat)
+                    role = item.get("role")
+                    if info is not None and role:
+                        info["role"] = str(role)
+                for info in session["seats"].values():
+                    info["revealed"] = False
+                    info["card"] = None
+                session["taken_cards"] = {}
+                session["started"] = False
+                if isinstance(body.get("roleInfo"), dict):
+                    session["role_info"] = body["roleInfo"]
+                if isinstance(body.get("board"), dict):
+                    session["board"] = body["board"]
+                if body.get("script"):
+                    session["script"] = str(body["script"])
+                players = sum(1 for i in session["seats"].values() if i["player"])
+                return _json(self, {"ok": True, "players": players, "seats": len(session["seats"])})
 
         if path == "/api/draw":
             token = str(body.get("token") or "")
