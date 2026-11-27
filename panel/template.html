@@ -658,6 +658,13 @@
     .topbar { overflow-x: auto; flex-wrap: wrap; }
     .layout-switch { display: none; }
     .table, .table.grid-mode { max-width: 100%; }
+    /* 话术板：关键词区限高可滚，正文区固定高度，一屏装得下 */
+    .pad-body { grid-template-columns: 1fr !important; }
+    .pad-chips { max-height: 28vh; overflow: auto; padding-right: 4px; }
+    .pad-text-wrap { min-height: 180px; height: 30vh; }
+    .pad-head { gap: 6px; }
+    .pad-actions { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 4px; }
+    .pad-actions .btn { white-space: nowrap; padding: 5px 8px; font-size: 11px; }
   }
 </style>
 </head>
