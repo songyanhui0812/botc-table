@@ -639,6 +639,25 @@
     .layout { display: block; padding: 0; }
     .card { box-shadow: none; }
   }
+  /* ---------------- 手机端：单列重排（放在最后，覆盖基础样式） ---------------- */
+  @media (max-width: 900px) {
+    html, body { overflow-x: hidden; }
+    .layout { display: flex; flex-direction: column; gap: 12px; padding: 12px 12px 96px; }
+    .side, .main { display: contents !important; }
+    .side > *, .main > * { order: 5; width: 100%; min-width: 0; }
+    #setupCard { order: 1; }
+    #playersCard { order: 2; }
+    #stepsCard { order: 3; }
+    #padCard { order: 4; }
+    #lobbyCard { order: 5; }
+    #legendaryCard { order: 6; }
+    .main > .roster { order: 7; }
+    #jinxBox { order: 8; }
+    .main > .summary { order: 9; }
+    .steps { max-height: 46vh; overflow: auto; padding-right: 4px; }
+    .topbar { overflow-x: auto; flex-wrap: wrap; }
+    .table, .table.grid-mode { max-width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -678,7 +697,7 @@
       <h2>玩家端</h2>
       <div id="lobbyBody"></div>
     </div>
-    <div class="card">
+    <div class="card" id="stepsCard">
       <h2>行动顺序</h2>
       <ul class="steps" id="steps"></ul>
       <div class="extra-slots">
@@ -717,7 +736,7 @@
       </div>
     </section>
       <section class="card jinxbox" id="jinxBox" hidden></section>
-    <section class="card players">
+    <section class="card players" id="playersCard">
       <div class="players-head">
         <h2>玩家与标记</h2>
         <div class="layout-switch" id="layoutSwitch">
