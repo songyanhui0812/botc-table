@@ -610,12 +610,6 @@
   .kill:hover { border-color: var(--blood); color: var(--blood); }
   .rm:hover { border-color: var(--ink); color: var(--ink); }
 
-  /* 窄屏没有空间摆圆桌，退回网格（inline 的 left/top 用 !important 压掉） */
-  @media (max-width: 820px) {
-    .table { aspect-ratio: auto; max-width: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 10px; }
-    .table::before, .hub { display: none; }
-    .table .pcard { position: relative; left: auto !important; top: auto !important; transform: none; width: auto; }
-  }
 
   .summary { padding: 16px 18px; }
   .summary h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; color: var(--muted); font-weight: 600; }
@@ -656,12 +650,22 @@
     .main > .summary { order: 9; }
     .steps { max-height: 46vh; overflow: auto; padding-right: 4px; }
     .topbar { overflow-x: auto; flex-wrap: wrap; }
-    .layout-switch { display: none; }
     .table, .table.grid-mode { max-width: 100%; }
     /* 话术板：关键词区限高可滚，正文区固定高度，一屏装得下 */
     .pad-body { grid-template-columns: 1fr !important; }
     .pad-chips { max-height: 28vh; overflow: auto; padding-right: 4px; }
     .pad-text-wrap { min-height: 180px; height: 30vh; }
+    .pcard { grid-template-columns: 26px minmax(0, 1fr); gap: 5px; padding: 5px 6px; }
+    .pcard .avatar { width: 26px; height: 26px; border-radius: 7px; }
+    .pcard .who { font-size: 10px; }
+    .pcard .role { font-size: 12px; }
+    .pcard .type { font-size: 9px; }
+    .pcard .ptokens, .pcard .ptags { font-size: 9px; }
+    .pcard .lock, .pcard .kill, .pcard .deadvote { width: 18px; height: 18px; font-size: 9px; }
+    .pcard .lock { right: 30px; }
+    .pcard .deadvote { right: 52px; }
+    .hub-total { font-size: 24px; }
+    .hub-hint { display: none; }
     .pad-head { gap: 6px; }
     .pad-actions { margin-left: 0; width: 100%; flex-wrap: wrap; gap: 4px; }
     .pad-actions .btn { white-space: nowrap; padding: 5px 8px; font-size: 11px; }
@@ -1600,7 +1604,7 @@ function renderPlayers() {
   const table = document.getElementById('players');
   const list = roster();
   const n = list.length;
-  const isGrid = state.layout === 'grid' || window.innerWidth <= 900;
+  const isGrid = state.layout === 'grid';
   const compact = !isGrid && n > 9;
   table.classList.toggle('compact', compact);
   table.classList.toggle('grid-mode', isGrid);
@@ -1665,7 +1669,11 @@ function renderPlayers() {
   `;
 
   if (!isGrid) {
-    const radius = 42;
+    const mobile = window.innerWidth <= 900;
+    const width = table.clientWidth || 560;
+    const cardw = mobile ? Math.max(84, Math.min(104, width * 0.25)) : 140;
+    table.style.setProperty('--cardw', cardw + 'px');
+    const radius = mobile ? 39 : 42;
     list.forEach((p, i) => {
       const el = table.querySelector(`[data-pid="${p.id}"]`);
       if (!el) return;
@@ -1673,6 +1681,8 @@ function renderPlayers() {
       el.style.left = (50 + radius * Math.cos(angle)).toFixed(2) + '%';
       el.style.top = (50 + radius * Math.sin(angle)).toFixed(2) + '%';
     });
+  } else {
+    table.style.removeProperty('--cardw');
   }
 
   table.querySelectorAll('[data-kill]').forEach(el => el.addEventListener('click', () => {
