@@ -8,3 +8,9 @@ tmp_*/
 .venv/
 *.log
 .DS_Store
+
+_dbg_*.html
+_pad_test*.html
+_tunnel*.sh
+install_cf.sh
+nginx_setup.sh
