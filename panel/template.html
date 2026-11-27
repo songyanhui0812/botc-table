@@ -1605,13 +1605,19 @@ function renderPlayers() {
   const table = document.getElementById('players');
   const list = roster();
   const n = list.length;
-  const isGrid = state.layout === 'grid';
+  const mobile = window.innerWidth <= 900;
+  const forcedGrid = mobile && n > 10;
+  const isGrid = state.layout === 'grid' || forcedGrid;
   const compact = !isGrid && n > 9;
   table.classList.toggle('compact', compact);
   table.classList.toggle('grid-mode', isGrid);
   table.style.maxWidth = isGrid ? 'none' : compact ? '780px' : '560px';
   document.querySelectorAll('#layoutSwitch [data-layout]').forEach(btn => {
-    btn.classList.toggle('on', btn.dataset.layout === state.layout);
+    btn.classList.toggle('on', btn.dataset.layout === (isGrid ? 'grid' : 'circle'));
+    if (btn.dataset.layout === 'circle') {
+      btn.title = forcedGrid ? '手机端超过 10 人时自动使用网格' : '';
+      btn.disabled = forcedGrid;
+    }
   });
 
   const alive = list.filter(p => !state.dead.includes(p.id)).length;
@@ -2896,6 +2902,10 @@ document.getElementById('logClear').addEventListener('click', () => {
 document.getElementById('layoutSwitch').addEventListener('click', event => {
   const btn = event.target.closest('[data-layout]');
   if (!btn) return;
+  if (btn.dataset.layout === 'circle' && window.innerWidth <= 900 && roster().length > 10) {
+    toast('手机端超过 10 人时自动使用网格');
+    return;
+  }
   state.layout = btn.dataset.layout;
   save();
   renderPlayers();
