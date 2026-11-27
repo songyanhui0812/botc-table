@@ -351,7 +351,7 @@
   .table.grid-mode .hub-legend { margin-top: 0; }
   .table.grid-mode .hub-hint { display: none; }
   @media (max-width: 1000px) { .table.grid-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .table.grid-mode { grid-template-columns: 1fr; } }
+  @media (max-width: 340px) { .table.grid-mode { grid-template-columns: 1fr; } }
 
   /* 板子一览：按阵营 × 类型列出整副角色 */
   .roster { padding: 16px 18px; }
@@ -656,6 +656,7 @@
     .main > .summary { order: 9; }
     .steps { max-height: 46vh; overflow: auto; padding-right: 4px; }
     .topbar { overflow-x: auto; flex-wrap: wrap; }
+    .layout-switch { display: none; }
     .table, .table.grid-mode { max-width: 100%; }
   }
 </style>
@@ -1592,7 +1593,7 @@ function renderPlayers() {
   const table = document.getElementById('players');
   const list = roster();
   const n = list.length;
-  const isGrid = state.layout === 'grid';
+  const isGrid = state.layout === 'grid' || window.innerWidth <= 900;
   const compact = !isGrid && n > 9;
   table.classList.toggle('compact', compact);
   table.classList.toggle('grid-mode', isGrid);
