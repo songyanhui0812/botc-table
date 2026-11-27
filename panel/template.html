@@ -286,6 +286,7 @@
     padding: 3px 9px; font-size: 12px; color: var(--ink); cursor: pointer; text-align: left;
   }
   .pad-chip:hover { border-color: var(--gold); color: var(--gold); }
+  .pad-chip-special { border-style: dashed; color: #a8762a; }
   .pad-text-wrap { display: flex; align-items: center; justify-content: center; min-height: 200px; }
   .pad.pad-full .pad-text-wrap { height: calc(100vh - 150px); min-height: 0; }
   .pad-text {
@@ -2021,12 +2022,6 @@ function renderPad() {
       `<button class="pad-chip" data-pad="${esc(role)}">${esc(role)}</button>`).join('');
     return chipsHtml || '<span class="pad-empty">未设置</span>';
   };
-  const inPlayRoles = new Set(roster().map(p => p.role));
-  const absentChips = scriptRoster()
-    .map(row => row.name)
-    .filter(name => name && !inPlayRoles.has(name))
-    .map(name => `<button class="pad-chip" data-pad="${esc(name)}">${esc(name)}</button>`)
-    .join('');
   const savedChips = (state.padSaved || []).map((text, i) =>
     `<span class="pad-saved"><button class="pad-chip" data-pad="${esc(text)}" title="${esc(text)}">${esc(text.length > 14 ? text.slice(0, 14) + '…' : text)}</button><button class="pad-saved-del" data-saved-del="${i}" title="删除这条话术">×</button></span>`).join('');
 
@@ -2048,11 +2043,11 @@ function renderPad() {
     <div class="pad-group-chips">${items.map(t =>
       `<button class="pad-chip" data-pad="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('') +
     roleChips +
-    `<div class="pad-group-title">恶魔伪装</div><div class="pad-group-chips">${bluffChips(state.bluffs)}</div>` +
+    `<div class="pad-group-title">恶魔伪装</div><div class="pad-group-chips">${bluffChips(state.bluffs)}
+      <button class="pad-chip pad-chip-special" data-pad="不在场" title="插入「不在场」">不在场</button></div>` +
     (roster().some(p => p.role === '疯子')
       ? `<div class="pad-group-title">疯子伪装</div><div class="pad-group-chips">${bluffChips(state.lunaticBluffs)}</div>`
       : '') +
-    (absentChips ? `<div class="pad-group-title">不在场</div><div class="pad-group-chips">${absentChips}</div>` : '') +
     (dynamic.length ? `<div class="pad-group-title">座位</div><div class="pad-group-chips">${dynamic
       .map(([label, value]) => `<button class="pad-chip" data-pad="${esc(value)}">${esc(label)}</button>`).join('')}</div>` : '') +
     (savedChips ? `<div class="pad-group-title">已存话术</div><div class="pad-group-chips">${savedChips}</div>` : '');
