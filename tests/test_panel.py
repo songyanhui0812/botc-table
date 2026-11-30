@@ -14,11 +14,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from collections import Counter
 
-from panel.build import build, build_payload, player_names_from, render  # noqa: E402
+from panel.build import _num, build, build_library, build_payload, player_names_from, render  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROLES = os.path.join(ROOT, "data", "roles.jsonl")
+SCRIPTS = os.path.join(ROOT, "data", "scripts", "scripts.jsonl")
 HAS_DATA = os.path.exists(ROLES)
+HAS_SCRIPTS = os.path.exists(SCRIPTS)
 
 
 class TestNames(unittest.TestCase):
@@ -127,6 +129,127 @@ class TestPayload(unittest.TestCase):
         )
 
 
+FIXED = "夜晚行动顺序一览"
+
+
+def night_book_fixture():
+    """最小百科顺序表：只放测试用到的固定步骤和角色。"""
+    rows = [
+        ("首个夜晚", 1, "黄昏", FIXED),
+        ("首个夜晚", 12, "爪牙信息", FIXED),
+        ("首个夜晚", 18, "恶魔信息", FIXED),
+        ("首个夜晚", 54, "洗衣妇", "洗衣妇"),
+        ("首个夜晚", 59, "占卜师", "占卜师"),
+        ("首个夜晚", 87, "黎明", FIXED),
+        ("其他夜晚", 1, "黄昏", FIXED),
+        ("其他夜晚", 47, "小恶魔", "小恶魔"),
+        ("其他夜晚", 124, "黎明", FIXED),
+    ]
+    return [{"phase": p, "index": i, "name": n, "page": page, "action": "", "note": ""} for p, i, n, page in rows]
+
+
+def write_scripts(path, records):
+    with open(path, "w", encoding="utf-8") as fh:
+        for record in records:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def script_record(name, roles):
+    return {"kind": "script", "name": name, "author": "", "roles": roles, "jinxes": []}
+
+
+class TestNightOrderData(unittest.TestCase):
+    def test_num_keeps_decimal_positions(self):
+        # 剧本 JSON 用 1.01 / 1.03 / 1.2 这种小数插在整数顺序之间，不能截断成 1
+        self.assertEqual(_num(1.01), 1.01)
+        self.assertEqual(_num("1.03"), 1.03)
+        self.assertEqual(_num(1.2), 1.2)
+        self.assertEqual(_num(None), 0)
+        self.assertEqual(_num(""), 0)
+
+    def test_library_night_order_uses_this_boards_json(self):
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "scripts.jsonl")
+        write_scripts(path, [script_record("测试板", [
+            {"name": "洗衣妇", "team": "镇民", "first_night": 10, "other_night": 0},
+            {"name": "占卜师", "team": "镇民", "first_night": 30, "other_night": 0},
+            {"name": "自定义甲", "team": "镇民", "first_night": 20, "other_night": 0},
+            {"name": "自定义乙", "team": "镇民", "first_night": 5, "other_night": 0},
+            {"name": "不行动", "team": "镇民", "first_night": 0, "other_night": 0},
+            {"name": "小恶魔", "team": "恶魔", "first_night": 0, "other_night": 47},
+        ])])
+        library = build_library(path, catalog={}, night_book=night_book_fixture())
+        self.assertEqual(len(library), 1)
+        night = library[0]["night"]
+        first = night["first"]
+        self.assertEqual([row[0] for row in first], ["自定义乙", "洗衣妇", "自定义甲", "占卜师"])
+        self.assertEqual(first[0][1], 5)          # 首个自制：按原表 5
+        self.assertEqual(first[1][1], 54)         # 官方锚点：百科顺序
+        self.assertEqual(first[2][1], 56.5)       # 两个锚点之间按剧本原表插值
+        self.assertEqual(first[3][1], 59)
+        self.assertNotIn("不行动", [row[0] for row in first])
+        self.assertEqual(night["other"], [["小恶魔", 47]])
+
+    def test_library_keeps_decimal_order(self):
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "scripts.jsonl")
+        write_scripts(path, [script_record("小数板", [
+            {"name": "甲", "team": "镇民", "first_night": 1.01, "other_night": 0},
+            {"name": "乙", "team": "镇民", "first_night": 1.03, "other_night": 0},
+            {"name": "丙", "team": "镇民", "first_night": 1.2, "other_night": 0},
+            {"name": "洗衣妇", "team": "镇民", "first_night": 10, "other_night": 0},
+            {"name": "小恶魔", "team": "恶魔", "first_night": 0, "other_night": 0},
+        ])])
+        library = build_library(path, catalog={}, night_book=night_book_fixture())
+        first = library[0]["night"]["first"]
+        self.assertEqual([row[0] for row in first], ["甲", "乙", "丙", "洗衣妇"])
+        self.assertEqual([row[1] for row in first[:3]], [1.01, 1.03, 1.2])
+
+    def test_same_custom_role_keeps_each_boards_own_order(self):
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "scripts.jsonl")
+        write_scripts(path, [
+            script_record("白天板", [
+                {"name": "自定义丙", "team": "镇民", "first_night": 5, "other_night": 0},
+                {"name": "洗衣妇", "team": "镇民", "first_night": 10, "other_night": 0},
+                {"name": "厨师", "team": "镇民", "first_night": 0, "other_night": 0},
+                {"name": "士兵", "team": "镇民", "first_night": 0, "other_night": 0},
+                {"name": "小恶魔", "team": "恶魔", "first_night": 0, "other_night": 0},
+            ]),
+            script_record("夜晚板", [
+                {"name": "洗衣妇", "team": "镇民", "first_night": 10, "other_night": 0},
+                {"name": "自定义丙", "team": "镇民", "first_night": 40, "other_night": 0},
+                {"name": "占卜师", "team": "镇民", "first_night": 50, "other_night": 0},
+                {"name": "厨师", "team": "镇民", "first_night": 0, "other_night": 0},
+                {"name": "小恶魔", "team": "恶魔", "first_night": 0, "other_night": 0},
+            ]),
+        ])
+        library = build_library(path, catalog={}, night_book=night_book_fixture())
+        by_name = {entry["name"]: entry for entry in library}
+        day = [row[0] for row in by_name["白天板"]["night"]["first"]]
+        night = [row[0] for row in by_name["夜晚板"]["night"]["first"]]
+        self.assertEqual(day, ["自定义丙", "洗衣妇"])
+        self.assertEqual(night, ["洗衣妇", "自定义丙", "占卜师"])
+
+    @unittest.skipUnless(HAS_SCRIPTS, "缺少 data/scripts/scripts.jsonl")
+    def test_real_board_keeps_its_own_custom_night_numbers(self):
+        with open(os.path.join(ROOT, "data", "night_order.json"), encoding="utf-8") as fh:
+            book = json.load(fh)
+        library = build_library(SCRIPTS, catalog={}, night_book=book)
+        entry = next(
+            s for s in library
+            if s["name"] == "言出法随" and any(row[0] == "巡林客" for row in s["roles"])
+        )
+        first = entry["night"]["first"]
+        coords = {row[0]: row[1] for row in first}
+        names = [row[0] for row in first]
+        # 这个板子的 JSON 把巡林客放在 75、刀客 94、植物学家 95；
+        # 聚合的 extra_roles 里巡林客是 4000，旧代码会把它排到最后。
+        self.assertEqual(coords["巡林客"], 75)
+        self.assertLess(names.index("巡林客"), names.index("刀客"))
+        self.assertLess(names.index("刀客"), names.index("植物学家"))
+
+
 class TestRender(unittest.TestCase):
     def test_payload_is_embedded(self):
         payload = {"meta": {"script": "测试", "players": 5}, "players": [], "steps": {"first": [], "other": []}, "tokens": {}, "jinx": []}
@@ -150,6 +273,123 @@ class TestRender(unittest.TestCase):
     def test_template_has_no_placeholder_left(self):
         html = render({"meta": {}, "players": [], "steps": {"first": [], "other": []}, "tokens": {}, "jinx": []})
         self.assertNotIn("/*__DATA__*/null", html)
+
+    def test_night_logic_is_inlined(self):
+        html = render({"meta": {}, "players": [], "steps": {"first": [], "other": []}, "tokens": {}, "jinx": []})
+        self.assertNotIn("/*__NIGHT_LOGIC__*/", html)
+        self.assertIn("BOTC_NIGHT", html)
+
+    def test_player_board_uses_base_distribution_and_ability(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        # 玩家端配板只走「当前人数的基础配比」，不再直接发 actualDistribution()
+        self.assertIn("BOTC_NIGHT.playerBoardDist(DATA.distribution", template)
+        # 玩家端不提示哨兵
+        self.assertIn("BOTC_NIGHT.playerBoardLegendary(state.legendary)", template)
+        # 玩家与标记卡片展示角色能力
+        self.assertIn('class="pability"', template)
+        self.assertIn("abilityOf(p.role)", template)
+
+    def test_dormant_roles_are_listed_but_not_highlighted(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        # 场上存在但本夜不行动：显示角色 + 座位号，但用 dormant/muted，不给 inplay
+        self.assertIn("step.dormant ? 'dormant muted'", template)
+        self.assertIn("本夜不行动", template)
+
+    def test_day_vote_panel(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        for marker in (
+            'id="nightMode"', 'id="dayMode"', 'id="voteCard"', 'id="voteNominateGrid"',
+            'id="voteVoterGrid"', 'function renderVotePanel()', 'function voteSeatUsed(',
+            'function setMode(', 'function recordVote(', 'function voteLine(',
+            'function seatLabel(', 'state.day = blankDay();',
+            'class="vote-seat', 'background: #3fa9f5', 'background: #8e8e8e',
+        ):
+            self.assertTrue(marker in template, f"缺少投票面板标记：{marker}")
+        seat_css = re.search(r"\.vote-seat \{(.*?)\}", template, re.S)
+        self.assertIsNotNone(seat_css, "找不到 .vote-seat 样式")
+        self.assertIn("border: 0", seat_css.group(1), "投票号码不应有黑色圈")
+        self.assertNotIn("#111", seat_css.group(1), "投票号码不应有黑色圈")
+        # 白天投票也要进导出记录
+        with open(os.path.join(ROOT, "panel", "night_logic.js"), encoding="utf-8") as fh:
+            logic = fh.read()
+        self.assertIn("lines.push('投票')", logic)
+
+    def test_export_record_starts_on_game_start(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        with open(os.path.join(ROOT, "panel", "night_logic.js"), encoding="utf-8") as fh:
+            logic = fh.read()
+        checks = [
+            ("function startRecord()", template),
+            ("startRecord();", template),
+            ("if (!state.record || !text) return;", template),
+            ("BOTC_NIGHT.buildRecordText", template),
+            ("'开始时间：'", logic),
+            ("'-'.repeat(60)", logic),
+            ("${label || '标记'}」标签", template),
+            ("获得了「${text}」临时标签", template),
+            ("投了死人票", template),
+            ("markPlayerDead", template),
+            ("处决", template),
+            ("async function copyRecordText()", template),
+            ("document.getElementById('export').addEventListener('click', copyRecordText);", template),
+        ]
+        for marker, haystack in checks:
+            self.assertTrue(marker in haystack, f"缺少导出记录标记：{marker}")
+
+    def test_pad_chips_focus_textarea_on_mobile(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        # 提示词不是 button，避免移动端点按后被抢焦点
+        self.assertNotIn('<button class="pad-chip"', template)
+        self.assertIn('class="pad-chip" role="button"', template)
+        # touchend 里聚焦/插入，键盘才会在用户手势中弹出
+        self.assertIn("function bindPadChip", template)
+        self.assertIn("function focusPad", template)
+        self.assertIn("const el = focusPad();", template)
+
+    def test_storyteller_lobby_has_no_host_link_or_qr(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        # 说书人端不再显示自己的入口链接和玩家房间二维码
+        for marker in ("lobbyHostLink", "复制我的说书人链接", "join-qr", "玩家扫码落座", "refreshJoinUrl", "copyHostLink", "joinUrl"):
+            self.assertNotIn(marker, template)
+
+    def test_script_upload_and_deploy_ui(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        for marker in (
+            'id="uploadScriptBtn"', 'id="scriptFile"', 'id="deployBtn"',
+            "function mergeUploadedScript", "function loadUploadedScripts",
+            "function uploadScriptFile", "function openDeployModal", "function startDeploy",
+            "/api/scripts/upload", "/api/deploy/status", "deploy-log",
+        ):
+            self.assertTrue(marker in template, f"缺少上传/更新按钮标记：{marker}")
+
+    def test_phase_record_vote_log_and_death_choice(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        for marker in (
+            "function recordPhase", "function chineseNumber", "function openVoteLog",
+            'id="voteLogBtn"', "function openDeathChoice", "deathKindDeath", "deathKindExecuted",
+            "state.deathCauses", "sections: [{ title: '第一天晚'",
+        ):
+            self.assertTrue(marker in template, f"缺少阶段/投票记录/死亡选项标记：{marker}")
+
+    def test_dead_roles_are_marked_in_action_order(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        self.assertIn("BOTC_NIGHT.roleDead", template)
+        self.assertIn('<span class="tag dead">${esc(deadCause)}</span>', template)
+        self.assertIn("已死亡，无需唤醒", template)
+        self.assertIn("function openDeathChoice", template)
+        self.assertIn("deathKindDeath", template)
+        self.assertIn("deathKindExecuted", template)
+        self.assertIn("state.deathCauses", template)
+        self.assertIn("被处决", template)
 
 
 @unittest.skipUnless(HAS_DATA, "缺少 data/roles.jsonl")

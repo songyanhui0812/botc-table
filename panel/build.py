@@ -24,6 +24,7 @@ from .icons import DEFAULT_IMAGES, icon_for, icon_from_url
 from scriptjson.bili_links import normalize_name
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
+NIGHT_LOGIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "night_logic.js")
 DEFAULT_OUT = "night_panel.html"
 DEFAULT_ICON_SIZE = 64  # 整本目录都要带图，64px 是清晰度和体积的平衡点
 CUSTOM_ICON_LIMIT = 600  # 自制角色最多尝试补前 N 个（含失败重试），成功约一半
@@ -145,11 +146,132 @@ def build_catalog(index: ScriptIndex, icons_dir: str, icon_size: int, with_icons
     return catalog
 
 
-def _num(value, default: int = 0) -> int:
+def _num(value, default: int = 0):
+    """读夜晚序号：整数保持整数，``1.01`` 这类小数必须原样保留。
+
+    社区剧本用 1.01 / 1.03 / 1.2 把角色插在整数顺序之间，以前 ``int()``
+    截断会让这些角色挤在一起、顺序和剧本 JSON 对不上。
+    """
     try:
-        return int(float(value))
+        number = float(value)
     except (TypeError, ValueError):
         return default
+    if number != number or number in (float("inf"), float("-inf")):
+        return default
+    return int(number) if number.is_integer() else number
+
+
+#: 夜晚章节 -> (页面里用的 key, 章节名, 剧本 JSON 字段)
+NIGHT_PHASES = (
+    ("first", "首个夜晚", "first_night"),
+    ("other", "其他夜晚", "other_night"),
+)
+
+
+def _plausible_night_number(number: float, timeline_max: float) -> bool:
+    """剧本序号是否像「直接排在百科时间线上」的数字（而不是 ×100 或超大占位）。"""
+    return 0.5 <= number <= max(timeline_max * 2, 2)
+
+
+def script_night_order(roles: list[dict], night_book: list[dict] | None = None) -> dict[str, list[list]]:
+    """按**这一份剧本自己的 JSON** 生成两个夜晚的角色顺序。
+
+    返回 ``{"first": [[角色名, 坐标], ...], "other": [...]}``，坐标和百科的
+    ``nightBook.index`` 同一量纲，前端可以直接和固定步骤（黄昏/爪牙信息/黎明……）
+    一起排序。自制角色用剧本 JSON 里的 ``firstNight`` / ``otherNight`` 插在相邻
+    官方角色之间；同一角色在不同板子里序号不同，所以必须逐板计算，不能共用
+    聚合后的 ``extra_roles.jsonl`` 数值。
+    """
+    night_book = night_book or []
+    board = [(role.get("name") or "").strip() for role in roles]
+    result: dict[str, list[list]] = {}
+    for key, label, field in NIGHT_PHASES:
+        wiki: dict[str, float] = {}
+        for entry in night_book:
+            if entry.get("phase") != label:
+                continue
+            name = entry.get("name")
+            index = entry.get("index")
+            if name and isinstance(index, (int, float)):
+                wiki[name] = index
+
+        # 剧本 JSON 里有 Night 序号的角色，按序号排序（相同序号保持原表顺序）
+        pairs: list[tuple[float, str]] = []
+        seen: set[str] = set()
+        for role in roles:
+            name = (role.get("name") or "").strip()
+            if not name or name in seen:
+                continue
+            number = _num(role.get(field))
+            if number > 0:
+                seen.add(name)
+                pairs.append((number, name))
+        pairs.sort(key=lambda item: item[0])
+
+        timeline_max = max(wiki.values(), default=0)
+        max_number = max((number for number, _ in pairs), default=0)
+        min_number = min((number for number, _ in pairs), default=0)
+        anchors = [(i, wiki[name]) for i, (_number, name) in enumerate(pairs) if name in wiki]
+        coords: dict[str, float] = {}
+
+        for i, (number, name) in enumerate(pairs):
+            if name in wiki:
+                coords[name] = wiki[name]
+                continue
+            previous = None
+            following = None
+            for position, wiki_index in anchors:
+                if position < i:
+                    previous = (position, wiki_index)
+                elif position > i:
+                    following = (position, wiki_index)
+                    break
+            if previous and following:
+                # 夹在两个官方角色之间：按剧本序号线性插值，保住前后顺序
+                gap = following[0] - previous[0]
+                ratio = (i - previous[0]) / gap if gap else 0.0
+                coords[name] = previous[1] + (following[1] - previous[1]) * ratio
+            elif previous:
+                previous_index = previous[1]
+                if _plausible_night_number(number, timeline_max) and number > previous_index:
+                    coords[name] = number
+                else:
+                    # 排在最后一个锚点之后：按剧本序号在剩余时间线里分摊
+                    base_number = pairs[previous[0]][0]
+                    span = max(timeline_max - previous_index, 0.5)
+                    denominator = max_number - base_number
+                    ratio = (number - base_number) / denominator if denominator > 0 else 0.5
+                    coords[name] = previous_index + min(max(ratio, 0.01), 1.0) * span
+            elif following:
+                following_index = following[1]
+                if _plausible_night_number(number, timeline_max) and number < following_index:
+                    coords[name] = number
+                else:
+                    # 排在第一个锚点之前：按剧本序号分摊到时间线开头
+                    next_number = pairs[following[0]][0]
+                    span = max(following_index - 1, 0.5)
+                    denominator = next_number - min_number
+                    ratio = (number - min_number) / denominator if denominator > 0 else 0.5
+                    coords[name] = 1 + min(max(ratio, 0.01), 0.99) * span
+            else:
+                # 整块板子都没有百科锚点：序号在合理范围内就直接用，否则按名次摊开
+                if _plausible_night_number(max_number, timeline_max):
+                    coords[name] = number
+                else:
+                    span = max(timeline_max - 1, 0.5)
+                    denominator = max_number - min_number
+                    ratio = (number - min_number) / denominator if denominator > 0 else 0.5
+                    coords[name] = 1 + ratio * span
+
+        # 官方角色在剧本 JSON 里可能没写序号（首夜不行动等），但百科表里有，
+        # 这些也要列出来，才能保持整块板子的完整顺序。
+        for name in board:
+            if name and name not in coords and name in wiki:
+                coords[name] = wiki[name]
+
+        # sorted 是稳定的：同坐标时保留剧本原表顺序
+        result[key] = [[name, coord] for name, coord in sorted(coords.items(), key=lambda item: item[1])]
+    return result
 
 
 def load_bili_links(path: str = "data/scripts/bili_links.json") -> dict[str, dict]:
@@ -230,11 +352,14 @@ def build_library(
     extras: dict | None = None,
     links: dict | None = None,
     max_size: int = 32,
+    night_book: list[dict] | None = None,
 ) -> list[dict]:
     """把导入的剧本 JSON 变成「板子库」，并顺手把原创角色补进 catalog。
 
     只收 5~32 个角色的可开局剧本（再大的基本是角色合集，开不了）。
     ``roles`` 只存 ``[名字, 阵营]``，能力文本统一挂在 catalog 里，避免重复占体积。
+    ``night`` 存**这一份剧本自己的**两夜顺序（含坐标），自制角色才能按板子的
+    JSON 而不是全局聚合序号插入。
     """
     if not scripts_path or not os.path.exists(scripts_path):
         return []
@@ -276,6 +401,7 @@ def build_library(
                 "author": record.get("author") or "",
                 "roles": pairs,
                 "jinx": [j.get("pair") for j in (record.get("jinxes") or []) if j.get("pair")],
+                "night": script_night_order(roles, night_book),
             }
             link = links.get(normalize_name(entry["name"]))
             if link:
@@ -335,11 +461,13 @@ def build_payload(
     data_dir = os.path.dirname(roles_path) or "."
     extras = load_extras(os.path.join(data_dir, "scripts", "extra_roles.jsonl"))
     links = load_bili_links(os.path.join(data_dir, "scripts", "bili_links.json"))
+    night_book = load_book(os.path.join(data_dir, "night_order.json"))
     library = build_library(
         os.path.join(data_dir, "scripts", "scripts.jsonl"),
         catalog=catalog,
         extras=extras,
         links=links,
+        night_book=night_book,
     )
     custom_icon_count = 0
     if with_icons and custom_icons:
@@ -375,7 +503,7 @@ def build_payload(
         "specialRoles": SPECIAL_ROLES,
         "travelers": travelers,
         "library": library,
-        "nightBook": load_book(os.path.join(os.path.dirname(roles_path) or ".", "night_order.json")),
+        "nightBook": night_book,
         "jinx": load_rules(os.path.join(os.path.dirname(roles_path) or ".", "jinx.json")),
     }
 
@@ -383,10 +511,14 @@ def build_payload(
 def render(payload: dict, template_path: str = TEMPLATE) -> str:
     with open(template_path, "r", encoding="utf-8") as fh:
         template = fh.read()
+    with open(NIGHT_LOGIC, "r", encoding="utf-8") as fh:
+        night_logic = fh.read()
     data = json.dumps(payload, ensure_ascii=False)
     # 防止数据里出现 </script> 提前闭合标签
     data = data.replace("</", "<\\/")
-    return template.replace("/*__DATA__*/null", data)
+    # 纯逻辑单独成文件，方便 tests/night_logic.test.js 用 Node 直接测
+    html = template.replace("/*__NIGHT_LOGIC__*/", night_logic)
+    return html.replace("/*__DATA__*/null", data)
 
 
 def build(

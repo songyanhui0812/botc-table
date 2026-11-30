@@ -13,17 +13,53 @@ import argparse
 import io
 import json
 import os
+import re
 import secrets
 import socket
+import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
+from engine.setup import BASE_DISTRIBUTION
+
 MAX_BODY = 4 * 1024 * 1024  # 建大厅会带角色图标（data URI），放宽一点
+
+APP_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 #: 当前这一局的大厅数据（进程内，重启即清空）
 _LOCK = threading.Lock()
+_UPLOAD_LOCK = threading.Lock()
+_DEPLOY_LOCK = threading.Lock()
 STATE: dict[str, Any] = {"session": None}
+DEPLOY_STATE: dict[str, Any] = {"running": False, "ok": None, "version": "", "error": "", "log": []}
+
+
+def _deploy_log(message: str) -> None:
+    with _DEPLOY_LOCK:
+        log = DEPLOY_STATE.setdefault("log", [])
+        log.append(str(message))
+        if len(log) > 500:
+            del log[: len(log) - 500]
+
+
+def _run_deploy(notes: str) -> None:
+    try:
+        from deploy.update import deploy
+
+        result = deploy(notes, log=_deploy_log)
+        with _DEPLOY_LOCK:
+            DEPLOY_STATE["ok"] = True
+            DEPLOY_STATE["version"] = result.get("version", "")
+            DEPLOY_STATE["error"] = ""
+    except Exception as exc:  # noqa: BLE001 - 把失败原因原样给面板
+        _deploy_log(f"更新失败：{exc}")
+        with _DEPLOY_LOCK:
+            DEPLOY_STATE["ok"] = False
+            DEPLOY_STATE["error"] = str(exc)
+    finally:
+        with _DEPLOY_LOCK:
+            DEPLOY_STATE["running"] = False
 
 
 def _new_session(script: str, seats: list[dict], role_info: dict, host_name: str, board: dict | None = None) -> dict:
@@ -66,6 +102,133 @@ def _qr_svg(text: str) -> str | None:
     buf = io.BytesIO()
     segno.make(text, error="m").save(buf, kind="svg", scale=6, border=2)
     return buf.getvalue().decode("utf-8")
+
+
+def _player_board(board: dict | None, fallback_players: int | None = None) -> dict:
+    """玩家端看到的板子：不提示哨兵，配板只按人数取基础配比。
+
+    这里再做一次兜底：即使服务器里还存着旧面板发来的 board（旧的 session、
+    刚强刷前的页面），玩家端也不会看到哨兵或哨兵调整后的配板。
+    """
+    if not isinstance(board, dict):
+        return {}
+    out = dict(board)
+
+    def without_sentinel(rows):
+        if not isinstance(rows, list):
+            return rows
+        cleaned = []
+        for row in rows:
+            name = row.get("name") if isinstance(row, dict) else row
+            if name == "哨兵":
+                continue
+            cleaned.append(row)
+        return cleaned
+
+    if "legendary" in out:
+        out["legendary"] = without_sentinel(out.get("legendary"))
+    teams = out.get("teams")
+    if isinstance(teams, dict):
+        out["teams"] = {team: without_sentinel(rows) for team, rows in teams.items()}
+
+    players = out.get("players") or fallback_players
+    try:
+        players = int(players)
+    except (TypeError, ValueError):
+        players = None
+    if players in BASE_DISTRIBUTION:
+        out["dist"] = list(BASE_DISTRIBUTION[players])
+    return out
+
+
+def _upload_dir(server) -> str:
+    return getattr(server, "upload_dir", os.path.join(APP_ROOT, "data", "scripts", "uploads"))
+
+
+def _upload_index(server) -> str:
+    return os.path.join(_upload_dir(server), "index.json")
+
+
+def _safe_upload_name(filename: str) -> str:
+    name = os.path.basename(filename or "script.json").strip() or "script.json"
+    name = re.sub(r"[^\w\u4e00-\u9fff.-]+", "_", name)
+    if not name.lower().endswith(".json"):
+        name += ".json"
+    if name.lower() in {"index.json"}:
+        name = "uploaded_" + name
+    return name
+
+
+def _read_upload_index(server) -> list[dict]:
+    try:
+        with open(_upload_index(server), "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+        return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def _build_uploaded_script(server, filename: str, data: list) -> dict:
+    """校验上传的剧本 JSON，并生成面板可直接用的 library 项。"""
+    from engine.night import load_book
+    from panel.build import build_library
+    from scriptjson.importer import collect_defs, parse_script
+
+    upload_dir = _upload_dir(server)
+    os.makedirs(upload_dir, exist_ok=True)
+    safe_name = _safe_upload_name(filename)
+    os.makedirs(upload_dir, exist_ok=True)
+
+    defs = collect_defs([(safe_name, data)])
+    parsed = parse_script(safe_name, data, defs)
+    if not parsed or parsed.get("kind") != "script":
+        raise ValueError("不是可开局的剧本 JSON（需要 5~32 个角色、至少 1 个恶魔）")
+
+    record = {
+        "kind": "script",
+        "name": parsed["name"],
+        "author": parsed.get("author", ""),
+        "roles": parsed["roles"],
+        "jinxes": parsed.get("jinxes", []),
+    }
+    fd, temp_path = tempfile.mkstemp(prefix="uploaded_", suffix=".jsonl", dir=upload_dir)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        night_book = load_book(getattr(server, "night_book_path", os.path.join(APP_ROOT, "data", "night_order.json")))
+        library = build_library(temp_path, catalog=None, extras={}, links={}, night_book=night_book)
+    finally:
+        try:
+            os.unlink(temp_path)
+        except OSError:
+            pass
+    if not library:
+        raise ValueError("这个剧本凑不齐可用的角色配比")
+    entry = library[0]
+
+    with open(os.path.join(upload_dir, safe_name), "w", encoding="utf-8") as fh:
+        json.dump(data, fh, ensure_ascii=False, indent=2)
+    item = {
+        "file": safe_name,
+        "name": parsed["name"],
+        "author": parsed.get("author", ""),
+        "roles": parsed["roles"],
+        "entry": entry,
+    }
+    index = [old for old in _read_upload_index(server) if old.get("file") != safe_name]
+    index.append(item)
+    with open(_upload_index(server), "w", encoding="utf-8") as fh:
+        json.dump(index, fh, ensure_ascii=False, indent=2)
+
+    # 同时追加到构建用的 scripts.jsonl，之后重建面板也能带上它
+    scripts_path = getattr(server, "scripts_path", os.path.join(APP_ROOT, "data", "scripts", "scripts.jsonl"))
+    try:
+        os.makedirs(os.path.dirname(scripts_path), exist_ok=True)
+        with open(scripts_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+    return item
 
 
 def _lobby_view(session: dict | None) -> dict:
@@ -716,6 +879,23 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
+        if path == "/api/scripts/uploaded":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能看到上传的剧本"}, 403)
+            with _UPLOAD_LOCK:
+                return _json(self, {"ok": True, "scripts": _read_upload_index(self.server)})
+        if path == "/api/deploy/status":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能看到更新状态"}, 403)
+            with _DEPLOY_LOCK:
+                payload = {
+                    "running": DEPLOY_STATE["running"],
+                    "ok": DEPLOY_STATE["ok"],
+                    "version": DEPLOY_STATE["version"],
+                    "error": DEPLOY_STATE["error"],
+                    "log": list(DEPLOY_STATE.get("log", [])),
+                }
+            return _json(self, payload)
         if path == "/api/lobby":
             with _LOCK:
                 return _json(self, _lobby_view(STATE["session"]))
@@ -738,7 +918,7 @@ class Handler(BaseHTTPRequestHandler):
                             "role": role,
                             "roleInfo": info_role,
                             "icon": info_role.get("icon") or "",
-                            "board": session.get("board") or {},
+                            "board": _player_board(session.get("board"), len(session["seats"])),
                             "revealed": bool(info.get("revealed")),
                             "card": info.get("card"),
                             "takenCards": sorted(int(k) for k in (session.get("taken_cards") or {}).keys()),
@@ -796,6 +976,37 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if path == "/api/deploy":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能更新服务器"}, 403)
+            if not os.path.isdir(os.path.join(APP_ROOT, ".git")):
+                return _json(self, {"error": "当前服务器不是开发机；请在本地面板执行更新"}, 400)
+            notes = str(body.get("notes") or "").strip()
+            if not notes:
+                return _json(self, {"error": "请填写本次更新内容"}, 400)
+            with _DEPLOY_LOCK:
+                if DEPLOY_STATE["running"]:
+                    return _json(self, {"error": "已有更新正在进行"}, 409)
+                DEPLOY_STATE.update({
+                    "running": True, "ok": None, "version": "", "error": "", "log": [],
+                })
+                _deploy_log("开始更新…")
+            threading.Thread(target=_run_deploy, args=(notes,), daemon=True).start()
+            return _json(self, {"ok": True, "running": True})
+        if path == "/api/scripts/upload":
+            if not self._is_host():
+                return _json(self, {"error": "只有说书人能上传剧本"}, 403)
+            data = body.get("data")
+            if isinstance(data, dict) and isinstance(data.get("roles"), list):
+                data = data["roles"]
+            if not isinstance(data, list):
+                return _json(self, {"error": "JSON 必须是剧本角色数组"}, 400)
+            with _UPLOAD_LOCK:
+                try:
+                    item = _build_uploaded_script(self.server, str(body.get("filename") or "script.json"), data)
+                except Exception as exc:  # noqa: BLE001 - 把可读错误返回给面板
+                    return _json(self, {"error": str(exc)}, 400)
+            return _json(self, {"ok": True, **item})
         if path == "/api/session":
             if not self._is_host():
                 return _json(self, {"error": "只有说书人能开大厅"}, 403)
@@ -1003,9 +1214,15 @@ def create_server(
     panel_path: str | None = None,
     host_key: str | None = None,
     key_file: str | None = None,
+    upload_dir: str | None = None,
+    scripts_path: str | None = None,
+    night_book_path: str | None = None,
 ) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer((host, port), Handler)
     server.host_key = load_or_create_key(key_file, host_key)  # type: ignore[attr-defined]
+    server.upload_dir = upload_dir or os.path.join(APP_ROOT, "data", "scripts", "uploads")  # type: ignore[attr-defined]
+    server.scripts_path = scripts_path or os.path.join(APP_ROOT, "data", "scripts", "scripts.jsonl")  # type: ignore[attr-defined]
+    server.night_book_path = night_book_path or os.path.join(APP_ROOT, "data", "night_order.json")  # type: ignore[attr-defined]
     panel_html = None
     if panel_path:
         try:

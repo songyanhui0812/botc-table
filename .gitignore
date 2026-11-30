@@ -10,3 +10,4 @@ data/*
 !data/index.json
 !data/night_order.json
 !data/jinx.json
+.deploy_base

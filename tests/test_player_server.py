@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -213,6 +214,67 @@ class LobbyServerTest(unittest.TestCase):
         self.assertTrue(ok.get("ok"))
         me = self.call(f"/api/me?token={joined['token']}")
         self.assertTrue(me["revealed"])
+
+    def test_deploy_endpoint_validation(self):
+        self.assertIn("error", self.call("/api/deploy", {"notes": "x"}))
+        self.assertIn("error", self.call("/api/deploy", {"notes": ""}, host=True))
+        status = self.call("/api/deploy/status", host=True)
+        self.assertFalse(status["running"])
+
+    def test_upload_script_json(self):
+        tmp = tempfile.mkdtemp()
+        old_upload, old_scripts = self.httpd.upload_dir, self.httpd.scripts_path
+        self.httpd.upload_dir = os.path.join(tmp, "uploads")
+        self.httpd.scripts_path = os.path.join(tmp, "scripts.jsonl")
+        try:
+            data = [
+                {"id": "_meta", "name": "上传测试", "author": "tester"},
+                {"id": "a", "name": "角色甲", "team": "townsfolk", "ability": "甲能力", "firstNight": 10},
+                {"id": "b", "name": "角色乙", "team": "townsfolk", "ability": "乙能力"},
+                {"id": "c", "name": "角色丙", "team": "townsfolk", "ability": "丙能力"},
+                {"id": "d", "name": "角色丁", "team": "outsider", "ability": "丁能力"},
+                {"id": "m", "name": "角色爪", "team": "minion", "ability": "爪能力"},
+                {"id": "dm", "name": "角色魔", "team": "demon", "ability": "魔能力"},
+            ]
+            res = self.call("/api/scripts/upload", {"filename": "test.json", "data": data}, host=True)
+            self.assertTrue(res.get("ok"), res)
+            self.assertEqual(res["entry"]["name"], "上传测试")
+            self.assertEqual(len(res["entry"]["roles"]), 6)
+            self.assertIn("night", res["entry"])
+            self.assertTrue(os.path.exists(os.path.join(self.httpd.upload_dir, "test.json")))
+            self.assertTrue(os.path.exists(self.httpd.scripts_path))
+            listed = self.call("/api/scripts/uploaded", host=True)
+            self.assertTrue(any(item["name"] == "上传测试" for item in listed["scripts"]))
+        finally:
+            self.httpd.upload_dir, self.httpd.scripts_path = old_upload, old_scripts
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_player_board_drops_sentinel_and_uses_base_dist(self):
+        seats = [{"seat": i, "role": f"角色{i}"} for i in range(1, 9)]
+        created = self.call(
+            "/api/session",
+            {
+                "script": "测试剧本",
+                "seats": seats,
+                "roleInfo": {},
+                "board": {
+                    "players": 8,
+                    "dist": [4, 2, 1, 1],
+                    "legendary": [{"name": "哨兵", "a": "哨兵能力"}, {"name": "官员", "a": "官员能力"}],
+                    "teams": {"传奇角色": [{"name": "哨兵"}], "镇民": [{"name": "角色1"}]},
+                    "firstNight": ["自定义角色"],
+                },
+            },
+            host=True,
+        )
+        joined = self.call("/api/join", {"seat": 1, "name": "甲"})
+        self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
+        board = self.call(f"/api/me?token={joined['token']}")["board"]
+        self.assertEqual(board["dist"], [5, 1, 1, 1], "玩家端配板不能用说书人真实配板/哨兵调整")
+        self.assertEqual([row["name"] for row in board["legendary"]], ["官员"], "玩家端不能提示哨兵")
+        self.assertEqual(board["teams"]["传奇角色"], [])
+        self.assertEqual(board["teams"]["镇民"], [{"name": "角色1"}])
+        self.assertEqual(board["firstNight"], ["自定义角色"])
 
     def test_me_returns_role_icon(self):
         created = self.create()

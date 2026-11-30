@@ -49,6 +49,9 @@
   .phase-switch { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
   .phase-switch button { border: 0; background: transparent; padding: 7px 16px; color: var(--muted); }
   .phase-switch button.on { background: var(--ink); color: #fff8ea; }
+  .mode-switch { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .mode-switch button { border: 0; background: transparent; padding: 6px 10px; font-size: 15px; line-height: 1; color: var(--muted); cursor: pointer; }
+  .mode-switch button.on { background: var(--ink); }
   .btn {
     border: 1px solid var(--line); background: var(--panel); color: var(--ink);
     padding: 7px 14px; border-radius: 9px; transition: .15s;
@@ -105,6 +108,10 @@
   .step.inplay .step-name { font-weight: 700; }
   .step.muted { opacity: .48; }
   .step.muted .step-name { font-weight: 400; }
+  /* 已死亡玩家：行动顺序里标红，并提示无需再唤醒 */
+  .step.dead .step-name, .step.dead .no { color: var(--blood); }
+  .step.dead.muted { opacity: .68; }
+  .step .tag.dead { color: var(--blood); border-color: #e8c9c9; background: #fff6f6; }
   .step-label { display: flex; align-items: center; gap: 8px; min-width: 0; }
   .step-icon {
     width: 22px; height: 22px; border-radius: 6px; object-fit: cover;
@@ -124,7 +131,45 @@
   .step .no-fake { color: var(--blood); font-weight: 700; margin-left: 4px; border-bottom: 1px dashed var(--blood); }
   .step.mimic { background: #fff5f3; }
 
+  /* 白天投票 */
+  .vote-head { display: flex; align-items: baseline; justify-content: space-between; }
+  .vote-head h2 { margin: 2px 0 10px; }
+  .vote-day { font-size: 11px; color: var(--muted); }
+  .vote-summary {
+    margin-top: 2px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px;
+    background: #fffdf7; font-size: 12px; line-height: 1.9; max-height: 170px; overflow: auto;
+  }
+  .vote-summary .vote-empty { color: var(--muted); }
+  .vote-log-day { font-size: 12px; font-weight: 600; color: var(--ink); margin: 12px 0 5px; }
+  .vote-log-day:first-child { margin-top: 0; }
+  .vote-log-row { font-size: 13px; line-height: 1.9; color: var(--ink); }
+  .vote-row { border-bottom: 1px dashed #eee3d0; padding-bottom: 3px; margin-bottom: 3px; }
+  .vote-row:last-child { border-bottom: 0; padding-bottom: 0; margin-bottom: 0; }
+  .vote-row b { font-weight: 600; }
+  .vote-current { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.8; }
+  .vote-current b { color: var(--ink); }
+  .vote-step { margin: 12px 0 6px; font-size: 12px; font-weight: 600; color: var(--ink); }
+  .vote-grid { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 8px; }
+  .vote-grid[hidden] { display: none; }
+  .vote-seat {
+    width: 34px; height: 34px; padding: 0; border-radius: 50%;
+    display: inline-grid; place-items: center;
+    background: #3fa9f5; color: #fff; border: 0;
+    font: inherit; font-size: 12px; font-weight: 700; line-height: 1; cursor: pointer;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .vote-seat:hover { filter: brightness(1.08); }
+  .vote-seat.gray { background: #8e8e8e; color: #f5f5f5; cursor: not-allowed; }
+  .vote-seat.gray:hover { filter: none; }
+  .vote-seat.pick { box-shadow: 0 0 0 3px var(--gold); }
+  .vote-seat.voter-on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--blood); }
+  .vote-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .vote-actions .btn { padding: 6px 10px; font-size: 12px; }
+  .vote-hint { margin-top: 10px; font-size: 11px; line-height: 1.7; color: var(--muted); }
+
   .extra-slots { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+  #bluffCard .extra-slots { margin-top: 0; padding-top: 0; border-top: 0; }
+  #bluffCard .extra-slots + .extra-slots { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
   .extra-title { font-size: 11px; color: var(--muted); letter-spacing: .06em; margin-bottom: 8px; }
   .bluff-cards { display: flex; flex-direction: column; gap: 8px; }
   .bluff-card {
@@ -167,6 +212,9 @@
   /* 板子设置 */
   .field { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
   .field span { flex: 0 0 auto; }
+  .script-field { flex-wrap: wrap; row-gap: 6px; }
+  .script-field .btn { padding: 4px 7px; font-size: 11px; }
+  .script-field select { flex: 1 1 100%; }
   .field select {
     flex: 1; min-width: 0; font: inherit; font-size: 13px; color: var(--ink);
     padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
@@ -249,14 +297,6 @@
   .tk-chip:hover { border-color: var(--gold); color: var(--gold); }
   .tk-chip.on { background: var(--blood); border-color: var(--blood); color: #fff; }
 
-  .lobby .join-qr {
-    display: block; width: 168px; height: 168px; margin: 4px auto 8px;
-    background: #fff; padding: 6px; border: 1px solid var(--line); border-radius: 10px;
-  }
-  .lobby .join-url {
-    font-size: 13px; word-break: break-all; background: #fffaf0; border: 1px dashed var(--line);
-    border-radius: 8px; padding: 6px 8px; margin: 6px 0 10px;
-  }
   .lobby .lobby-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
   .lobby .lobby-seat { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
   .lobby .lobby-seat.on { color: var(--ink); border-color: #cbbda3; background: #fffdf6; }
@@ -282,8 +322,9 @@
   .pad-group-title { font-size: 11px; color: var(--muted); letter-spacing: .06em; }
   .pad-group-chips { display: flex; flex-wrap: wrap; gap: 5px; }
   .pad-chip {
-    border: 1px solid var(--line); background: #fff; border-radius: 999px;
+    display: inline-block; border: 1px solid var(--line); background: #fff; border-radius: 999px;
     padding: 3px 9px; font-size: 12px; color: var(--ink); cursor: pointer; text-align: left;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   }
   .pad-chip:hover { border-color: var(--gold); color: var(--gold); }
   .pad-chip-special { border-style: dashed; color: #a8762a; }
@@ -424,6 +465,13 @@
   .modal-field textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
   .modal-field input:disabled { background: #f6f0e4; color: var(--muted); }
   .modal-hint { font-size: 11px; color: var(--muted); margin: -4px 0 12px; line-height: 1.6; }
+  .death-choice { display: flex; gap: 8px; margin: 4px 0 8px; }
+  .death-choice .btn { flex: 1; padding: 10px 12px; }
+  .deploy-log {
+    max-height: 50vh; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
+    background: #f7f2e7; font-size: 12px; line-height: 1.65;
+  }
   .modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
   .modal-foot .btn.danger { color: var(--blood); border-color: #e8c9c9; }
   .roster-item .edit-dot { margin-left: auto; font-size: 11px; color: #c9bba4; visibility: hidden; }
@@ -532,6 +580,12 @@
   .pcard .role { font-family: "Noto Serif SC", "SimSun", serif; font-size: 14px; margin-top: 1px; line-height: 1.3; }
   .pcard .type { font-size: 10px; color: var(--muted); }
   .pcard .type i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; }
+  /* 玩家卡直接显示角色能力：圆桌里收成两行，网格/详情里多给几行 */
+  .pcard .pability {
+    margin-top: 3px; font-size: 10px; line-height: 1.45; color: #6b6154;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .table.grid-mode .pcard .pability { font-size: 11px; -webkit-line-clamp: 5; }
   .table.compact { aspect-ratio: 1.22 / 1; }
   .table.compact .pcard { width: 128px; grid-template-columns: 30px minmax(0, 1fr); gap: 6px; padding: 7px 8px; }
   .table.compact .avatar { width: 30px; height: 30px; border-radius: 8px; }
@@ -539,6 +593,7 @@
   .table.compact .pcard .who { font-size: 11px; }
   .table.compact .pcard .role { font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .table.compact .pcard .type { font-size: 9px; }
+  .table.compact .pcard .pability { font-size: 9px; -webkit-line-clamp: 1; }
 
   .t-good { background: var(--good); } .t-evil { background: var(--evil); }
   .t-traveler { background: var(--traveler); } .t-other { background: var(--gold); }
@@ -661,6 +716,7 @@
     .pcard .who { font-size: 10px; }
     .pcard .role { font-size: 12px; }
     .pcard .type { font-size: 9px; }
+    .pcard .pability { font-size: 9px; -webkit-line-clamp: 1; }
     .pcard .ptokens, .pcard .ptags { font-size: 9px; }
     .pcard .lock, .pcard .kill, .pcard .deadvote { width: 18px; height: 18px; font-size: 9px; }
     .pcard .lock { right: 30px; }
@@ -680,12 +736,17 @@
     <span class="sub">血染钟楼 · 说书人</span>
   </div>
   <div class="chips" id="meta"></div>
+  <div class="mode-switch" id="modeSwitch">
+    <button id="nightMode" class="on" title="夜晚模式（行动顺序）">🌙</button>
+    <button id="dayMode" title="白天模式（投票）">☀</button>
+  </div>
+  <button class="btn" id="voteLogBtn" title="查看之前每一天的投票">投票记录</button>
   <div class="phase-switch" id="phase"></div>
   <button class="btn" id="shuffleRoles" title="随机分配所有座位角色（已锁定的保留）">随机角色</button>
   <button class="btn" id="clearRoles" title="清空所有玩家角色，改为手动分配">清空</button>
   <button class="btn" id="padOpen">话术板</button>
   <button class="btn" id="logOpen">对局记录</button>
-  <button class="btn" id="export">导出流程</button>
+  <button class="btn" id="export">导出记录</button>
   <button class="btn" id="reset">重置标记</button>
 </div>
 
@@ -694,7 +755,13 @@
     <div class="card setup" id="setupCard">
       <h2>板子</h2>
       <input id="scriptSearch" class="search" placeholder="搜索板子…">
-      <label class="field"><span>剧本</span><select id="script"></select></label>
+      <div class="field script-field">
+        <button type="button" class="btn small" id="uploadScriptBtn" title="从本地添加剧本 JSON">＋ JSON</button>
+        <button type="button" class="btn small" id="deployBtn" title="提交更新并部署到服务器">更新服务器</button>
+        <span>剧本</span>
+        <select id="script"></select>
+      </div>
+      <input type="file" id="scriptFile" accept=".json,application/json" hidden>
       <div class="stepper">
         <button id="minus" title="减少一名玩家">−</button>
         <div class="num"><b id="nlabel">8</b><span>人</span></div>
@@ -713,6 +780,28 @@
     <div class="card" id="stepsCard">
       <h2>行动顺序</h2>
       <ul class="steps" id="steps"></ul>
+    </div>
+    <div class="card vote-card" id="voteCard" hidden>
+      <div class="vote-head">
+        <h2>投票</h2>
+        <span class="vote-day">本白天</span>
+      </div>
+      <div class="vote-summary" id="voteSummary"></div>
+      <div class="vote-current" id="voteCurrent"></div>
+      <div class="vote-step" id="voteStepLabel"></div>
+      <div class="vote-grid" id="voteNominateGrid"></div>
+      <div class="vote-grid" id="voteVoterGrid" hidden></div>
+      <div class="vote-actions">
+        <button class="btn" id="voteConfirm">确认</button>
+        <button class="btn" id="voteCancel">取消当前</button>
+      </div>
+      <div class="vote-hint" id="voteHint">
+        蓝底 = 可选；灰底 = 发起人步骤中本白天已发起过，或被提名步骤中已被提过。
+        被提名不会让该号码在发起人步骤变灰；死亡玩家在「发起人」步骤自动变灰。
+      </div>
+    </div>
+    <div class="card" id="bluffCard">
+      <h2>伪装</h2>
       <div class="extra-slots">
         <div class="extra-title">恶魔伪装</div>
         <div class="bluff-cards" id="bluffCards"></div>
@@ -817,6 +906,7 @@
 
 <script id="botc-data" type="application/json">/*__DATA__*/null</script>
 <script>
+/*__NIGHT_LOGIC__*/
 const DATA = JSON.parse(document.getElementById('botc-data').textContent);
 const CATALOG = DATA.catalog || {};
 const LIB = DATA.library || [];
@@ -828,10 +918,49 @@ const KEY = 'botc-panel:v2';
 
 const initialRoles = (DATA.players || []).map(p => ({ id: 'r' + p.seat, role: p.role }));
 
+function blankDay() {
+  return {
+    nominated: [],       // 本白天已发起过提名的座位
+    beenNominated: [],   // 本白天已被提名过的座位
+    pick: null,          // 当前步骤选中的座位（确认前）
+    current: { nominator: null, nominee: null, voters: [] },
+    votes: [],           // 本白天已完成的投票
+  };
+}
+
+function normalizeRecord(record) {
+  if (!record || typeof record !== 'object') return null;
+  let sections = Array.isArray(record.sections) ? record.sections : null;
+  if (!sections) {
+    // 旧版记录：first/other/votes -> sections
+    sections = [];
+    if (Array.isArray(record.first)) sections.push({ title: '首个夜晚', kind: 'night', lines: record.first, votes: [] });
+    if (Array.isArray(record.other)) sections.push({ title: '其他夜晚', kind: 'night', lines: record.other, votes: [] });
+    if (Array.isArray(record.votes) && record.votes.length) {
+      sections.push({ title: '投票', kind: 'day', lines: record.votes, votes: [] });
+    }
+  }
+  sections = sections.map(section => ({
+    title: typeof section.title === 'string' ? section.title : '记录',
+    kind: section.kind === 'day' ? 'day' : 'night',
+    lines: Array.isArray(section.lines) ? section.lines : [],
+    votes: Array.isArray(section.votes) ? section.votes : [],
+  }));
+  if (!sections.length) sections.push({ title: '第一天晚', kind: 'night', lines: [], votes: [] });
+  return {
+    startedAt: typeof record.startedAt === 'string' ? record.startedAt : '',
+    sections,
+  };
+}
+
 function blank() {
   return {
     v: 2,
     script: DATA.meta.script,
+    mode: 'night',       // night = 行动顺序；day = 投票
+    dayIndex: 1,         // 第一天晚 -> 第二天白 -> 第二天夜 ...
+    deathCauses: {},     // 玩家 id -> '死亡' | '处决'
+    day: blankDay(),
     roles: initialRoles,
     travelers: [],
     phase: 'first',
@@ -843,7 +972,6 @@ function blank() {
     selectedRole: null, // 板子一览里选中的角色（持久高亮）
     locks: {},                         // 座位索引 -> 锁定的角色名（0 基）
     lobbyToken: '',
-    joinUrl: '',
     pad: '',                           // 话术板草稿（自动保存）
     padShown: true,
     padFull: false,
@@ -855,7 +983,8 @@ function blank() {
     padSaved: [],                      // 本局保存的话术
     bluffs: [null, null, null],        // 恶魔伪装：给恶魔的三个不在场角色
     lunaticBluffs: [null, null, null], // 疯子伪装：疯子的三个假皮（仅场上有疯子时用）
-    startedAt: new Date().toISOString(),
+    startedAt: '',
+    record: null,      // 点击「开始游戏」后生成：{ startedAt, sections: [{title, lines, votes}] }
     log: [{ t: new Date().toISOString(), kind: '发牌', text: `开局：${DATA.meta.script} · ${initialRoles.length} 人（初始发牌）` }],
     edits: {},        // 角色名 -> {t, a}：改类型/能力（家规、自制角色）
     rosterEdits: {},  // 剧本 key -> {added: [{name,t,a}], removed: [角色名]}
@@ -872,12 +1001,29 @@ function load() {
     if (!parsed || parsed.v !== 2 || !Array.isArray(parsed.roles)) return blank();
     parsed.layout = parsed.layout === 'grid' ? 'grid' : 'circle';
     parsed.selectedRole = parsed.selectedRole || null;
-    parsed.startedAt = parsed.startedAt || new Date().toISOString();
+    parsed.startedAt = typeof parsed.startedAt === 'string' ? parsed.startedAt : '';
+    parsed.record = normalizeRecord(parsed.record);
+    parsed.dayIndex = Number.isInteger(parsed.dayIndex) && parsed.dayIndex > 0 ? parsed.dayIndex : 1;
+    parsed.deathCauses = parsed.deathCauses && typeof parsed.deathCauses === 'object'
+      ? parsed.deathCauses : {};
     parsed.log = Array.isArray(parsed.log) ? parsed.log : [];
     parsed.tags = parsed.tags || {};
     parsed.locks = parsed.locks && typeof parsed.locks === 'object' ? parsed.locks : {};
     parsed.lobbyToken = typeof parsed.lobbyToken === 'string' ? parsed.lobbyToken : '';
-    parsed.joinUrl = typeof parsed.joinUrl === 'string' ? parsed.joinUrl : '';
+    parsed.mode = parsed.mode === 'day' ? 'day' : 'night';
+    const day = parsed.day || {};
+    const current = day.current || {};
+    parsed.day = {
+      nominated: Array.isArray(day.nominated) ? day.nominated : [],
+      beenNominated: Array.isArray(day.beenNominated) ? day.beenNominated : [],
+      pick: Number.isInteger(day.pick) && day.pick > 0 ? day.pick : null,
+      current: {
+        nominator: Number.isInteger(current.nominator) ? current.nominator : null,
+        nominee: Number.isInteger(current.nominee) ? current.nominee : null,
+        voters: Array.isArray(current.voters) ? current.voters : [],
+      },
+      votes: Array.isArray(day.votes) ? day.votes : [],
+    };
     parsed.pad = typeof parsed.pad === 'string' ? parsed.pad : '';
     parsed.padShown = parsed.padShown !== false;
     parsed.padFull = parsed.padFull === true;
@@ -964,9 +1110,12 @@ const allRoles = () => state.roles.map(r => r.role).concat(state.travelers.map(t
 function scriptDef(key) {
   if (typeof key === 'string' && key.startsWith('lib:')) {
     const def = LIB[Number(key.slice(4))];
-    if (def) return { key, kind: 'lib', name: def.name, author: def.author || '', roles: def.roles, jinx: def.jinx || [], issue: def.issue, url: def.url };
+    if (def) return {
+      key, kind: 'lib', name: def.name, author: def.author || '', roles: def.roles,
+      jinx: def.jinx || [], issue: def.issue, url: def.url, night: def.night || null,
+    };
   }
-  return { key, kind: 'official', name: key, author: '', roles: null };
+  return { key, kind: 'official', name: key, author: '', roles: null, night: null };
 }
 function scriptLabel(key) {
   const def = scriptDef(key);
@@ -1213,11 +1362,17 @@ function deal(script, n, note) {
   state.travelers = [];
   state.tokens = {};
   state.dead = [];
+  state.deathCauses = {};
   state.deadVotes = [];
   state.tags = {};
   state.bluffs = [null, null, null];
   state.lunaticBluffs = [null, null, null];
   state.sel = { first: 0, other: 0 };
+  state.record = null;
+  state.startedAt = '';
+  state.phase = 'first';
+  state.mode = 'night';
+  state.day = blankDay();
   addLog('发牌', `${scriptLabel(script)} · ${n} 人：\n` +
     state.roles.map((item, i) => `${i + 1}：${item.role}`).join('\n'));
   const jx = currentJinx();
@@ -1228,27 +1383,28 @@ function deal(script, n, note) {
 }
 
 /* ---------------------------------------------------------------- 夜晚顺序 */
-// 自制角色不在百科的行动顺序表里，用剧本 JSON 的 firstNight/otherNight 补，
-// 编号加 10000 偏移，统一排在官方步骤之后
+// 纯逻辑在 night_logic.js（构建时内联），这里只负责把当前状态装成 ctx。
+// 自制角色按「当前板子自己的 JSON」排序；某个夜晚不行动的角色不会混进该夜列表。
 const CUSTOM_OFFSET = 10000;
 
-function customSteps(phase) {
-  const out = [];
-  allRoles().forEach(role => {
-    const entry = CATALOG[role];
-    if (!entry || !entry.custom) return;
-    const n = Number(phase === 'first' ? entry.fn : entry.on) || 0;
-    if (n <= 0) return;
-    out.push({
-      phase: phase === 'first' ? '首个夜晚' : '其他夜晚',
-      index: CUSTOM_OFFSET + n,
-      name: role,
-      page: role,
-      action: entry.a || '（剧本 JSON 没给能力文本）',
-      note: '自制角色 · 顺序取自剧本原表',
-    });
-  });
-  return out.sort((a, b) => a.index - b.index);
+function nightCtx() {
+  return {
+    nightBook: DATA.nightBook || [],
+    catalog: CATALOG,
+    scriptDef: scriptDef(state.script),
+    boardNames: scriptRoster().map(r => r.name),
+    inPlay: allRoles(),
+    fixedPage: FIXED,
+    customOffset: CUSTOM_OFFSET,
+  };
+}
+
+function nightHas(name, phase) {
+  return BOTC_NIGHT.nightHas(nightCtx(), name, phase);
+}
+
+function stepsFor(phase) {
+  return BOTC_NIGHT.stepsFor(nightCtx(), phase);
 }
 
 // 某个角色由几号位玩家扮演（场上没这个角色就返回 null）
@@ -1256,40 +1412,271 @@ function seatOfRole(role) {
   return roster().find(p => p.role === role) || null;
 }
 
-// 角色在某个夜晚的官方顺序号：优先查百科顺序表，自制角色用 firstNight/otherNight
-function nightIndexOf(role, phase) {
-  const label = phase === 'first' ? '首个夜晚' : '其他夜晚';
-  const hit = (DATA.nightBook || []).find(e => e.phase === label && e.name === role);
-  if (hit) return hit.index;
-  const entry = CATALOG[role] || {};
-  const n = Number(phase === 'first' ? entry.fn : entry.on) || 0;
-  return n > 0 ? CUSTOM_OFFSET + n : null;
-}
-
-function stepsFor(phase) {
-  const roles = new Set(allRoles());
-  const board = new Set(scriptRoster().map(r => r.name));
-  const label = phase === 'first' ? '首个夜晚' : '其他夜晚';
-  const wiki = (DATA.nightBook || []).filter(e =>
-    e.phase === label && (e.page === FIXED || roles.has(e.name) || roles.has(e.page) || board.has(e.name) || board.has(e.page))
-  );
-  const list = wiki.concat(customSteps(phase)).sort((a, b) => a.index - b.index);
-  // wiki 夜间清单没收录的板子角色也列出来（排在最后，默认淡显）
-  const covered = new Set(list.map(s => s.name));
-  // 只补「另一个夜晚章节里出现过」的角色，避免把整晚没行动的角色也列进来
-  const otherLabel = phase === 'first' ? '其他夜晚' : '首个夜晚';
-  const knownAtNight = new Set((DATA.nightBook || []).filter(e => e.phase === otherLabel).map(e => e.name));
-  const missing = scriptRoster()
-    .map(r => r.name)
-    .filter(name => name && !covered.has(name) && name !== '黎明' && knownAtNight.has(name));
-  missing.forEach((name, i) => {
-    list.push({ index: 900 + i, name, page: 'board', action: '', note: '', manual: false, boardOnly: true });
-  });
-  // 黎明永远是最后一步
-  return list.filter(s => s.name !== '黎明').concat(list.filter(s => s.name === '黎明'));
-}
 function stepList() { return stepsFor(state.phase); }
 function selected() { return stepList()[state.sel[state.phase]] || null; }
+
+/* ---------------------------------------------------------------- 白天投票 */
+function seatPlayer(seat) {
+  return roster().find(p => p.seat === seat) || null;
+}
+
+function seatRole(seat) {
+  const player = seatPlayer(seat);
+  return player && player.role ? player.role : '待分配';
+}
+
+// 记录里统一用「几号+角色」，例如 1号僧侣
+function seatLabel(seat) {
+  return `${seat}号${seatRole(seat)}`;
+}
+
+function seatDead(seat) {
+  const player = seatPlayer(seat);
+  return !!player && state.dead.includes(player.id);
+}
+
+function voteLine(vote) {
+  const voters = vote.voters.length
+    ? vote.voters.map(seatLabel).join('、') + '投票'
+    : '无人投票';
+  return `${seatLabel(vote.nominator)}提名${seatLabel(vote.nominee)} ${voters}（共${vote.voters.length}票）`;
+}
+
+function resetDayVotes() {
+  state.day = blankDay();
+  voteStep3At = 0;
+  save();
+}
+
+function voteStep() {
+  const day = state.day || (state.day = blankDay());
+  if (!day.current.nominator) return 1;
+  if (!day.current.nominee) return 2;
+  return 3;
+}
+
+function voteSeatUsed(seat, step) {
+  const deadSeats = roster().filter(p => state.dead.includes(p.id)).map(p => p.seat);
+  return BOTC_NIGHT.voteSeatUsed(state.day, step, seat, deadSeats);
+}
+
+function chineseNumber(value) {
+  const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const n = Number(value) || 1;
+  if (n <= 9) return digits[n];
+  if (n === 10) return '十';
+  if (n < 20) return '十' + digits[n - 10];
+  if (n < 100) {
+    const tens = Math.floor(n / 10);
+    const ones = n % 10;
+    return digits[tens] + '十' + (ones ? digits[ones] : '');
+  }
+  return String(n);
+}
+
+function recordPhase(mode) {
+  if (!state.record) return;
+  const title = `第${chineseNumber(state.dayIndex)}天${mode === 'day' ? '白' : '夜'}`;
+  const sections = state.record.sections || (state.record.sections = []);
+  const last = sections[sections.length - 1];
+  if (last && last.title === title && last.kind === mode) return;
+  sections.push({ title, kind: mode, lines: [], votes: [] });
+}
+
+function setMode(mode) {
+  const next = mode === 'day' ? 'day' : 'night';
+  const changed = state.mode !== next;
+  resetDayVotes(); // 点月亮/太阳都重置这个白天的投票状态
+  if (changed) {
+    // 第一天晚 -> 第二天白 -> 第二天夜 -> 第三天白 ...
+    if (next === 'day') state.dayIndex = (state.dayIndex || 1) + 1;
+    state.mode = next;
+    const title = `第${chineseNumber(state.dayIndex)}天${next === 'day' ? '白' : '夜'}`;
+    recordPhase(next);
+    addLog('阶段', title);
+  } else {
+    state.mode = next;
+  }
+  save();
+  renderMode();
+}
+
+function renderMode() {
+  const day = state.mode === 'day';
+  document.getElementById('stepsCard').hidden = day;
+  document.getElementById('voteCard').hidden = !day;
+  document.getElementById('nightMode').classList.toggle('on', !day);
+  document.getElementById('dayMode').classList.toggle('on', day);
+  if (day) renderVotePanel();
+}
+
+function voteSeatHtml(seat, cls, disabled, title) {
+  return `<button type="button" class="vote-seat ${cls}" data-vote-seat="${seat}"${disabled ? ' disabled' : ''} title="${esc(title)}">${seat}</button>`;
+}
+
+function renderVotePanel() {
+  const day = state.day || (state.day = blankDay());
+  const step = voteStep();
+  const current = day.current;
+
+  document.getElementById('voteSummary').innerHTML = day.votes.length
+    ? day.votes.map(vote => `<div class="vote-row">${esc(vote.text || voteLine(vote))}</div>`).join('')
+    : '<div class="vote-empty">本白天还没有投票</div>';
+
+  const fmt = value => (value ? `${value}号` : '—');
+  document.getElementById('voteCurrent').innerHTML =
+    `发起人：<b>${fmt(current.nominator)}</b> · 被提名者：<b>${fmt(current.nominee)}</b>`
+    + (step === 3 ? ` · 已选投票：<b>${current.voters.length ? current.voters.map(s => `${s}号`).join('、') : '—'}</b>` : '');
+
+  const labels = {
+    1: '① 选择发起人（点一个号码，再点确认）',
+    2: '② 选择被提名者（点一个号码，再点确认）',
+    3: '③ 选择投票玩家（可多选，点确认投票）',
+  };
+  document.getElementById('voteStepLabel').textContent = labels[step];
+
+  const nominate = document.getElementById('voteNominateGrid');
+  const voters = document.getElementById('voteVoterGrid');
+  nominate.hidden = step === 3;
+  voters.hidden = step !== 3;
+
+  if (step !== 3) {
+    nominate.innerHTML = roster().map(player => {
+      const used = voteSeatUsed(player.seat, step);
+      let title = `${player.seat}号位`;
+      if (used) {
+        if (step === 1 && seatDead(player.seat)) title += '（已死亡，不能发起提名）';
+        else if (step === 1) title += '（本白天已发起过提名）';
+        else title += '（本白天已被提名）';
+      }
+      return voteSeatHtml(player.seat, `${used ? 'gray' : ''} ${day.pick === player.seat ? 'pick' : ''}`, used, title);
+    }).join('');
+  }
+
+  if (step === 3) {
+    voters.innerHTML = roster().map(player =>
+      voteSeatHtml(player.seat, current.voters.includes(player.seat) ? 'voter-on' : '', false, `${player.seat}号位 投票`)
+    ).join('');
+  }
+
+  const confirm = document.getElementById('voteConfirm');
+  confirm.textContent = step === 1 ? '确认发起人' : step === 2 ? '确认被提名者' : '确认投票';
+  confirm.disabled = step !== 3 && !day.pick;
+}
+
+function handleVoteSeat(seat) {
+  const day = state.day || (state.day = blankDay());
+  const step = voteStep();
+  if (step === 3) {
+    if (!day.current.voters.includes(seat)) day.current.voters.push(seat);
+    else day.current.voters = day.current.voters.filter(s => s !== seat);
+    save();
+    renderVotePanel();
+    return;
+  }
+  if (voteSeatUsed(seat, step)) return;
+  day.pick = seat;
+  save();
+  renderVotePanel();
+}
+
+let voteStep3At = 0;
+
+function confirmVoteStep() {
+  const day = state.day || (state.day = blankDay());
+  const step = voteStep();
+  // 连点「确认被提名者」时，第二下可能正好落到「确认投票」上；进入第三步后稍等一下
+  if (step === 3 && Date.now() - voteStep3At < 300) return;
+  if (step === 1) {
+    if (!day.pick || voteSeatUsed(day.pick, 1)) return;
+    day.current.nominator = day.pick;
+    day.pick = null;
+    save();
+    renderVotePanel();
+    return;
+  }
+  if (step === 2) {
+    if (!day.pick || voteSeatUsed(day.pick, 2)) return;
+    day.current.nominee = day.pick;
+    day.pick = null;
+    voteStep3At = Date.now();
+    save();
+    renderVotePanel();
+    return;
+  }
+  if (!day.current.nominator || !day.current.nominee) return;
+  const vote = {
+    nominator: day.current.nominator,
+    nominee: day.current.nominee,
+    voters: day.current.voters.slice(),
+  };
+  day.votes.push(vote);
+  if (!day.nominated.includes(vote.nominator)) day.nominated.push(vote.nominator);
+  if (!day.beenNominated.includes(vote.nominee)) day.beenNominated.push(vote.nominee);
+  day.current = { nominator: null, nominee: null, voters: [] };
+  day.pick = null;
+  voteStep3At = 0;
+  recordVote(vote);
+  save();
+  renderVotePanel();
+}
+
+function cancelVoteStep() {
+  const day = state.day || (state.day = blankDay());
+  day.pick = null;
+  day.current = { nominator: null, nominee: null, voters: [] };
+  voteStep3At = 0;
+  save();
+  renderVotePanel();
+}
+
+function recordVote(vote) {
+  const line = voteLine(vote);
+  vote.text = line;
+  addLog('投票', line);
+  if (state.record) {
+    const sections = state.record.sections || [];
+    const section = sections[sections.length - 1];
+    if (section) {
+      section.lines.push(line);
+      section.votes.push(vote);
+    } else {
+      state.record.votes = state.record.votes || [];
+      state.record.votes.push(line);
+    }
+    save();
+  }
+}
+
+function voteLogRow(vote) {
+  return `<div class="vote-log-row">${esc(vote.text || voteLine(vote))}</div>`;
+}
+
+function openVoteLog() {
+  if (!state.record) { toast('先点「开始游戏」，才会有投票记录'); return; }
+  const sections = Array.isArray(state.record.sections) ? state.record.sections : [];
+  const groups = sections
+    .map(section => ({
+      title: section.title || '投票',
+      votes: Array.isArray(section.votes) ? section.votes : [],
+      lines: Array.isArray(section.lines) ? section.lines : [],
+    }))
+    .filter(group => group.votes.length || (group.title === '投票' && group.lines.length));
+  if (!groups.length && Array.isArray(state.record.votes) && state.record.votes.length) {
+    groups.push({ title: '投票', votes: [], lines: state.record.votes });
+  }
+  const body = groups.length
+    ? groups.map(group => {
+      const rows = group.votes.length
+        ? group.votes.map(voteLogRow).join('')
+        : group.lines.map(line => `<div class="vote-log-row">${esc(line)}</div>`).join('');
+      return `<div class="vote-log-day">${esc(group.title)}</div>${rows}`;
+    }).join('')
+    : '<div class="modal-hint">还没有投票记录。</div>';
+  openModal('投票记录', body, '<button class="btn" id="mCancel">关闭</button>', () => {
+    document.getElementById('mCancel').onclick = closeModal;
+  });
+}
 
 /* ---------------------------------------------------------------- 顶部 */
 function renderMeta() {
@@ -1389,10 +1776,7 @@ function renderSetup() {
   const modNotes = setupModifierNotes();
   const special = allRoles().filter(r => (DATA.specialRoles || {})[r]);
   const custom = allRoles().filter(r => (CATALOG[r] || {}).custom);
-  const noOrder = custom.filter(r => {
-    const e = CATALOG[r] || {};
-    return !(Number(e.fn) > 0 || Number(e.on) > 0);
-  });
+  const noOrder = custom.filter(r => !nightHas(r, 'first') && !nightHas(r, 'other'));
   const linked = allRoles().includes('巡山人') && allRoles().includes('落难少女');
   const notes = [
     def.kind === 'lib' ? `作者 <b>${esc(def.author || '佚名')}</b>` : '',
@@ -1443,9 +1827,18 @@ function renderSteps() {
   const steps = stepList();
 
   const names = new Set(allRoles());
+  // 角色 -> 座位（同一角色可能有多个玩家，死亡提示要按「全部死亡」判断）
+  const roleSeats = {};
+  roster().forEach(p => {
+    if (!p.role) return;
+    (roleSeats[p.role] || (roleSeats[p.role] = [])).push(p);
+  });
   ul.innerHTML = steps.map((step, i) => {
     const fixed = step.page === FIXED;
     const player = seatOfRole(step.name);
+    const dead = !fixed && BOTC_NIGHT.roleDead(roleSeats[step.name] || [], state.dead);
+    const deadPlayer = dead ? (roleSeats[step.name] || []).find(p => state.dead.includes(p.id)) : null;
+    const deadCause = dead ? ((state.deathCauses || {})[deadPlayer ? deadPlayer.id : ''] || '死亡') : '';
     // 疯子如果认知自己是这个角色，也在这里标出（红色）
     const fakeSeats = Object.entries(state.covers || {})
       .filter(([idx, role]) => role === step.name && (state.roles[Number(idx)] || {}).role === '疯子')
@@ -1455,18 +1848,18 @@ function renderSteps() {
     if (player) noParts.push(`<span class="no-real">${player.seat}</span>`);
     fakeSeats.forEach(idx => noParts.push(`<span class="no-fake" title="疯子以为自己就是${esc(step.name)}">${idx + 1}</span>`));
     const no = noParts.length ? noParts.join('') : (fixed ? '·' : '—');
-    const inPlay = names.has(step.name) || !!player;
-    const cls = ['step', fixed ? 'fixed' : '', step.manual ? 'extra' : '', inPlay ? 'inplay' : 'muted', fakeSeats.length ? 'mimic' : ''].join(' ');
-    const tags = step.boardOnly
-      ? '<span class="tag">板子</span>'
-      : fixed
-      ? '<span class="tag">固定</span>'
-      : step.manual
-        ? `<span class="tag">手动</span>${player ? '<span class="tag seat">场上</span>' : ''}`
-        : step.index >= CUSTOM_OFFSET
-          ? '<span class="tag">自制</span>'
-          : '';
-    return `<li class="${cls}" data-i="${i}" title="行动顺序 #${step.index}">
+    // 本夜不行动的场上角色也要显示（角色 + 座位号），但绝不加 inplay 高亮
+    const highlighted = !step.dormant && (names.has(step.name) || !!player);
+    const cls = ['step', fixed ? 'fixed' : '', step.manual ? 'extra' : '', step.dormant ? 'dormant muted' : (highlighted ? 'inplay' : 'muted'), dead ? 'dead' : '', fakeSeats.length ? 'mimic' : ''].join(' ');
+    const tags = [
+      dead ? `<span class="tag dead">${esc(deadCause)}</span>` : '',
+      step.dormant ? '<span class="tag">本夜不行动</span>' : '',
+      step.custom ? '<span class="tag">自制</span>' : '',
+      step.boardOnly ? '<span class="tag">板子</span>' : '',
+      fixed ? '<span class="tag">固定</span>' : '',
+      step.manual ? `<span class="tag">手动</span>${player ? '<span class="tag seat">场上</span>' : ''}` : '',
+    ].filter(Boolean).join('');
+    return `<li class="${cls}" data-i="${i}" title="${(step.dormant ? '本夜不行动' : '行动顺序 #' + step.index) + (dead ? ' · 已死亡，无需唤醒' : '')}">
       <span class="no">${no}</span>
       <span class="step-label">${CATALOG[step.name] ? iconHtml(step.name, 'step-icon') : '<span class="step-icon ghost"></span>'}
         <span class="step-name">${esc(step.name)}${tags}</span></span>
@@ -1597,8 +1990,68 @@ function toggleToken(playerId, tokenId) {
   if (!list.length) delete state.tokens[playerId];
   const player = roster().find(p => p.id === playerId);
   const [src, label] = tokenId.split('::');
-  if (player) addLog('标记', `${seatName(player)} ${at >= 0 ? '移除' : '放置'}「${label}」（来自 ${src}）`);
+  if (player) {
+    addLog('标记', `${seatName(player)} ${at >= 0 ? '移除' : '放置'}「${label}」（来自 ${src}）`);
+    addRecord(`${seatLabel(player.seat)}：${at >= 0 ? '移除了' : '获得了'}「${label || '标记'}」标签`);
+  }
   save(); renderPlayers(); renderSummary();
+}
+
+function openDeathChoice(playerId) {
+  const player = roster().find(p => p.id === playerId);
+  if (!player) return;
+  openModal(
+    `${seatName(player)} 死亡标记`,
+    `<div class="modal-hint">选择这次死亡的原因；导出记录会写成「X号玩家：死亡」或「X号玩家：处决」。</div>
+     <div class="death-choice">
+       <button class="btn" id="deathKindDeath">死亡</button>
+       <button class="btn primary" id="deathKindExecuted">处决</button>
+     </div>`,
+    '<button class="btn" id="mCancel">取消</button>',
+    () => {
+      document.getElementById('mCancel').onclick = closeModal;
+      document.getElementById('deathKindDeath').onclick = () => markPlayerDead(playerId, '死亡');
+      document.getElementById('deathKindExecuted').onclick = () => markPlayerDead(playerId, '处决');
+    }
+  );
+}
+
+function markPlayerDead(playerId, cause) {
+  const player = roster().find(p => p.id === playerId);
+  if (!player || state.dead.includes(playerId)) return;
+  state.dead.push(playerId);
+  state.deathCauses = state.deathCauses || {};
+  state.deathCauses[playerId] = cause === '处决' ? '处决' : '死亡';
+  state.deadVotes = (state.deadVotes || []).filter(id => id !== playerId);
+  addLog('死亡', `${seatName(player)}（${player.role}）标记${state.deathCauses[playerId]}`);
+  addRecord(state.deathCauses[playerId] === '处决'
+    ? `${seatLabel(player.seat)}被处决`
+    : `${seatLabel(player.seat)}：死亡`);
+  save();
+  renderPlayers();
+  renderSteps();
+  renderSummary();
+  if (state.mode === 'day') renderVotePanel();
+  syncDeath(playerId);
+  closeModal();
+}
+
+function revivePlayer(playerId) {
+  const player = roster().find(p => p.id === playerId);
+  if (!player) return;
+  const at = state.dead.indexOf(playerId);
+  if (at < 0) return;
+  state.dead.splice(at, 1);
+  if (state.deathCauses) delete state.deathCauses[playerId];
+  state.deadVotes = (state.deadVotes || []).filter(id => id !== playerId);
+  addLog('死亡', `${seatName(player)}（${player.role}）标记复活`);
+  addRecord(`${seatLabel(player.seat)}：复活`);
+  save();
+  renderPlayers();
+  renderSteps();
+  renderSummary();
+  if (state.mode === 'day') renderVotePanel();
+  syncDeath(playerId);
 }
 
 function renderPlayers() {
@@ -1629,6 +2082,7 @@ function renderPlayers() {
   const poisonMap = noDashiiPoisoned();
   const cards = list.map(p => {
     const dead = state.dead.includes(p.id);
+    const ability = p.role ? abilityOf(p.role) : '';
     const tokens = (state.tokens[p.id] || []).map(t => {
       const [src, label] = t.split('::');
       return `<span class="ptoken" title="来自 ${esc(src || '')}">${src ? iconHtml(src, 'ptoken-icon') : ''}${esc(label || t)}<button data-rm="${p.id}" data-token="${esc(t)}" title="移除标记">×</button></span>`;
@@ -1649,7 +2103,7 @@ function renderPlayers() {
     const usedVote = (state.deadVotes || []).includes(p.id);
     return `<div class="pcard ${dead ? 'dead' : ''} ${usedVote ? 'dead-voted' : ''} ${locked ? 'locked' : ''}" data-pid="${p.id}">
       ${roleIndex >= 0 && p.role ? `<button class="lock" data-lock="${roleIndex}" title="${locked ? '解除锁定（重发牌时会被随机）' : '锁定这个座位的角色（重发牌时保留）'}">${locked ? '🔒' : '🔓'}</button>` : ''}
-      <button class="kill" data-kill="${p.id}" title="${dead ? '复活' : '死亡'}">${dead ? '✚' : '☠'}</button>
+      <button class="kill" data-kill="${p.id}" title="${dead ? '复活' : '标记死亡 / 处决'}">${dead ? '✚' : '☠'}</button>
       ${dead ? `<button class="deadvote ${(state.deadVotes || []).includes(p.id) ? 'on' : ''}" data-deadvote="${p.id}" title="死亡票：点一下表示该玩家已用掉投票机会，玩家端会变灰">票</button>` : ''}
       <button class="rm" data-seat="${p.id}" title="移除这个座位">✕</button>
       ${iconHtml(p.role, 'avatar')}
@@ -1657,6 +2111,7 @@ function renderPlayers() {
         <div class="who">${seatName(p)}</div>
         <div class="role editable ${p.role ? '' : 'empty-role'}" data-seat-edit="${p.id}" title="点击修改这个座位的角色">${esc(p.role || '待分配')}</div>
         <div class="type"><i class="${TYPE_CLASS[roleType(p.role)] || 't-other'}"></i>${esc(roleType(p.role) || '未分配')}</div>
+        ${ability ? `<div class="pability" title="${esc(ability)}">${esc(ability)}</div>` : ''}
         ${roleIndex >= 0 && (state.covers || {})[roleIndex] ? `<div class="cover-tag" data-cover="${roleIndex}" title="玩家看到的身份，点击修改">认知：${esc(state.covers[roleIndex])}</div>` : ''}
         <div class="ptokens">${tokens}</div>
         <div class="ptags">${poisonTag}${autoTag}${tags}<button class="ptag-add" data-tag-add="${p.id}" title="加自定义标签">＋</button><button class="ptag-add" data-token-add="${p.id}" title="放置 / 移除标记">✚</button></div>
@@ -1694,14 +2149,8 @@ function renderPlayers() {
 
   table.querySelectorAll('[data-kill]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.kill;
-    const at = state.dead.indexOf(id);
-    if (at >= 0) state.dead.splice(at, 1); else state.dead.push(id);
-    const player = roster().find(p => p.id === id);
-    if (player) addLog('死亡', `${seatName(player)}（${player.role}）${at >= 0 ? '标记复活' : '标记死亡'}`);
-    if (at < 0 && state.dead.includes(id)) state.deadVotes = (state.deadVotes || []).filter(x => x !== id);
-    if (at >= 0) state.deadVotes = (state.deadVotes || []).filter(x => x !== id);
-    save(); renderPlayers(); renderSummary();
-    syncDeath(id);
+    if (state.dead.includes(id)) revivePlayer(id);
+    else openDeathChoice(id);
   }));
   table.querySelectorAll('[data-deadvote]').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.deadvote;
@@ -1709,7 +2158,10 @@ function renderPlayers() {
     const at = list.indexOf(id);
     if (at >= 0) list.splice(at, 1); else list.push(id);
     const player = roster().find(p => p.id === id);
-    if (player) addLog('死亡', `${seatName(player)} ${at >= 0 ? '恢复死亡票' : '用掉死亡票'}`);
+    if (player) {
+      addLog('死亡', `${seatName(player)} ${at >= 0 ? '恢复死亡票' : '用掉死亡票'}`);
+      addRecord(`${seatLabel(player.seat)}：${at >= 0 ? '撤回了死人票' : '投了死人票'}`);
+    }
     save(); renderPlayers();
     syncDeath(id);
   }));
@@ -1776,6 +2228,7 @@ function removeSeat(id) {
   delete state.tokens[id];
   delete state.tags[id];
   state.dead = state.dead.filter(x => x !== id);
+  if (state.deathCauses) delete state.deathCauses[id];
   if (leaving) addLog('座位', `移除 ${seatName(leaving)}（${leaving.role}）`);
   save(); renderAll();
   toast('已移除一个座位');
@@ -1829,7 +2282,9 @@ function renderSummary() {
     })(),
     jinx ? `\n${jinx}` : '',
     `\n【${PHASE_LABEL[state.phase]}】`,
-    ...steps.map(s => `  ${s.index}. ${s.name}${s.page === FIXED ? '（固定）' : ''}`),
+    ...steps.map(s => s.dormant
+      ? `  —. ${s.name}（本夜不行动）`
+      : `  ${s.index}. ${s.name}${s.page === FIXED ? '（固定）' : ''}`),
     `\n黎明宣布死亡：${deaths.length ? deaths.map(p => seatName(p)).join('、') : '无人死亡'}`,
   ];
   document.getElementById('log').value = lines.filter(Boolean).join('\n');
@@ -1871,6 +2326,148 @@ function rosterFor(key) {
 }
 
 function scriptRoster() { return rosterFor(state.script); }
+
+/* ---------------------------------------------------------------- 上传剧本 JSON */
+function uploadedScriptKey(entry) {
+  return `${entry.name}\u0000${entry.author || ''}\u0000${JSON.stringify(entry.roles)}`;
+}
+
+function mergeUploadedScript(item) {
+  const entry = item && item.entry;
+  if (!entry || !Array.isArray(entry.roles)) return -1;
+  (item.roles || []).forEach(def => {
+    if (!def || !def.name || CATALOG[def.name]) return;
+    CATALOG[def.name] = {
+      t: def.team || '未知',
+      a: def.ability || '',
+      s: [],
+      k: (def.reminders || []).map(name => ({
+        names: [String(name)], place_when: '', place_condition: '', remove_when: '',
+      })),
+      custom: 1,
+      fn: Number(def.first_night) || 0,
+      on: Number(def.other_night) || 0,
+    };
+  });
+  const key = uploadedScriptKey(entry);
+  const at = LIB.findIndex(existing => uploadedScriptKey(existing) === key);
+  if (at >= 0) {
+    LIB[at] = entry;
+    return at;
+  }
+  LIB.push(entry);
+  return LIB.length - 1;
+}
+
+async function loadUploadedScripts() {
+  if (!lobbyHosted()) return;
+  try {
+    const res = await fetch('/api/scripts/uploaded', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data.ok) return;
+    let changed = 0;
+    (data.scripts || []).forEach(item => {
+      if (mergeUploadedScript(item) >= 0) changed += 1;
+    });
+    if (changed) renderSetup();
+  } catch (e) { /* 没有服务器时静默忽略 */ }
+}
+
+async function uploadScriptFile(file) {
+  if (!lobbyHosted()) { toast('需要先通过服务器打开面板，才能上传剧本'); return; }
+  let data;
+  try {
+    data = JSON.parse(await file.text());
+  } catch (e) {
+    toast('JSON 解析失败，请检查文件格式');
+    return;
+  }
+  if (data && !Array.isArray(data) && Array.isArray(data.roles)) data = data.roles;
+  if (!Array.isArray(data)) { toast('剧本 JSON 应该是角色数组'); return; }
+  toast('正在上传剧本 JSON…');
+  try {
+    const res = await fetch('/api/scripts/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filename: file.name, data }),
+    });
+    const result = await res.json().catch(() => ({ error: '服务器返回异常' }));
+    if (!res.ok || result.error) { toast(result.error || '上传失败'); return; }
+    const index = mergeUploadedScript(result);
+    if (index < 0) { toast('上传成功，但剧本数据不完整'); return; }
+    state.script = 'lib:' + index;
+    save();
+    if (canPlay(state.script, state.roles.length)) {
+      deal(state.script, state.roles.length, `已添加「${result.name}」并重新发牌`);
+    } else {
+      renderAll();
+      toast(`已添加「${result.name}」，当前人数配板不齐，请调整人数`);
+    }
+  } catch (e) {
+    toast('上传失败：' + (e.message || '连不上服务器'));
+  }
+}
+
+/* ---------------------------------------------------------------- 更新服务器 */
+let deployPoll = null;
+
+function closeDeployModal() {
+  if (deployPoll) { clearInterval(deployPoll); deployPoll = null; }
+  closeModal();
+}
+
+function openDeployModal() {
+  if (!lobbyHosted()) { toast('需要先通过服务器打开面板，才能更新服务器'); return; }
+  openModal(
+    '更新服务器',
+    `<label class="modal-field">本次更新内容<textarea id="deployNotes" placeholder="例如：修复首夜顺序、增加投票记录"></textarea></label>
+     <div class="modal-hint">会提交本地改动、推送到 GitHub、创建 Release，再把变化的文件增量上传到服务器并重启。
+     只能在本地面板执行；服务器端不能反向推送本地改动。</div>`,
+    '<button class="btn" id="mCancel">取消</button><button class="btn primary" id="deployStart">开始更新</button>',
+    () => {
+      document.getElementById('mCancel').onclick = closeDeployModal;
+      document.getElementById('deployStart').onclick = startDeploy;
+    }
+  );
+}
+
+async function startDeploy() {
+  const notesEl = document.getElementById('deployNotes');
+  const notes = notesEl ? notesEl.value.trim() : '';
+  if (!notes) { toast('请先填写本次更新内容'); return; }
+  document.getElementById('deployStart').disabled = true;
+  document.getElementById('deployStart').textContent = '正在更新…';
+  try {
+    const res = await fetch('/api/deploy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notes }),
+    });
+    const data = await res.json().catch(() => ({ error: '服务器返回异常' }));
+    if (!res.ok || data.error) { toast(data.error || '更新服务器失败'); return; }
+    document.getElementById('modalBody').innerHTML = '<pre class="deploy-log" id="deployLog">正在提交、推送、部署…</pre>';
+    document.getElementById('mCancel').textContent = '关闭';
+    document.getElementById('mCancel').onclick = closeDeployModal;
+    if (deployPoll) clearInterval(deployPoll);
+    deployPoll = setInterval(async () => {
+      try {
+        const statusRes = await fetch('/api/deploy/status', { cache: 'no-store' });
+        const status = await statusRes.json();
+        const log = document.getElementById('deployLog');
+        if (log) log.textContent = (status.log || []).join('\n');
+        if (!status.running) {
+          clearInterval(deployPoll);
+          deployPoll = null;
+          if (status.ok) toast(`服务器已更新${status.version ? `：v${status.version}` : ''}`);
+          else toast(status.error || '更新失败，请看日志');
+        }
+      } catch (e) { /* 继续轮询 */ }
+    }, 1200);
+  } catch (e) {
+    toast('更新服务器失败：' + (e.message || '连不上服务器'));
+  }
+}
 
 function rosterEditsOf(key) {
   const all = state.rosterEdits || (state.rosterEdits = {});
@@ -2025,11 +2622,11 @@ function renderPad() {
 
   const bluffChips = list => {
     const chipsHtml = (list || []).filter(Boolean).map(role =>
-      `<button class="pad-chip" data-pad="${esc(role)}">${esc(role)}</button>`).join('');
+      `<span class="pad-chip" role="button" data-pad="${esc(role)}">${esc(role)}</span>`).join('');
     return chipsHtml || '<span class="pad-empty">未设置</span>';
   };
   const savedChips = (state.padSaved || []).map((text, i) =>
-    `<span class="pad-saved"><button class="pad-chip" data-pad="${esc(text)}" title="${esc(text)}">${esc(text.length > 14 ? text.slice(0, 14) + '…' : text)}</button><button class="pad-saved-del" data-saved-del="${i}" title="删除这条话术">×</button></span>`).join('');
+    `<span class="pad-saved"><span class="pad-chip" role="button" data-pad="${esc(text)}" title="${esc(text)}">${esc(text.length > 14 ? text.slice(0, 14) + '…' : text)}</span><button class="pad-saved-del" data-saved-del="${i}" title="删除这条话术">×</button></span>`).join('');
 
   const TEAM_ORDER = ['镇民', '外来者', '爪牙', '恶魔', '旅行者', '传奇角色', '奇遇角色', '其他'];
   const roleGroups = {};
@@ -2041,24 +2638,24 @@ function renderPad() {
     .filter(t => roleGroups[t] && roleGroups[t].length)
     .map(t => `<div class="pad-group-title">${t}（${roleGroups[t].length}）</div>
       <div class="pad-group-chips">${roleGroups[t].map(name =>
-        `<button class="pad-chip" data-pad="${esc(name)}">${esc(name)}</button>`).join('')}</div>`)
+        `<span class="pad-chip" role="button" data-pad="${esc(name)}">${esc(name)}</span>`).join('')}</div>`)
     .join('');
 
   chips.innerHTML = PAD_GROUPS.map(([title, items]) => `
     <div class="pad-group-title">${esc(title)}</div>
     <div class="pad-group-chips">${items.map(t =>
-      `<button class="pad-chip" data-pad="${esc(t)}">${esc(t)}</button>`).join('')}</div>`).join('') +
+      `<span class="pad-chip" role="button" data-pad="${esc(t)}">${esc(t)}</span>`).join('')}</div>`).join('') +
     roleChips +
     `<div class="pad-group-title">恶魔伪装</div><div class="pad-group-chips">${bluffChips(state.bluffs)}
-      <button class="pad-chip pad-chip-special" data-pad="不在场" title="插入「不在场」">不在场</button></div>` +
+      <span class="pad-chip pad-chip-special" role="button" data-pad="不在场" title="插入「不在场」">不在场</span></div>` +
     (roster().some(p => p.role === '疯子')
       ? `<div class="pad-group-title">疯子伪装</div><div class="pad-group-chips">${bluffChips(state.lunaticBluffs)}</div>`
       : '') +
     (dynamic.length ? `<div class="pad-group-title">座位</div><div class="pad-group-chips">${dynamic
-      .map(([label, value]) => `<button class="pad-chip" data-pad="${esc(value)}">${esc(label)}</button>`).join('')}</div>` : '') +
+      .map(([label, value]) => `<span class="pad-chip" role="button" data-pad="${esc(value)}">${esc(label)}</span>`).join('')}</div>` : '') +
     (savedChips ? `<div class="pad-group-title">已存话术</div><div class="pad-group-chips">${savedChips}</div>` : '');
 
-  chips.querySelectorAll('[data-pad]').forEach(btn => btn.addEventListener('click', () => insertPad(btn.dataset.pad)));
+  chips.querySelectorAll('[data-pad]').forEach(btn => bindPadChip(btn));
   chips.querySelectorAll('[data-saved-del]').forEach(btn => btn.addEventListener('click', event => {
     event.stopPropagation();
     state.padSaved.splice(Number(btn.dataset.savedDel), 1);
@@ -2067,9 +2664,47 @@ function renderPad() {
   }));
 }
 
+// 移动端键盘只会在「用户手势」里 focus 可编辑元素时弹出。
+// 点提示词也算用户手势，所以先把光标放进话术板，再改内容。
+function focusPad() {
+  const el = document.getElementById('padText');
+  if (!el) return null;
+  if (document.activeElement !== el) el.focus();
+  return el;
+}
+
+// 提示词用 span（不是 button），避免移动端点按后被按钮抢走焦点。
+// 触摸端在 touchend 里直接插入：这是最可靠的用户手势，键盘会跟着弹出来；
+// 若手指是滚动而不是点按，则不处理，交给页面正常滚动。
+let lastPadTouchAt = 0;
+function bindPadChip(btn) {
+  let startX = 0, startY = 0, startAt = 0;
+  btn.addEventListener('touchstart', event => {
+    const touch = event.touches && event.touches[0];
+    if (!touch) return;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    startAt = Date.now();
+  }, { passive: true });
+  btn.addEventListener('touchend', event => {
+    const touch = event.changedTouches && event.changedTouches[0];
+    if (!touch) return;
+    if (Math.abs(touch.clientX - startX) > 10 || Math.abs(touch.clientY - startY) > 10) return;
+    if (Date.now() - startAt > 800) return;
+    event.preventDefault(); // 避免随后再触发一次 click
+    lastPadTouchAt = Date.now();
+    insertPad(btn.dataset.pad);
+  }, { passive: false });
+  btn.addEventListener('click', () => {
+    if (Date.now() - lastPadTouchAt < 700) return;
+    insertPad(btn.dataset.pad);
+  });
+}
+
 // 在光标处插入关键词，保留已有草稿
 function insertPad(text, raw = false) {
-  const el = document.getElementById('padText');
+  const el = focusPad();
+  if (!el) return;
   const start = typeof el.selectionStart === 'number' ? el.selectionStart : el.value.length;
   const end = typeof el.selectionEnd === 'number' ? el.selectionEnd : el.value.length;
   const before = el.value.slice(0, start);
@@ -2078,10 +2713,13 @@ function insertPad(text, raw = false) {
   el.value = before + glue + text + after;
   el.focus();
   const caret = (before + glue + text).length;
-  el.selectionStart = el.selectionEnd = caret;
+  try { el.setSelectionRange(caret, caret); }
+  catch (e) { el.selectionStart = el.selectionEnd = caret; }
+  if (document.activeElement !== el) el.focus();
   state.pad = el.value;
   save();
   fitPad();
+  try { el.scrollIntoView({ block: 'nearest' }); } catch (e) {}
 }
 
 // 让文字块自适应高度，从而在话术板里垂直居中
@@ -2117,17 +2755,12 @@ function renderLobbyCard() {
     return;
   }
   if (!state.lobbyToken) {
-    box.innerHTML = `<div class="lobby-hint">创建大厅后，玩家用手机打开地址选座位。</div>
+    box.innerHTML = `<div class="lobby-hint">创建大厅后，玩家打开同一个地址选座位。</div>
       <button class="btn" id="lobbyCreate">创建玩家大厅</button>`;
     document.getElementById('lobbyCreate').onclick = createLobby;
     return;
   }
   box.innerHTML = `
-    <div class="lobby-hint">说书人入口（自己收藏，别转发）：</div>
-    <div class="lobby-row"><button class="btn small" id="lobbyHostLink">复制我的说书人链接</button></div>
-    <div class="lobby-hint">玩家扫码落座（同一 WiFi）：</div>
-    <img class="join-qr" src="/api/qr?text=${encodeURIComponent(state.joinUrl || location.origin + '/')}" alt="玩家加入二维码">
-    <div class="join-url">${esc(state.joinUrl || location.origin + '/')}</div>
     <div class="lobby-row" id="lobbySeats"></div>
     <div class="lobby-row">
       <button class="btn" id="lobbyStart">开始游戏</button>
@@ -2136,13 +2769,11 @@ function renderLobbyCard() {
       <button class="btn" id="lobbyClose">关闭大厅</button>
     </div>
     <div class="lobby-hint" id="lobbyStatus">等待玩家入座…</div>`;
-  document.getElementById('lobbyHostLink').onclick = copyHostLink;
   document.getElementById('lobbyStart').onclick = startLobby;
   document.getElementById('lobbyNext').onclick = nextGame;
   document.getElementById('lobbyReset').onclick = resetLobby;
   document.getElementById('lobbyClose').onclick = closeLobby;
   refreshLobby();
-  refreshJoinUrl();
   if (!lobbyPoll) {
     lobbyPoll = setInterval(() => {
       if (state.lobbyToken && lobbyHosted()) refreshLobby();
@@ -2180,33 +2811,26 @@ function buildLobbyPayload() {
       icon: (CATALOG[row.name] || {}).i || '',
     });
   });
-  const phaseName = phase => (phase === 'first' ? '首个夜晚' : '其他夜晚');
-  const nightHas = (name, phase) =>
-    (DATA.nightBook || []).some(e => e.phase === phaseName(phase) && e.name === name) ||
-    Number((CATALOG[name] || {})[phase === 'first' ? 'fn' : 'on']) > 0;
   Object.values(boardTeams).forEach(list => list.forEach(row => {
     row.first = nightHas(row.name, 'first');
     row.other = nightHas(row.name, 'other');
   }));
   const boardNames = new Set(scriptRoster().map(r => r.name));
+  const ctx = nightCtx();
   const board = {
     script: scriptLabel(state.script),
     players: state.roles.length,
-    dist: actualDistribution(),
-    legendary: (state.legendary || []).map(name => ({
+    // 玩家端只显示「这个人数的基础配板」；哨兵不参与，也不向玩家提示哨兵。
+    // 不显示说书人当前真实发出来的配板（那会泄露场上角色）。
+    dist: BOTC_NIGHT.playerBoardDist(DATA.distribution, state.roles.length) || actualDistribution(),
+    legendary: BOTC_NIGHT.playerBoardLegendary(state.legendary).map(name => ({
       name,
       a: abilityOf(name),
       icon: (CATALOG[name] || {}).i || '',
     })),
     teams: boardTeams,
-    firstNight: (DATA.nightBook || [])
-      .filter(e => e.phase === '首个夜晚' && boardNames.has(e.name))
-      .sort((a, b) => a.index - b.index)
-      .map(e => e.name),
-    otherNight: (DATA.nightBook || [])
-      .filter(e => e.phase === '其他夜晚' && boardNames.has(e.name))
-      .sort((a, b) => a.index - b.index)
-      .map(e => e.name),
+    firstNight: BOTC_NIGHT.nightRoleNames(ctx, 'first').filter(name => boardNames.has(name)),
+    otherNight: BOTC_NIGHT.nightRoleNames(ctx, 'other').filter(name => boardNames.has(name)),
   };
   return { script: scriptLabel(state.script), seats, roleInfo, board };
 }
@@ -2216,8 +2840,12 @@ async function createLobby() {
     const res = await lobbyApi('/api/session', { ...buildLobbyPayload(), hostName: '' });
     if (res.error) { toast(res.error); return; }
     state.lobbyToken = res.hostToken;
-    state.joinUrl = res.joinUrl;
+    state.record = null;
+    state.startedAt = '';
+    state.mode = 'night';
+    state.day = blankDay();
     save();
+    renderMode();
     renderLobbyCard();
     toast('大厅已创建，把地址发给玩家');
   } catch (e) {
@@ -2232,13 +2860,18 @@ async function nextGame() {
     if (res.error) {
       if (String(res.error).includes('大厅')) {
         state.lobbyToken = '';
-        state.joinUrl = '';
         save();
         renderLobbyCard();
       }
       toast(res.error);
       return;
     }
+    state.record = null;
+    state.startedAt = '';
+    state.mode = 'night';
+    state.day = blankDay();
+    save();
+    renderMode();
     toast(`新一局已就绪（${res.players} 名玩家保留座位）`);
     refreshLobby();
   } catch (e) {
@@ -2250,6 +2883,13 @@ async function startLobby() {
   try {
     const res = await lobbyApi('/api/start', { hostToken: state.lobbyToken });
     if (res.error) { toast(res.error); return; }
+    if (!state.record) {
+      startRecord();
+      renderMeta();
+      renderSteps();
+      renderSummary();
+      renderMode();
+    }
     toast('已开始，玩家现在能看到身份');
     refreshLobby();
   } catch (e) { toast('连不上本地服务器'); }
@@ -2259,6 +2899,12 @@ async function resetLobby() {
   try {
     const res = await lobbyApi('/api/reset', { hostToken: state.lobbyToken });
     if (res.error) { toast(res.error); return; }
+    state.record = null;
+    state.startedAt = '';
+    state.mode = 'night';
+    state.day = blankDay();
+    save();
+    renderMode();
     toast('已重置座位');
     refreshLobby();
   } catch (e) { toast('连不上本地服务器'); }
@@ -2288,9 +2934,14 @@ function clearAllRoles() {
   state.tokens = {};
   state.tags = {};
   state.dead = [];
+  state.deathCauses = {};
   state.deadVotes = [];
   state.bluffs = [null, null, null];
   state.lunaticBluffs = [null, null, null];
+  state.record = null;
+  state.startedAt = '';
+  state.mode = 'night';
+  state.day = blankDay();
   addLog('编辑', '清空所有玩家角色');
   save();
   renderAll();
@@ -2300,35 +2951,9 @@ function clearAllRoles() {
 async function closeLobby() {
   try { await lobbyApi('/api/reset', { hostToken: state.lobbyToken }); } catch (e) { /* 网络问题也继续关掉本地 */ }
   state.lobbyToken = '';
-  state.joinUrl = '';
   save();
   renderLobbyCard();
   toast('大厅已关闭');
-}
-
-async function copyHostLink() {
-  const url = location.origin + '/host' + (location.search || '');
-  try {
-    await navigator.clipboard.writeText(url);
-    toast('说书人链接已复制（自己收藏，别转发）');
-  } catch (e) {
-    toast(url);
-  }
-}
-
-async function refreshJoinUrl() {
-  if (!lobbyHosted() || !state.lobbyToken) return;
-  const url = location.origin + '/';
-  if (url !== state.joinUrl) {
-    state.joinUrl = url;
-    save();
-  }
-  const label = document.querySelector('.join-url');
-  if (label && label.textContent !== url) label.textContent = url;
-  const qr = document.querySelector('.join-qr');
-  if (qr && qr.getAttribute('src') !== '/api/qr?text=' + encodeURIComponent(url)) {
-    qr.setAttribute('src', '/api/qr?text=' + encodeURIComponent(url));
-  }
 }
 
 async function refreshLobby() {
@@ -2361,13 +2986,55 @@ async function refreshLobby() {
 /* ---------------------------------------------------------------- 对局记录 */
 const LOG_KIND_CLASS = {
   发牌: 'k-deal', 标记: 'k-token', 死亡: 'k-death', 步骤: 'k-step',
-  编辑: 'k-edit', 座位: 'k-seat', 夜晚: 'k-phase', 重置: 'k-reset',
+  编辑: 'k-edit', 座位: 'k-seat', 夜晚: 'k-phase', 阶段: 'k-phase', 投票: 'k-vote', 重置: 'k-reset',
 };
 
 function addLog(kind, text) {
   state.log.push({ t: new Date().toISOString(), kind, text });
   if (state.log.length > 600) state.log.splice(0, state.log.length - 600);
   save();
+}
+
+// 导出记录：点击「开始游戏」后开始记录，之前的事件不进导出记录
+function startRecord() {
+  state.startedAt = new Date().toISOString();
+  state.dayIndex = 1;
+  state.record = {
+    startedAt: state.startedAt,
+    sections: [{ title: '第一天晚', kind: 'night', lines: [], votes: [] }],
+  };
+  state.phase = 'first';
+  state.mode = 'night';
+  state.day = blankDay();
+  save();
+  addLog('阶段', '第一天晚');
+}
+
+function addRecord(text) {
+  if (!state.record || !text) return;
+  const sections = state.record.sections || [];
+  const section = sections[sections.length - 1];
+  if (section) section.lines.push(text);
+  else {
+    const key = state.phase === 'other' ? 'other' : 'first';
+    if (!Array.isArray(state.record[key])) state.record[key] = [];
+    state.record[key].push(text);
+  }
+  save();
+}
+
+function recordText() {
+  if (!state.record) return '';
+  const players = roster();
+  return BOTC_NIGHT.buildRecordText(state.record, {
+    script: scriptLabel(state.script),
+    count: players.length,
+    distribution: actualDistribution(),
+    players: players.map(p => ({ seat: p.seat, role: p.role })),
+    bluffs: state.bluffs,
+    lunaticBluffs: state.lunaticBluffs,
+    hasLunatic: players.some(p => p.role === '疯子'),
+  });
 }
 const fmtTime = iso => {
   const d = new Date(iso);
@@ -2382,12 +3049,20 @@ function renderLogPage() {
   const meta = document.getElementById('logMeta');
   const list = document.getElementById('logList');
   const players = roster();
-  meta.textContent = `${scriptLabel(state.script)} · ${players.length} 人 · ${fmtDate(state.startedAt)} 开始 · 共 ${state.log.length} 条`;
-  if (!state.log.length) {
-    list.innerHTML = '<div class="log-empty">还没有操作记录。发牌、放标记、标死亡、完成步骤都会记在这里。</div>';
+  const startText = state.record ? `${fmtDate(state.record.startedAt)} 开始` : '尚未开始游戏';
+  const entries = state.record
+    ? state.log.filter(entry => entry.t >= state.record.startedAt)
+    : [];
+  meta.textContent = `${scriptLabel(state.script)} · ${players.length} 人 · ${startText} · 共 ${entries.length} 条`;
+  if (!state.record) {
+    list.innerHTML = '<div class="log-empty">点击「开始游戏」后才会生成导出记录。</div>';
     return;
   }
-  list.innerHTML = state.log.map(entry => `<div class="log-row">
+  if (!entries.length) {
+    list.innerHTML = '<div class="log-empty">还没有夜晚记录。放标记、标死亡、点死亡票都会记在这里。</div>';
+    return;
+  }
+  list.innerHTML = entries.map(entry => `<div class="log-row">
     <span class="log-time">${fmtTime(entry.t)}</span>
     <span class="log-kind ${LOG_KIND_CLASS[entry.kind] || ''}">${esc(entry.kind)}</span>
     <span class="log-text">${esc(entry.text)}</span>
@@ -2432,17 +3107,18 @@ function wrapText(ctx, text, maxWidth) {
 
 // 把整局记录画成一张长图（纯 canvas，不依赖任何截图插件）
 function renderLogCanvas() {
-  const W = 920, PAD = 52;
+  const text = recordText();
+  if (!text) return null;
+  const W = 920, PAD = 52, lineH = 27;
   const font = '15px "Noto Serif SC","Songti SC","Microsoft YaHei",sans-serif';
   const probe = document.createElement('canvas').getContext('2d');
   probe.font = font;
-  const textW = W - PAD * 2 - 110;
-  const rows = state.log.map(e => ({ t: fmtTime(e.t), kind: e.kind, lines: wrapText(probe, e.text, textW) }));
-  const players = roster();
-  const playerRows = Math.ceil(Math.max(players.length, 1) / 2);
-  const headerH = 150 + playerRows * 28;
-  const bodyH = rows.reduce((sum, row) => sum + row.lines.length * 26 + 14, 0);
-  const H = headerH + bodyH + 110;
+  const lines = [];
+  text.split('\n').forEach(line => {
+    if (!line) { lines.push(''); return; }
+    lines.push(...wrapText(probe, line, W - PAD * 2));
+  });
+  const H = 110 + lines.length * lineH + 80;
   // 长图很高时降采样，否则会撞上浏览器 canvas 的 32767px 上限
   const dpr = H * 2 > 30000 ? 1 : 2;
 
@@ -2464,66 +3140,13 @@ function renderLogCanvas() {
   ctx.fillStyle = '#2a241d';
   ctx.font = 'bold 28px "Noto Serif SC","Songti SC",serif';
   ctx.fillText('对局记录', PAD, y);
+  y += 44;
   ctx.font = font;
-  ctx.fillStyle = '#837767';
-  y += 30;
-  ctx.fillText(`${scriptLabel(state.script)} · ${players.length} 人 · ${fmtDate(state.startedAt)} 开始 · 共 ${state.log.length} 条`, PAD, y);
-
-  y += 40;
   ctx.fillStyle = '#2a241d';
-  ctx.font = 'bold 15px "Noto Serif SC",serif';
-  ctx.fillText(`座位（存活 ${players.filter(p => !state.dead.includes(p.id)).length} / ${players.length}）`, PAD, y);
-  y += 26;
-  ctx.font = font;
-  const colW = (W - PAD * 2) / 2;
-  players.forEach((p, i) => {
-    const x = PAD + (i % 2) * colW;
-    const yy = y + Math.floor(i / 2) * 28;
-    ctx.fillStyle = '#2a241d';
-    const tags = (state.tags[p.id] || []).join('、');
-    const line = `${p.seat}号位  ${p.role}${state.dead.includes(p.id) ? '（死亡）' : ''}${tags ? `　[${tags}]` : ''}`;
-    ctx.fillText(fitText(ctx, line, colW - 24), x, yy);
+  lines.forEach(line => {
+    if (line) ctx.fillText(line, PAD, y);
+    y += lineH;
   });
-  y += playerRows * 28 + 16;
-
-  y += 22;
-  ctx.font = font;
-  ctx.fillStyle = '#2a241d';
-  ctx.fillText(`恶魔伪装：${state.bluffs.filter(Boolean).join('、') || '未设置'}`, PAD, y);
-  y += 22;
-  if (players.some(p => p.role === '疯子')) {
-    ctx.fillText(`疯子伪装：${state.lunaticBluffs.filter(Boolean).join('、') || '未设置'}`, PAD, y);
-    y += 22;
-  }
-  if (players.some(p => p.role === VORTOX)) {
-    ctx.fillText('涡流在场：所有获取信息的镇民得到的是错误信息', PAD, y);
-    y += 22;
-  }
-  const dashii = [...noDashiiPoisoned().keys()].map(id => players.find(p => p.id === id)).filter(Boolean);
-  if (dashii.length) {
-    ctx.fillText(`诺达鲺毒：${dashii.map(p => `${p.seat}号位 ${p.role}`).join('、')}`, PAD, y);
-    y += 22;
-  }
-
-  ctx.strokeStyle = '#e3d8c3';
-  ctx.beginPath();
-  ctx.moveTo(PAD, y);
-  ctx.lineTo(W - PAD, y);
-  ctx.stroke();
-  y += 32;
-
-  for (const row of rows) {
-    ctx.font = '12px ui-monospace, Consolas, monospace';
-    ctx.fillStyle = '#a2927b';
-    ctx.fillText(row.t, PAD, y);
-    ctx.font = '12px "Microsoft YaHei",sans-serif';
-    ctx.fillStyle = '#b0842f';
-    ctx.fillText(row.kind, PAD + 50, y);
-    ctx.font = font;
-    ctx.fillStyle = '#2a241d';
-    row.lines.forEach((line, idx) => ctx.fillText(line, PAD + 104, y + idx * 26));
-    y += row.lines.length * 26 + 14;
-  }
 
   ctx.font = '12px "Microsoft YaHei",sans-serif';
   ctx.fillStyle = '#a2927b';
@@ -2532,7 +3155,9 @@ function renderLogCanvas() {
 }
 
 function exportLogImage() {
+  if (!state.record) { toast('先点「开始游戏」，才会生成导出记录'); return; }
   const canvas = renderLogCanvas();
+  if (!canvas) return;
   const safeName = `对局记录_${scriptDef(state.script).name}_${fmtDate(new Date().toISOString())}`.replace(/[\\/:*?"<>|]/g, '_');
   canvas.toBlob(blob => {
     const url = URL.createObjectURL(blob);
@@ -2548,17 +3173,30 @@ function exportLogImage() {
 }
 
 function logText() {
-  const players = roster();
-  return [
-    `对局记录 · ${scriptLabel(state.script)} · ${players.length} 人`,
-    `开始：${fmtDate(state.startedAt)}`,
-    `座位：${players.map(p => {
-      const tags = (state.tags[p.id] || []).join('、');
-      return `${p.seat}号位=${p.role}${state.dead.includes(p.id) ? '（死亡）' : ''}${tags ? `[${tags}]` : ''}`;
-    }).join('，')}`,
-    '',
-    ...state.log.map(e => `${fmtTime(e.t)} [${e.kind}] ${e.text}`),
-  ].join('\n');
+  return recordText();
+}
+
+async function copyRecordText() {
+  if (!state.record) { toast('先点「开始游戏」，才会生成导出记录'); return; }
+  const text = recordText();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('记录已复制');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      toast('记录已复制');
+    } catch (_) {
+      toast('复制失败，请打开对局记录手动复制');
+    }
+    ta.remove();
+  }
 }
 
 /* ---------------------------------------------------------------- 角色编辑 */
@@ -2702,11 +3340,14 @@ function openTagEditor(playerId, index) {
         const text = document.getElementById('tagText').value.trim();
         if (!text) return;
         if (editing) {
+          const old = tags[index] || '';
           tags[index] = text;
           addLog('编辑', `${seatName(player)} 修改标签「${text}」`);
+          addRecord(`${seatLabel(player.seat)}：将临时标签「${old}」改为「${text}」`);
         } else {
           tags.push(text);
           addLog('编辑', `${seatName(player)} 加标签「${text}」`);
+          addRecord(`${seatLabel(player.seat)}：获得了「${text}」临时标签`);
         }
         save(); closeModal(); renderPlayers(); renderSummary();
       };
@@ -2717,6 +3358,7 @@ function openTagEditor(playerId, index) {
           tags.splice(index, 1);
           if (!tags.length) delete state.tags[playerId];
           addLog('编辑', `${seatName(player)} 删除标签「${old}」`);
+          addRecord(`${seatLabel(player.seat)}：移除了「${old}」临时标签`);
           save(); closeModal(); renderPlayers(); renderSummary();
         };
       }
@@ -2884,19 +3526,26 @@ document.getElementById('mobileNav').addEventListener('click', event => {
 document.getElementById('logOpen').addEventListener('click', openLogPage);
 document.getElementById('logClose').addEventListener('click', () => { document.getElementById('logPage').hidden = true; });
 document.getElementById('logExport').addEventListener('click', exportLogImage);
-document.getElementById('logCopy').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(logText());
-    toast('记录已复制');
-  } catch (e) {
-    toast('复制失败，请手动选择文本');
-  }
-});
+document.getElementById('logCopy').addEventListener('click', copyRecordText);
 document.getElementById('logClear').addEventListener('click', () => {
   state.log = [];
+  if (state.record && Array.isArray(state.record.sections)) {
+    state.record.sections.forEach(section => {
+      section.lines = [];
+      section.votes = [];
+    });
+  } else if (state.record) {
+    state.record.first = [];
+    state.record.other = [];
+    state.record.otherSeen = false;
+    state.record.votes = [];
+  }
+  state.day = blankDay();
+  voteStep3At = 0;
   addLog('重置', '清空对局记录');
   save();
   renderLogPage();
+  if (state.mode === 'day') renderVotePanel();
   toast('记录已清空');
 });
 document.getElementById('layoutSwitch').addEventListener('click', event => {
@@ -2915,17 +3564,36 @@ document.getElementById('layoutSwitch').addEventListener('click', event => {
 function renderAll() {
   const safe = fn => { try { fn(); } catch (e) { console.error('[render]', fn.name, e); } };
   [renderMeta, renderSetup, renderSteps, renderBluffs, renderPad, renderLobbyCard,
-   renderPlayers, renderLegendary, renderRoster, renderJinxBox, renderSummary].forEach(safe);
+   renderPlayers, renderLegendary, renderRoster, renderJinxBox, renderSummary, renderMode].forEach(safe);
 }
+
+document.getElementById('nightMode').addEventListener('click', () => setMode('night'));
+document.getElementById('dayMode').addEventListener('click', () => setMode('day'));
+document.getElementById('voteLogBtn').addEventListener('click', openVoteLog);
+document.getElementById('voteConfirm').addEventListener('click', confirmVoteStep);
+document.getElementById('voteCancel').addEventListener('click', cancelVoteStep);
+document.getElementById('voteCard').addEventListener('click', event => {
+  const el = event.target.closest('[data-vote-seat]');
+  if (!el || el.disabled) return;
+  handleVoteSeat(Number(el.dataset.voteSeat));
+});
 
 document.getElementById('phase').addEventListener('click', e => {
   const btn = e.target.closest('[data-phase]');
   if (!btn) return;
   state.phase = btn.dataset.phase;
+  if (state.record && state.phase === 'other') state.record.otherSeen = true;
   addLog('夜晚', `切换到「${PHASE_LABEL[state.phase]}」`);
   save(); renderMeta(); renderSteps(); renderSummary();
 });
 document.getElementById('scriptSearch').addEventListener('input', () => renderSetup());
+document.getElementById('uploadScriptBtn').addEventListener('click', () => document.getElementById('scriptFile').click());
+document.getElementById('scriptFile').addEventListener('change', event => {
+  const file = event.target.files && event.target.files[0];
+  if (file) uploadScriptFile(file);
+  event.target.value = '';
+});
+document.getElementById('deployBtn').addEventListener('click', openDeployModal);
 document.getElementById('script').addEventListener('change', e => {
   const script = e.target.value;
   if (!script) return;
@@ -2955,22 +3623,15 @@ document.getElementById('clearRoles').onclick = clearAllRoles;
 document.getElementById('reset').addEventListener('click', () => {
   state.tokens = {};
   state.dead = [];
+  state.deathCauses = {};
   state.deadVotes = [];
   addLog('重置', '清空标记与死亡');
   save(); renderAll(); toast('已清空标记和死亡');
 });
-document.getElementById('export').addEventListener('click', async () => {
-  const text = document.getElementById('log').value;
-  try {
-    await navigator.clipboard.writeText(text);
-    toast('记录已复制到剪贴板');
-  } catch (e) {
-    const ta = document.getElementById('log');
-    ta.select(); document.execCommand('copy'); toast('记录已复制');
-  }
-});
+document.getElementById('export').addEventListener('click', copyRecordText);
 
 renderAll();
+loadUploadedScripts();
 </script>
 </body>
 </html>
