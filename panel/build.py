@@ -299,6 +299,14 @@ def build_payload(
     custom_icons: bool = True,
     custom_icon_limit: int = CUSTOM_ICON_LIMIT,
 ) -> dict:
+    if index is None and not os.path.exists(roles_path):
+        raise SystemExit(
+            f"缺少 {roles_path}\n"
+            "面板需要爬虫数据：先在 botc-crawler 仓库运行\n"
+            "  python -m crawler --out data\n"
+            "然后把 data/roles.jsonl 和 data/scripts/ 复制到本仓库的 data/ 目录。\n"
+            "（仓库里已带构建好的 examples/night_panel.html，只跑服务器不需要重建面板）"
+        )
     index = index or ScriptIndex.load(roles_path)
     setup = build_setup((script,), players, index=index, seed=seed)
     flat = [role for role_type in ("镇民", "外来者", "爪牙", "恶魔") for role in setup["roles"].get(role_type, [])]
