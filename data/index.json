@@ -1,0 +1,2632 @@
+{
+  "site": "https://clocktower-wiki.gstonegames.com",
+  "api": "https://clocktower-wiki.gstonegames.com/api.php",
+  "crawled_at": "2026-11-24T12:56:46+0800",
+  "stats": {
+    "roles": 233,
+    "knowledge_pages": 198,
+    "jinx_rules": 131,
+    "night_order_entries": 213,
+    "wiki_pages_total": 433
+  },
+  "role_types": {
+    "镇民": 95,
+    "外来者": 30,
+    "爪牙": 35,
+    "恶魔": 27,
+    "旅行者": 19,
+    "传奇角色": 16,
+    "奇遇角色": 11
+  },
+  "roles": [
+    {
+      "name": "事务官",
+      "english_name": "Steward",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "沸反盈天（快速上手剧本）"
+      ],
+      "ability": "在你的首个夜晚，你会得知一名善良玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/ee/Steward.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BA%8B%E5%8A%A1%E5%AE%98"
+    },
+    {
+      "name": "传教士",
+      "english_name": "Preacher",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家：如果你选中了爪牙，他会得知被传教士选中。\n\n所有被你选中的爪牙失去能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/44/Preacher.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BC%A0%E6%95%99%E5%A3%AB"
+    },
+    {
+      "name": "侍女",
+      "english_name": "Chambermaid",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升",
+        "无上愉悦"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的两名存活的玩家：你会得知他们中有几人在当晚因其自身能力而被唤醒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/00/Chambermaid.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BE%8D%E5%A5%B3"
+    },
+    {
+      "name": "侍臣",
+      "english_name": "Courtier",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每局游戏限一次，在夜晚时，你可以选择一个角色：如果该角色在场，该角色之一从当晚开始醉酒三天三夜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d9/Courtier.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BE%8D%E8%87%A3"
+    },
+    {
+      "name": "修行者",
+      "english_name": "Shugenja",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "无何有之乡（快速上手剧本）"
+      ],
+      "ability": "在你的首个夜晚，你会得知距离最近的邪恶玩家位于你的顺时针还是逆时针方向。如果两侧的邪恶玩家与你距离相等，你得知的信息由说书人决定。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/3e/Shugenja.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BF%AE%E8%A1%8C%E8%80%85"
+    },
+    {
+      "name": "僧侣",
+      "english_name": "Monk",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚*，你要选择除你以外的一名玩家：当晚恶魔的负面能力对他无效。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/44/Monk.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%83%A7%E4%BE%A3"
+    },
+    {
+      "name": "公主",
+      "english_name": "Princess",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "在你的首个白天，如果你提名并处决了一名玩家，当晚恶魔不会造成死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f2/Princess.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%85%AC%E4%B8%BB"
+    },
+    {
+      "name": "共情者",
+      "english_name": "Empath",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动",
+        "无上愉悦"
+      ],
+      "ability": "每个夜晚，你会得知与你邻近的两名存活的玩家中邪恶玩家的数量。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/4e/Empath.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%85%B1%E6%83%85%E8%80%85"
+    },
+    {
+      "name": "农夫",
+      "english_name": "Farmer",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "当你在夜晚死亡时，一名存活的善良玩家会变成农夫。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/3d/Farmer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%86%9C%E5%A4%AB"
+    },
+    {
+      "name": "半仙",
+      "english_name": "Banxian",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "任何在夜晚使用自身能力选择你的其他玩家，会改为选中另一名邪恶玩家作为替代。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b7/Banxian.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%8A%E4%BB%99"
+    },
+    {
+      "name": "半兽人",
+      "english_name": "Lycanthrope",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "每个夜晚*，你要选择一名存活玩家：如果他是善良的，他死亡，并且当晚恶魔不会造成死亡。\n\n会有一名善良玩家始终被当作邪恶阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c1/Lycanthrope.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%8A%E5%85%BD%E4%BA%BA"
+    },
+    {
+      "name": "卖花女孩",
+      "english_name": "Flowergirl",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你会得知在今天白天时是否有恶魔投过票。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5b/Flowergirl.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%96%E8%8A%B1%E5%A5%B3%E5%AD%A9"
+    },
+    {
+      "name": "博学者",
+      "english_name": "Savant",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵",
+        "窃窃私语"
+      ],
+      "ability": "每个白天，你可以私下询问说书人以得知两条信息：一个是正确的，一个是错误的。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/53/Savant.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%9A%E5%AD%A6%E8%80%85"
+    },
+    {
+      "name": "占卜师",
+      "english_name": "Fortune Teller",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚，你要选择两名玩家：你会得知他们之中是否有恶魔。\n\n会有一名善良玩家始终被你的能力当作恶魔。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/67/Fortuneteller.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%A0%E5%8D%9C%E5%B8%88"
+    },
+    {
+      "name": "厨师",
+      "english_name": "Chef",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "在你的首个夜晚，你会得知场上邻座的邪恶玩家有多少对。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/e5/Chef.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8E%A8%E5%B8%88"
+    },
+    {
+      "name": "变脸师",
+      "english_name": "Face Changer",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个白天，如果你“疯狂”地证明自己是一个善良角色（与之前不同），你可能会在当晚获得那个角色的能力，直到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/49/Bianlianshi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8F%98%E8%84%B8%E5%B8%88"
+    },
+    {
+      "name": "吟游诗人",
+      "english_name": "Minstrel",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "当一名爪牙死于处决时，除了你和旅行者以外的所有其他玩家醉酒直到明天黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/66/Minstrel.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%90%9F%E6%B8%B8%E8%AF%97%E4%BA%BA"
+    },
+    {
+      "name": "和尚",
+      "english_name": "Heshang",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚，当有邪恶玩家的能力首次选择或影响与你邻近的存活玩家时，改为此次能力不生效并持续至下个黎明，且你会得知你的能力被触发。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/ae/Heshang.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%92%8C%E5%B0%9A"
+    },
+    {
+      "name": "和平主义者",
+      "english_name": "Pacifist",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "被处决的善良玩家可能不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/4a/Pacifist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%92%8C%E5%B9%B3%E4%B8%BB%E4%B9%89%E8%80%85"
+    },
+    {
+      "name": "哲学家",
+      "english_name": "Philosopher",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每局游戏限一次，在夜晚时，你可以选择一个善良角色：你获得该角色的能力。\n\n如果这个角色在场，他醉酒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/e0/Philosopher.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%93%B2%E5%AD%A6%E5%AE%B6"
+    },
+    {
+      "name": "唱诗男孩",
+      "english_name": "Choirboy",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "如果恶魔杀死了国王，你会得知哪名玩家是恶魔。[+国王]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f3/Choirboy.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%94%B1%E8%AF%97%E7%94%B7%E5%AD%A9"
+    },
+    {
+      "name": "国王",
+      "english_name": "King",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "每个夜晚，如果死亡的玩家数量大于或等于存活的玩家数量，你会得知一个存活的角色。\n\n恶魔知道你是国王。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1d/King.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9B%BD%E7%8E%8B"
+    },
+    {
+      "name": "图书管理员",
+      "english_name": "Librarian",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "在你的首个夜晚，你会得知两名玩家和一个外来者角色：这两名玩家之一是该角色（或者你会得知没有外来者在场）。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/55/Librarian.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9B%BE%E4%B9%A6%E7%AE%A1%E7%90%86%E5%91%98"
+    },
+    {
+      "name": "城镇公告员",
+      "english_name": "Town Crier",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你会得知在今天白天时是否有爪牙发起过提名。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b7/Towncrier.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9F%8E%E9%95%87%E5%85%AC%E5%91%8A%E5%91%98"
+    },
+    {
+      "name": "士兵",
+      "english_name": "Soldier",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "恶魔的负面能力对你无效。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/7b/Soldier.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A3%AB%E5%85%B5"
+    },
+    {
+      "name": "失忆者",
+      "english_name": "Amnesiac",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "你不知道你的能力是什么。每个白天你可以找说书人猜测一次，你会得知你的猜测有多准确。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/55/Amnesiac.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A4%B1%E5%BF%86%E8%80%85"
+    },
+    {
+      "name": "女祭司",
+      "english_name": "High Priestess",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "沸反盈天（快速上手剧本）"
+      ],
+      "ability": "每个夜晚，你会得知一名说书人认为你最应该与其交流的玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/86/Highpriestess.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A5%B3%E7%A5%AD%E5%8F%B8"
+    },
+    {
+      "name": "女裁缝",
+      "english_name": "Seamstress",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每局游戏限一次，在夜晚时，你可以选择除你以外的两名玩家：你会得知他们是否为同一阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/ae/Seamstress.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A5%B3%E8%A3%81%E7%BC%9D"
+    },
+    {
+      "name": "守夜人",
+      "english_name": "Nightwatchman",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "每局游戏限一次，在夜晚时，你可以选择一名玩家：他会得知你是守夜人。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/3f/Nightwatchman.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AE%88%E5%A4%9C%E4%BA%BA"
+    },
+    {
+      "name": "守鸦人",
+      "english_name": "Ravenkeeper",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "如果你在夜晚死亡，你会被唤醒，然后你要选择一名玩家：你会得知他的角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/37/Ravenkeeper.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AE%88%E9%B8%A6%E4%BA%BA"
+    },
+    {
+      "name": "宠妃",
+      "english_name": "Favoretteen",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每局游戏限一次，说书人会在关于你的事情上打破规则。随后，你会秘密得知说书人为此做了什么。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/30/Chongfei.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AE%A0%E5%A6%83"
+    },
+    {
+      "name": "将军",
+      "english_name": "General",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "每个夜晚，你会得知说书人认为哪个阵营当前更有优势（善良/邪恶/均势）。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/6d/General.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B0%86%E5%86%9B"
+    },
+    {
+      "name": "小精灵",
+      "english_name": "Pixie",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "在你的首个夜晚，你会得知一个在场的镇民角色。如果你“疯狂”地证明你是该角色，当他死亡时你获得该角色的能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/22/Pixie.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B0%8F%E7%B2%BE%E7%81%B5"
+    },
+    {
+      "name": "巡察",
+      "english_name": "Patrolman",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你要选择两个善良角色（与上个夜晚都不同）：如果他们都存活，他们当晚不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/cf/Xuncha.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B7%A1%E5%AF%9F"
+    },
+    {
+      "name": "巡山人",
+      "english_name": "Huntsman",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "每局游戏限一次，在夜晚时，你可以选择一名存活的玩家：如果你选中了落难少女，她会变成一个不在场的镇民角色。[+落难少女]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/75/Huntsman.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B7%A1%E5%B1%B1%E4%BA%BA"
+    },
+    {
+      "name": "工程师",
+      "english_name": "Engineer",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "每局游戏限一次，在夜晚时，你可以选择让恶魔变成你选择的恶魔角色，或让所有爪牙变成你选择的爪牙角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d8/Engineer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B7%A5%E7%A8%8B%E5%B8%88"
+    },
+    {
+      "name": "店小二",
+      "english_name": "Waiter",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在你的首个夜晚，你会得知两名善良玩家。他们之中会有一人醉酒，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/8d/Dianxiaoer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BA%97%E5%B0%8F%E4%BA%8C"
+    },
+    {
+      "name": "异教领袖",
+      "english_name": "Cult Leader",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "每个夜晚，你会转变为与你邻近的一名存活的玩家的阵营。\n\n每个白天，你可以提议所有玩家加入你的教派，如果所有善良玩家同意加入，你的阵营获胜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/e1/Cultleader.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BC%82%E6%95%99%E9%A2%86%E8%A2%96"
+    },
+    {
+      "name": "弄臣",
+      "english_name": "Fool",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "当你首次将要死亡时，你不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/70/Fool.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BC%84%E8%87%A3"
+    },
+    {
+      "name": "引路人",
+      "english_name": "Guide",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的至多三名玩家：你会得知今晚是否有邪恶玩家的能力选择或影响了他们之中的玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/03/Yinluren.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BC%95%E8%B7%AF%E4%BA%BA"
+    },
+    {
+      "name": "悟道者",
+      "english_name": "Enlightened One",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "你以为你是一个外来者，但你实际上不是。如果有邪恶玩家的能力选择或影响了你，你会立即变成一个不在场的镇民角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/a7/Wudaozhe.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%82%9F%E9%81%93%E8%80%85"
+    },
+    {
+      "name": "戏子",
+      "english_name": "Actor",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "所有戏子互相认识。不论在场的戏子数量多少或存活与否，胜负结果会被对调。[所有善良玩家都是戏子]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/13/Xizi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%88%8F%E5%AD%90"
+    },
+    {
+      "name": "戏子（改）",
+      "english_name": "Actor v2.0",
+      "role_type": "镇民",
+      "scripts": [],
+      "ability": "其他善良玩家醉酒（旅行者除外），你们互相认识且无法转变阵营，对调胜负结果，即使你失去能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/13/Xizi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%88%8F%E5%AD%90%EF%BC%88%E6%94%B9%EF%BC%89"
+    },
+    {
+      "name": "戏法师",
+      "english_name": "Alsaahir",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每个白天，你可以公开进行一次谁是爪牙，谁是恶魔的猜测。如果你猜对，善良阵营获胜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d6/Alsaahir.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%88%8F%E6%B3%95%E5%B8%88"
+    },
+    {
+      "name": "打更人",
+      "english_name": "Firewatcher",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚*，你要猜测今晚首个死亡的玩家与你的距离。如果你猜测正确，则除你以外的所有玩家今晚不会死亡，但你可能会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/db/Dagengren.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%89%93%E6%9B%B4%E4%BA%BA"
+    },
+    {
+      "name": "报丧女妖",
+      "english_name": "Banshee",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "如果恶魔杀死了你，所有玩家都会得知此事。从现在开始，你每天可以发起两次提名，每次投票时可以投两票。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d3/Banshee.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%8A%A5%E4%B8%A7%E5%A5%B3%E5%A6%96"
+    },
+    {
+      "name": "掮客",
+      "english_name": "Broker",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚，你要选择两名存活玩家：如果他们阵营相同，今晚任何玩家使用自身能力选择他们之一作为目标时，改为选中另一名玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5b/Qianke.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%8E%AE%E5%AE%A2"
+    },
+    {
+      "name": "提刑官",
+      "english_name": "Inspector",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "在你首次提名玩家后，你会在当晚得知他的角色。恶魔会被你的能力当作善良角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/15/Tixingguan.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%8F%90%E5%88%91%E5%AE%98"
+    },
+    {
+      "name": "教授",
+      "english_name": "Professor",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每局游戏限一次，在夜晚时*，你可以选择一名死亡的玩家：如果他是镇民，你会将他起死回生。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b1/Professor.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%95%99%E6%8E%88"
+    },
+    {
+      "name": "数学家",
+      "english_name": "Mathematician",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚，你会得知有多少名玩家的能力因为其他角色的能力而未正常生效。（从上个黎明到你被唤醒时）",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/06/Mathematician.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%95%B0%E5%AD%A6%E5%AE%B6"
+    },
+    {
+      "name": "方士",
+      "english_name": "Arythmomancer",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "在你的首个夜晚，你要选择一个数字。\n\n在该数字对应的那一个夜晚，你会得知对应数量的在场角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f5/Fangshi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%96%B9%E5%A3%AB"
+    },
+    {
+      "name": "旅店老板",
+      "english_name": "Innkeeper",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚*，你要选择两名玩家：他们当晚不会死亡，但其中一人会醉酒到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/32/Innkeeper.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%97%85%E5%BA%97%E8%80%81%E6%9D%BF"
+    },
+    {
+      "name": "无神论者",
+      "english_name": "Atheist",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "说书人可以打破游戏规则，如果说书人被处决，善良阵营获胜，即使你已死亡。[无邪恶角色在场]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d7/Atheist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%97%A0%E7%A5%9E%E8%AE%BA%E8%80%85"
+    },
+    {
+      "name": "杂技演员",
+      "english_name": "Acrobat",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：如果当晚他醉酒或中毒，你死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/8f/Acrobat.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9D%82%E6%8A%80%E6%BC%94%E5%91%98"
+    },
+    {
+      "name": "杂耍艺人",
+      "english_name": "Juggler",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "在你的首个白天，你可以公开猜测任意玩家的角色最多五次。在当晚，你会得知猜测正确的角色数量。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/be/Juggler.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9D%82%E8%80%8D%E8%89%BA%E4%BA%BA"
+    },
+    {
+      "name": "村夫",
+      "english_name": "Village Idiot",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "无何有之乡（快速上手剧本）"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家：你会得知他的阵营。[+0~2村夫，复数村夫中有一人醉酒]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/78/Villageidiot.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9D%91%E5%A4%AB"
+    },
+    {
+      "name": "歌伶",
+      "english_name": "Diva",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每局游戏限一次，在白天时，你可以提议所有玩家观看你的演出，并从同意参加的玩家中选择你的观众。如果恶魔成为了观众，你会在当晚死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/54/Geling.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%AD%8C%E4%BC%B6"
+    },
+    {
+      "name": "气球驾驶员",
+      "english_name": "Balloonist",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "每个夜晚，你会得知一名与上个夜晚得知的玩家角色类型不同的玩家。[+0~1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/35/Balloonist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B0%94%E7%90%83%E9%A9%BE%E9%A9%B6%E5%91%98"
+    },
+    {
+      "name": "水手",
+      "english_name": "Sailor",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚，你要选择一名存活的玩家：你或他之一会醉酒直到下个黄昏。\n\n你不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/ce/Sailor.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B0%B4%E6%89%8B"
+    },
+    {
+      "name": "洗衣妇",
+      "english_name": "Washerwoman",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "在你的首个夜晚，你会得知两名玩家和一个镇民角色：这两名玩家之一是该角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/45/Washerwoman.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B4%97%E8%A1%A3%E5%A6%87"
+    },
+    {
+      "name": "渔夫",
+      "english_name": "Fisherman",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "每局游戏限一次，在白天时，你可以让说书人给你一些能帮助你的阵营获胜的建议。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f0/Fisherman.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B8%94%E5%A4%AB"
+    },
+    {
+      "name": "炼金术士",
+      "english_name": "Alchemist",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "你拥有一个爪牙角色的能力。当你使用能力时，说书人可能会要求你更换选择。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5b/Alchemist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%82%BC%E9%87%91%E6%9C%AF%E5%A3%AB"
+    },
+    {
+      "name": "熊孩子",
+      "english_name": "Rascal",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚，你要选择一个镇民角色：他的能力会产生错误信息，直到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/7a/Xionghaizi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%86%8A%E5%AD%A9%E5%AD%90"
+    },
+    {
+      "name": "狸猫",
+      "english_name": "Dragon Li",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：如果他是善良角色且当晚被邪恶角色杀死，你和他交换角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/a6/Limao.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%8B%B8%E7%8C%AB"
+    },
+    {
+      "name": "猎手",
+      "english_name": "Slayer",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每局游戏限一次，你可以在白天时公开选择一名玩家：如果他是恶魔，他死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/6e/Slayer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%8C%8E%E6%89%8B"
+    },
+    {
+      "name": "知府",
+      "english_name": "Prefect",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你会得知今天是否有非镇民且非旅行者的玩家死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c5/Zhifu.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%9F%A5%E5%BA%9C"
+    },
+    {
+      "name": "祖母",
+      "english_name": "Grandmother",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "在你的首个夜晚，你会得知一名善良玩家和他的角色。\n\n如果恶魔杀死了他，你也会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/66/Grandmother.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A5%96%E6%AF%8D"
+    },
+    {
+      "name": "神谕者",
+      "english_name": "Oracle",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你会得知有多少名死亡的玩家是邪恶的。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/17/Oracle.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A5%9E%E8%B0%95%E8%80%85"
+    },
+    {
+      "name": "秉笔",
+      "english_name": "Brush Holder",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "如果你在白天死亡，当晚你会得知一名善良玩家。\n\n如果你在夜晚死亡，当晚你会得知一名邪恶玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/2b/Bingbi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A7%89%E7%AC%94"
+    },
+    {
+      "name": "筑梦师",
+      "english_name": "Dreamer",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚，你要选择除你及旅行者以外的一名玩家：你会得知一个善良角色和一个邪恶角色，该玩家是其中一个角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/29/Dreamer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%AD%91%E6%A2%A6%E5%B8%88"
+    },
+    {
+      "name": "罂粟种植者",
+      "english_name": "Poppy Grower",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "爪牙和恶魔互相不认识。如果你死亡，当晚他们会互相认识。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/42/Poppygrower.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%BD%82%E7%B2%9F%E7%A7%8D%E6%A4%8D%E8%80%85"
+    },
+    {
+      "name": "舞蛇人",
+      "english_name": "Snake Charmer",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚，你要选择一名存活的玩家：如果你选中了恶魔，你和他交换角色和阵营，然后他中毒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/ab/Snakecharmer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%88%9E%E8%9B%87%E4%BA%BA"
+    },
+    {
+      "name": "艺术家",
+      "english_name": "Artist",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵",
+        "无上愉悦",
+        "窃窃私语"
+      ],
+      "ability": "每局游戏限一次，在白天时，你可以私下询问说书人一个是非问题，你会得知该问题的答案。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/a5/Artist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%89%BA%E6%9C%AF%E5%AE%B6"
+    },
+    {
+      "name": "茶艺师",
+      "english_name": "Tea Lady",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "如果与你邻近的两名存活的玩家是善良的，他们不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/bc/Tealady.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%8C%B6%E8%89%BA%E5%B8%88"
+    },
+    {
+      "name": "调查员",
+      "english_name": "Investigator",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动",
+        "无上愉悦"
+      ],
+      "ability": "在你的首个夜晚，你会得知两名玩家和一个爪牙角色：这两名玩家之一是该角色（或者你会得知没有爪牙在场）。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/cb/Investigator.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B0%83%E6%9F%A5%E5%91%98"
+    },
+    {
+      "name": "贞洁者",
+      "english_name": "Virgin",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "当你首次被提名时，如果提名你的玩家是镇民，他立刻被处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/43/Virgin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B4%9E%E6%B4%81%E8%80%85"
+    },
+    {
+      "name": "贤者",
+      "english_name": "Sage",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵",
+        "无上愉悦"
+      ],
+      "ability": "如果恶魔杀死了你，在当晚你会被唤醒并得知两名玩家，其中一名是杀死你的那个恶魔。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f8/Sage.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B4%A4%E8%80%85"
+    },
+    {
+      "name": "贵族",
+      "english_name": "Noble",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "在你的首个夜晚，你会得知三名玩家：其中有且只有一名玩家是邪恶的。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/59/Noble.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B4%B5%E6%97%8F"
+    },
+    {
+      "name": "赌徒",
+      "english_name": "Gambler",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家并猜测该玩家的角色：如果你猜错了，你会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/8a/Gambler.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B5%8C%E5%BE%92"
+    },
+    {
+      "name": "赏金猎人",
+      "english_name": "Bounty Hunter",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "在你的首个夜晚，你会得知一名邪恶玩家。\n\n每当你得知的玩家死亡，你会在当晚得知另一名邪恶玩家。[会有一名镇民转变为邪恶阵营]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/ee/Bountyhunter.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B5%8F%E9%87%91%E7%8C%8E%E4%BA%BA"
+    },
+    {
+      "name": "送葬者",
+      "english_name": "Undertaker",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚*，你会得知今天白天死于处决的玩家的角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c7/Undertaker.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%80%81%E8%91%AC%E8%80%85"
+    },
+    {
+      "name": "造谣者",
+      "english_name": "Gossip",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个白天，你可以公开发表一个声明。如果该声明正确，在当晚会有一名玩家死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/a4/Gossip.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%80%A0%E8%B0%A3%E8%80%85"
+    },
+    {
+      "name": "道士",
+      "english_name": "Dawnseal",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：如果你选中了恶魔，你死亡，然后他醉酒直到下个黎明。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/07/Daoshi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%81%93%E5%A3%AB"
+    },
+    {
+      "name": "郎中",
+      "english_name": "Herb Doctor",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的一名玩家：你会得知一个与他能力相关的词语。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/eb/Langzhong.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%83%8E%E4%B8%AD"
+    },
+    {
+      "name": "钟表匠",
+      "english_name": "Clockmaker",
+      "role_type": "镇民",
+      "scripts": [
+        "梦殒春宵",
+        "无上愉悦"
+      ],
+      "ability": "在你的首个夜晚，你会得知恶魔与爪牙之间最近的距离。（邻座的玩家距离为1）",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/74/Clockmaker.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%92%9F%E8%A1%A8%E5%8C%A0"
+    },
+    {
+      "name": "钦天监",
+      "english_name": "Stargazer",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在你的首个夜晚，你会得知离你最近的邪恶玩家位于你的哪一侧（左/右/相同）。如果与你邻近的玩家中有邪恶阵营，你会得知错误信息作为替代。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/13/Qintianjian.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%92%A6%E5%A4%A9%E7%9B%91"
+    },
+    {
+      "name": "锦衣卫",
+      "english_name": "Brocadier",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：如果他在下个黄昏前死亡，你代替他死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/38/Jinyiwei.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%94%A6%E8%A1%A3%E5%8D%AB"
+    },
+    {
+      "name": "镇长",
+      "english_name": "Mayor",
+      "role_type": "镇民",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "如果只有三名玩家存活且白天没有人被处决，你的阵营获胜。\n\n如果你在夜晚即将死亡，可能会有一名其他玩家代替你死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/20/Mayor.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%95%87%E9%95%BF"
+    },
+    {
+      "name": "阴阳师",
+      "english_name": "Yin-Yang Diviner",
+      "role_type": "镇民",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在你的首个夜晚，你会得知两个善良角色和两个邪恶角色，其中有且只有两个角色在场。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d2/Yinyangshi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%98%B4%E9%98%B3%E5%B8%88"
+    },
+    {
+      "name": "食人族",
+      "english_name": "Cannibal",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "你拥有上个死于处决的玩家的能力。如果该玩家属于邪恶阵营，你中毒直到下个善良玩家死于处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/ed/Cannibal.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%A3%9F%E4%BA%BA%E6%97%8F"
+    },
+    {
+      "name": "驱魔人",
+      "english_name": "Exorcist",
+      "role_type": "镇民",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家（与上个夜晚不同）：如果你选中了恶魔，他会得知你是驱魔人，但他当晚不会因其自身能力而被唤醒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/ac/Exorcist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%A9%B1%E9%AD%94%E4%BA%BA"
+    },
+    {
+      "name": "驿使",
+      "english_name": "Estafette",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个白天，你可以公开声明一个角色在场。在当晚，你会得知该声明是否正确。\n\n如果你得知过是和否，你失去此能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/64/Yishi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%A9%BF%E4%BD%BF"
+    },
+    {
+      "name": "骑士",
+      "english_name": "Knight",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "只手遮天（快速上手剧本）"
+      ],
+      "ability": "在你的首个夜晚，你会得知两名非恶魔玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/6b/Knight.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%AA%91%E5%A3%AB"
+    },
+    {
+      "name": "魔术师",
+      "english_name": "Magician",
+      "role_type": "镇民",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "恶魔会以为你是爪牙。爪牙会以为你是恶魔。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/ca/Magician.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%AD%94%E6%9C%AF%E5%B8%88"
+    },
+    {
+      "name": "鸩",
+      "english_name": "Zhen",
+      "role_type": "镇民",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每局游戏限一次，在夜晚时*，你可以选择一个镇民角色：如果他在场，他中毒并死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/43/Zhen.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%B8%A9"
+    },
+    {
+      "name": "Q宝",
+      "english_name": "Qutler",
+      "role_type": "外来者",
+      "scripts": [
+        "按牛涌动"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的一名玩家：明天白天，只有他投票时你才能投票。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c9/Qutler.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=Q%E5%AE%9D"
+    },
+    {
+      "name": "书生",
+      "english_name": "Pedant",
+      "role_type": "外来者",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "恶魔知道书生在场。每局游戏限一次，恶魔可以拜访说书人并猜测你是书生。如果恶魔猜测正确，即使你已死亡，当晚该恶魔可以选择一名玩家：他死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/db/Shusheng.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%B9%A6%E7%94%9F"
+    },
+    {
+      "name": "使节",
+      "english_name": "Ambassador",
+      "role_type": "外来者",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚限一次，一名玩家在使用自身能力选择邪恶玩家时会改为选中你，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/67/Shijie.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BD%BF%E8%8A%82"
+    },
+    {
+      "name": "修补匠",
+      "english_name": "Tinker",
+      "role_type": "外来者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "你随时可能死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/ec/Tinker.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BF%AE%E8%A1%A5%E5%8C%A0"
+    },
+    {
+      "name": "入殓师",
+      "english_name": "Mortician",
+      "role_type": "外来者",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "如果你提名了恶魔且他死于这次处决，你会变成那个邪恶的恶魔。当剩余存活玩家小于等于四人时（旅行者除外），你失去能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/9b/Rulianshi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%85%A5%E6%AE%93%E5%B8%88"
+    },
+    {
+      "name": "呆瓜",
+      "english_name": "Klutz",
+      "role_type": "外来者",
+      "scripts": [
+        "梦殒春宵",
+        "无上愉悦"
+      ],
+      "ability": "当你得知你死亡时，你要公开选择一名存活的玩家：如果他是邪恶的，你的阵营落败。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f6/Klutz.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%91%86%E7%93%9C"
+    },
+    {
+      "name": "告密者",
+      "english_name": "Snitch",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "爪牙会在其首个夜晚得知三个伪装。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/0c/Snitch.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%91%8A%E5%AF%86%E8%80%85"
+    },
+    {
+      "name": "圣徒",
+      "english_name": "Saint",
+      "role_type": "外来者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "如果你死于处决，你的阵营落败。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/bc/Saint.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9C%A3%E5%BE%92"
+    },
+    {
+      "name": "帽匠",
+      "english_name": "Hatter",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "无何有之乡（快速上手剧本）"
+      ],
+      "ability": "如果你死亡，当晚爪牙和恶魔玩家可以选择变成新的爪牙和恶魔角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/ee/Hatter.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B8%BD%E5%8C%A0"
+    },
+    {
+      "name": "异端分子",
+      "english_name": "Heretic",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "对调胜负结果，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/81/Heretic.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BC%82%E7%AB%AF%E5%88%86%E5%AD%90"
+    },
+    {
+      "name": "心上人",
+      "english_name": "Sweetheart",
+      "role_type": "外来者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "当你死亡时，会有一名玩家开始醉酒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c2/Sweetheart.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BF%83%E4%B8%8A%E4%BA%BA"
+    },
+    {
+      "name": "政客",
+      "english_name": "Politician",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "如果你是对你的阵营落败负最大责任的人，你转变阵营并获胜，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/91/Politician.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%94%BF%E5%AE%A2"
+    },
+    {
+      "name": "月之子",
+      "english_name": "Moonchild",
+      "role_type": "外来者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "当你得知你死亡时，你要公开选择一名存活的玩家。如果他是善良的，在当晚他会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/7d/Moonchild.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9C%88%E4%B9%8B%E5%AD%90"
+    },
+    {
+      "name": "煞星",
+      "english_name": "Mr. Misfortune",
+      "role_type": "外来者",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "如果你死亡，当晚与你邻近的存活玩家之一可能会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b9/Shaxing.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%85%9E%E6%98%9F"
+    },
+    {
+      "name": "狂热者",
+      "english_name": "Zealot",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "如果有大于等于五名玩家存活，你必须在所有提名中投票。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1a/Zealot.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%8B%82%E7%83%AD%E8%80%85"
+    },
+    {
+      "name": "理发师",
+      "english_name": "Barber",
+      "role_type": "外来者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "如果你死亡，在当晚恶魔可以选择两名玩家（不能选择其他恶魔）交换角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/3a/Barber.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%90%86%E5%8F%91%E5%B8%88"
+    },
+    {
+      "name": "畸形秀演员",
+      "english_name": "Mutant",
+      "role_type": "外来者",
+      "scripts": [
+        "梦殒春宵",
+        "窃窃私语"
+      ],
+      "ability": "如果你“疯狂”地证明自己是外来者，你可能被处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/58/Mutant.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%95%B8%E5%BD%A2%E7%A7%80%E6%BC%94%E5%91%98"
+    },
+    {
+      "name": "疯子",
+      "english_name": "Lunatic",
+      "role_type": "外来者",
+      "scripts": [
+        "黯月初升",
+        "窃窃私语"
+      ],
+      "ability": "你以为你是一个恶魔，但其实你不是。\n\n恶魔知道你是疯子以及你在每个夜晚选择了哪些玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/89/Lunatic.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%96%AF%E5%AD%90"
+    },
+    {
+      "name": "瘟疫医生",
+      "english_name": "Plague Doctor",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "无何有之乡（快速上手剧本）"
+      ],
+      "ability": "当你死亡时，说书人会获得一个爪牙能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/2d/Plaguedoctor.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%98%9F%E7%96%AB%E5%8C%BB%E7%94%9F"
+    },
+    {
+      "name": "管家",
+      "english_name": "Butler",
+      "role_type": "外来者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的一名玩家：明天白天，只有他投票时你才能投票。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/82/Butler.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%AE%A1%E5%AE%B6"
+    },
+    {
+      "name": "莽夫",
+      "english_name": "Goon",
+      "role_type": "外来者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚，首个使用其自身能力选择了你的玩家会醉酒直到下个黄昏。你会转变为他的阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/cd/Goon.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%8E%BD%E5%A4%AB"
+    },
+    {
+      "name": "落难少女",
+      "english_name": "Damsel",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "所有爪牙都知道落难少女在场。每局游戏限一次，任意爪牙可以公开猜测你是落难少女，如果猜对，你的阵营落败。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b6/Damsel.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%90%BD%E9%9A%BE%E5%B0%91%E5%A5%B3"
+    },
+    {
+      "name": "解谜大师",
+      "english_name": "Puzzlemaster",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "一名玩家醉酒，即使你已死亡。每局游戏限一次，你可以猜测谁是那个醉酒的玩家，如果猜对了，你会得知谁是恶魔，但如果猜错了，你会得知错误的“谁是恶魔”信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1b/Puzzlemaster.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%A7%A3%E8%B0%9C%E5%A4%A7%E5%B8%88"
+    },
+    {
+      "name": "逆臣",
+      "english_name": "Turncoat",
+      "role_type": "外来者",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在你的首个夜晚，你要选择除你以外的一名玩家：如果他先死于处决，你会在当晚转变为邪恶；如果你先死于处决，他会在当晚转变为邪恶。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/51/Nichen.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%80%86%E8%87%A3"
+    },
+    {
+      "name": "酒保",
+      "english_name": "Bartender",
+      "role_type": "外来者",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "与你邻近的善良玩家（旅行者除外）之一醉酒，即使你死于处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c2/Jiubao.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%85%92%E4%BF%9D"
+    },
+    {
+      "name": "酒鬼",
+      "english_name": "Drunk",
+      "role_type": "外来者",
+      "scripts": [
+        "暗流涌动",
+        "无上愉悦"
+      ],
+      "ability": "你不知道你是酒鬼。你以为你是一个镇民角色，但其实你不是。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/14/Drunk.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%85%92%E9%AC%BC"
+    },
+    {
+      "name": "陌客",
+      "english_name": "Recluse",
+      "role_type": "外来者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "你可能会被当作邪恶阵营、爪牙角色或恶魔角色，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/02/Recluse.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%99%8C%E5%AE%A2"
+    },
+    {
+      "name": "隐士",
+      "english_name": "Hermit",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "你拥有所有外来者能力。[-0~1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1e/Hermit.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%9A%90%E5%A3%AB"
+    },
+    {
+      "name": "食人魔",
+      "english_name": "Ogre",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "在你的首个夜晚，你要选择除你以外的一名玩家：你转变为他的阵营，即使你已醉酒或中毒，但你不知道你转变后的阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c5/Ogre.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%A3%9F%E4%BA%BA%E9%AD%94"
+    },
+    {
+      "name": "魔像",
+      "english_name": "Golem",
+      "role_type": "外来者",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "每局游戏你只能发起提名一次。当你发起提名时，如果被你提名的玩家不是恶魔，他死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/ce/Golem.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%AD%94%E5%83%8F"
+    },
+    {
+      "name": "主谋",
+      "english_name": "Mastermind",
+      "role_type": "爪牙",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "如果恶魔因为死于处决而因此导致游戏结束时，再额外进行一个夜晚和一个白天。在那个白天如果有玩家被处决，他的阵营落败。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/19/Mastermind.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%B8%BB%E8%B0%8B"
+    },
+    {
+      "name": "亡魂",
+      "english_name": "Wraith",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "你可以在夜晚睁眼。当其他邪恶玩家被唤醒时，你也会被唤醒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/7c/Wraith.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BA%A1%E9%AD%82"
+    },
+    {
+      "name": "养蛊人",
+      "english_name": "Bug Keeper",
+      "role_type": "爪牙",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在你存活时提名你的玩家会在当晚死亡，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/80/Yangguren.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%85%BB%E8%9B%8A%E4%BA%BA"
+    },
+    {
+      "name": "刺客",
+      "english_name": "Assassin",
+      "role_type": "爪牙",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每局游戏限一次，在夜晚时*，你可以选择一名玩家：他死亡，即使因为任何原因让他不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/69/Assassin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%88%BA%E5%AE%A2"
+    },
+    {
+      "name": "召唤师",
+      "english_name": "Summoner",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "在首个夜晚，你会得知三个伪装。在第三个夜晚，你要选择一名玩家：他变成由你选择的邪恶恶魔。[无恶魔在场]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/2f/Summoner.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8F%AC%E5%94%A4%E5%B8%88"
+    },
+    {
+      "name": "哥布林",
+      "english_name": "Goblin",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "如果你在被提名后公开声明自己是哥布林且在那个白天被处决，你的阵营获胜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d2/Goblin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%93%A5%E5%B8%83%E6%9E%97"
+    },
+    {
+      "name": "女巫",
+      "english_name": "Witch",
+      "role_type": "爪牙",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家：如果他明天白天发起提名，他死亡。如果只有三名存活的玩家，你失去此能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/e6/Witch.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A5%B3%E5%B7%AB"
+    },
+    {
+      "name": "孟婆",
+      "english_name": "Meng Po",
+      "role_type": "爪牙",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你可以选择一名存活玩家，他要二选一：1）能力描述修改为“你没有能力。”；2）死亡并保留能力直到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/e4/Mengpo.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AD%9F%E5%A9%86"
+    },
+    {
+      "name": "寡妇",
+      "english_name": "Widow",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "在你的首个夜晚，你能查看魔典并选择一名玩家：他中毒。随后，始终会有一名善良玩家知道寡妇在场。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1e/Widow.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AF%A1%E5%A6%87"
+    },
+    {
+      "name": "巫师",
+      "english_name": "Wizard",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每局游戏限一次，你可以向说书人许愿。如果愿望被实现，可能会伴随着代价和线索。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c7/Wizard.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B7%AB%E5%B8%88"
+    },
+    {
+      "name": "恐惧之灵",
+      "english_name": "Fearmonger",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家：如果你提名他且他被处决，他的阵营落败。当你首次选择或更换目标时，所有玩家都会得知你选择了新的玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/77/Fearmonger.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%81%90%E6%83%A7%E4%B9%8B%E7%81%B5"
+    },
+    {
+      "name": "投毒者",
+      "english_name": "Poisoner",
+      "role_type": "爪牙",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家：他在当晚和明天白天中毒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/74/Poisoner.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%8A%95%E6%AF%92%E8%80%85"
+    },
+    {
+      "name": "提线木偶",
+      "english_name": "Marionette",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "你以为你是一个善良角色，但其实你不是。恶魔会知道你是提线木偶。[提线木偶会与恶魔邻座]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/3d/Marionette.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%8F%90%E7%BA%BF%E6%9C%A8%E5%81%B6"
+    },
+    {
+      "name": "教父",
+      "english_name": "Godfather",
+      "role_type": "爪牙",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "在你的首个夜晚，你会得知有哪些外来者角色在场。\n\n如果有外来者在白天死亡，你会在当晚被唤醒并且你要选择一名玩家：他死亡。[-1或+1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/dd/Godfather.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%95%99%E7%88%B6"
+    },
+    {
+      "name": "洗脑师",
+      "english_name": "Cerenovus",
+      "role_type": "爪牙",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家和一个善良角色。他明天白天和夜晚需要“疯狂”地证明自己是这个角色，不然他可能被处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/4d/Cerenovus.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B4%97%E8%84%91%E5%B8%88"
+    },
+    {
+      "name": "灵言师",
+      "english_name": "Mezepheles",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "在你的首个夜晚，你会得知一个关键词。首个说出该关键词的善良玩家会在当晚转变为邪恶阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/19/Mezepheles.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%81%B5%E8%A8%80%E5%B8%88"
+    },
+    {
+      "name": "炸弹人",
+      "english_name": "Boomdandy",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "如果你被处决，除三名玩家以外的其他所有玩家均会死亡。倒数十声后，被最多玩家手指指着的玩家死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b0/Boomdandy.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%82%B8%E5%BC%B9%E4%BA%BA"
+    },
+    {
+      "name": "狐媚娘",
+      "english_name": "Vixen",
+      "role_type": "爪牙",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在你的首个夜晚，你要选择一名玩家：他会知道狐媚娘在场。如果你死于处决，当晚他转变为邪恶阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/94/Humeiniang.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%8B%90%E5%AA%9A%E5%A8%98"
+    },
+    {
+      "name": "男爵",
+      "english_name": "Baron",
+      "role_type": "爪牙",
+      "scripts": [
+        "暗流涌动",
+        "无上愉悦"
+      ],
+      "ability": "会有额外的外来者在场。[+2 外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/40/Baron.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%94%B7%E7%88%B5"
+    },
+    {
+      "name": "画皮",
+      "english_name": "Veilhuska",
+      "role_type": "爪牙",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "在你的首个夜晚，你要选择一名存活玩家：他死亡但会被当作存活。\n\n当他下一次即将死亡时，他重生，随后你重获能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/59/Huapi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%94%BB%E7%9A%AE"
+    },
+    {
+      "name": "禁卫军",
+      "english_name": "Imperialist",
+      "role_type": "爪牙",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "“疯狂”地想要死亡的玩家可能会立即被处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/55/Jinweijun.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A6%81%E5%8D%AB%E5%86%9B"
+    },
+    {
+      "name": "科学怪人",
+      "english_name": "Boffin",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "恶魔拥有一个不在场的善良角色的能力，即使他醉酒或中毒。你和他都知道他获得了什么能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f1/Boffin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A7%91%E5%AD%A6%E6%80%AA%E4%BA%BA"
+    },
+    {
+      "name": "精神病患者",
+      "english_name": "Psychopath",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "每个白天，在提名开始前，你可以公开选择一名玩家：他死亡。\n\n如果你被处决，提名你的玩家需要和你猜拳，只有你输了你才会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/63/Psychopath.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%B2%BE%E7%A5%9E%E7%97%85%E6%82%A3%E8%80%85"
+    },
+    {
+      "name": "红唇女郎",
+      "english_name": "Scarlet Woman",
+      "role_type": "爪牙",
+      "scripts": [
+        "暗流涌动",
+        "无上愉悦"
+      ],
+      "ability": "如果大于等于五名玩家存活时（旅行者不计算在内）恶魔死亡，你变成那个恶魔。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/ac/Scarletwoman.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%BA%A2%E5%94%87%E5%A5%B3%E9%83%8E"
+    },
+    {
+      "name": "维齐尔",
+      "english_name": "Vizier",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "只手遮天（快速上手剧本）"
+      ],
+      "ability": "所有玩家都知道你是维齐尔。\n\n你在白天时不会死亡。\n\n如果一次提名中有善良玩家投票，你可以让被提名者立即被处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/09/Vizier.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%BB%B4%E9%BD%90%E5%B0%94"
+    },
+    {
+      "name": "蛊雕",
+      "english_name": "Hekwing",
+      "role_type": "爪牙",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚，你会得知顺时针方向上的下一名存活的镇民玩家的角色，他中毒且可能被当作邪恶的蛊雕，直到下个黄昏。\n\n每局游戏限一次，在夜晚时，你可以改变方向。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/56/Gudiao.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%9B%8A%E9%9B%95"
+    },
+    {
+      "name": "街头风琴手",
+      "english_name": "Organ Grinder",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "愚者欢宴（快速上手剧本）"
+      ],
+      "ability": "所有玩家在投票时闭眼，且票数会秘密统计。\n\n每个夜晚，你要选择自己是否醉酒直到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/ff/Organgrinder.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%A1%97%E5%A4%B4%E9%A3%8E%E7%90%B4%E6%89%8B"
+    },
+    {
+      "name": "赶尸人",
+      "english_name": "Corpse Walker",
+      "role_type": "爪牙",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "与你邻近的两名镇民玩家会在其首次死亡时被当作仍然存活。[-1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/7f/Ganshiren.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B5%B6%E5%B0%B8%E4%BA%BA"
+    },
+    {
+      "name": "酿酒师",
+      "english_name": "Brewer",
+      "role_type": "爪牙",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚，你要选择一个镇民角色：当他下一次通过自身能力获取信息时，改为得知你给出的信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/e/ea/Niangjiushi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%85%BF%E9%85%92%E5%B8%88"
+    },
+    {
+      "name": "镜像双子",
+      "english_name": "Evil Twin",
+      "role_type": "爪牙",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "你与一名对立阵营的玩家互相知道对方是什么角色。\n\n如果其中善良玩家被处决，邪恶阵营获胜。\n\n如果你们都存活，善良阵营无法获胜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/8e/Eviltwin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%95%9C%E5%83%8F%E5%8F%8C%E5%AD%90"
+    },
+    {
+      "name": "间谍",
+      "english_name": "Spy",
+      "role_type": "爪牙",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚，你能查看魔典。\n\n你可能会被当作善良阵营、镇民角色或外来者角色，即使你已死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/36/Spy.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%97%B4%E8%B0%8D"
+    },
+    {
+      "name": "限",
+      "english_name": "Xaan",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "在等同于初始外来者数量的夜晚，所有镇民玩家中毒直到下个黄昏。[外来者数量任意]",
+      "image": null,
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%99%90"
+    },
+    {
+      "name": "魔鬼代言人",
+      "english_name": "Devil's Advocate",
+      "role_type": "爪牙",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚，你要选择一名存活的玩家（与上个夜晚不同）：如果明天白天他被处决，他不会死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5d/Devilsadvocate.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%AD%94%E9%AC%BC%E4%BB%A3%E8%A8%80%E4%BA%BA"
+    },
+    {
+      "name": "鹰身女妖",
+      "english_name": "Harpy",
+      "role_type": "爪牙",
+      "scripts": [
+        "实验性角色",
+        "沸反盈天（快速上手剧本）"
+      ],
+      "ability": "每个夜晚，你要选择两名玩家：明天第一名玩家需要“疯狂”地证明第二名玩家是邪恶的，否则他们之中可能会有人死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1b/Harpy.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%B9%B0%E8%BA%AB%E5%A5%B3%E5%A6%96"
+    },
+    {
+      "name": "麻脸巫婆",
+      "english_name": "Pit-Hag",
+      "role_type": "爪牙",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家和一个角色，如果该角色不在场，他变成该角色。如果因此创造了一个恶魔，当晚的死亡由说书人决定。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/de/Pithag.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%BA%BB%E8%84%B8%E5%B7%AB%E5%A9%86"
+    },
+    {
+      "name": "亡骨魔",
+      "english_name": "Vigormortis",
+      "role_type": "恶魔",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。\n\n被你杀死的爪牙保留他的能力，且与他邻近的两名镇民之一中毒。[-1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/fc/Vigormortis.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BA%A1%E9%AA%A8%E9%AD%94"
+    },
+    {
+      "name": "僵怖",
+      "english_name": "Zombuul",
+      "role_type": "恶魔",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚*，如果今天白天没有人死亡，你会被唤醒并要选择一名玩家：他死亡。\n\n当你首次死亡后，你仍存活，但会被当作死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/7b/Zombuul.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%83%B5%E6%80%96"
+    },
+    {
+      "name": "典狱长",
+      "english_name": "Warden",
+      "role_type": "恶魔",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚，你要选择至多三名玩家：如果明天白天他们之一死于处决，上次被你选择的其他玩家会在当晚死亡。否则，当晚他们之中会有一名玩家死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/db/Dianyuzhang.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%85%B8%E7%8B%B1%E9%95%BF"
+    },
+    {
+      "name": "军团",
+      "english_name": "Legion",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每个夜晚*，可能有一名玩家死亡。如果一项提名只有邪恶玩家投票，投票无效。你也会被当作是爪牙。[多数玩家为军团]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/25/Legion.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%86%9B%E5%9B%A2"
+    },
+    {
+      "name": "利维坦",
+      "english_name": "Leviathan",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版",
+        "窃窃私语"
+      ],
+      "ability": "如果多于一名善良玩家被处决，邪恶阵营获胜。\n\n所有玩家都知道利维坦在场。\n\n在第五个白天结束时，邪恶阵营获胜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/0a/Leviathan.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%88%A9%E7%BB%B4%E5%9D%A6"
+    },
+    {
+      "name": "卡扎力",
+      "english_name": "Kazali",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "无何有之乡（快速上手剧本）"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。[由你决定谁是什么爪牙，-或+任意数量外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/46/Kazali.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%A1%E6%89%8E%E5%8A%9B"
+    },
+    {
+      "name": "哈迪寂亚",
+      "english_name": "Al-Hadikhia",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "每个夜晚*，你可以选择三名玩家（所有玩家都会得知你选了谁）：他们分别秘密决定自己的生死，然后如果他们都存活则都死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/09/Alhadikhia.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%93%88%E8%BF%AA%E5%AF%82%E4%BA%9A"
+    },
+    {
+      "name": "堤丰之首",
+      "english_name": "Lord of Typhon",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。[邪恶角色全部邻座，你靠近正中，+1爪牙，-或+任意数量外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/18/Lordoftyphon.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A0%A4%E4%B8%B0%E4%B9%8B%E9%A6%96"
+    },
+    {
+      "name": "奥赫",
+      "english_name": "Ojo",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "无何有之乡（快速上手剧本）"
+      ],
+      "ability": "每个夜晚*，你要选择一个角色：他死亡。如果该角色不在场，则由说书人来决定谁会被你杀死。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/96/Ojo.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A5%A5%E8%B5%AB"
+    },
+    {
+      "name": "奸佞",
+      "english_name": "Geehnyn",
+      "role_type": "恶魔",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。爪牙在其死亡的当晚要选择一名玩家：如果他是善良的，他死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/3a/Jianning.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A5%B8%E4%BD%9E"
+    },
+    {
+      "name": "姑获鸟",
+      "english_name": "Guhornia",
+      "role_type": "恶魔",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。每局游戏限一次，当爪牙死于处决时，你可能会获得他的能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/38/Guhuoniao.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A7%91%E8%8E%B7%E9%B8%9F"
+    },
+    {
+      "name": "小怪宝",
+      "english_name": "Lil'Monsta",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "每个夜晚，所有爪牙要秘密决定由哪名玩家来照看小怪宝并且“是恶魔”。每个夜晚*，可能会有一名玩家死亡。[+1爪牙]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/39/Lilmonsta.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B0%8F%E6%80%AA%E5%AE%9D"
+    },
+    {
+      "name": "小恶魔",
+      "english_name": "Imp",
+      "role_type": "恶魔",
+      "scripts": [
+        "暗流涌动",
+        "无上愉悦"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。如果你以这种方式自杀，一名爪牙会变成小恶魔。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b3/Imp.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B0%8F%E6%81%B6%E9%AD%94"
+    },
+    {
+      "name": "方古",
+      "english_name": "Fang Gu",
+      "role_type": "恶魔",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。\n\n被该能力杀死的外来者改为变成邪恶的方古且你代替他死亡，但每局游戏仅能成功转化一次。[+1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/97/Fanggu.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%96%B9%E5%8F%A4"
+    },
+    {
+      "name": "普卡",
+      "english_name": "Pukka",
+      "role_type": "恶魔",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚，你要选择一名玩家：他中毒。\n\n上个因你的能力中毒的玩家会死亡并恢复健康。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/45/Pukka.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%99%AE%E5%8D%A1"
+    },
+    {
+      "name": "暴乱",
+      "english_name": "Riot",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "梦殒春宵卡牌版"
+      ],
+      "ability": "在第三个白天，所有爪牙会变成暴乱，当天被提名的玩家会立即死亡且必须再次提名一名存活的玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c0/Riot.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9A%B4%E4%B9%B1"
+    },
+    {
+      "name": "暴君",
+      "english_name": "Pok-kkun",
+      "role_type": "恶魔",
+      "scripts": [
+        "山雨欲来"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。\n\n如果你杀死了与爪牙邻近的玩家，下个夜晚你可以选择至多两名玩家：他们死亡。",
+      "image": null,
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9A%B4%E5%90%9B"
+    },
+    {
+      "name": "梼杌",
+      "english_name": "Tao Wu",
+      "role_type": "恶魔",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。当你将要死亡时，改为一名存活且具有能力的爪牙失去能力。你不会得知恶魔信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/52/Taowu.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%A2%BC%E6%9D%8C"
+    },
+    {
+      "name": "沙巴洛斯",
+      "english_name": "Shabaloth",
+      "role_type": "恶魔",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚*，你要选择两名玩家：他们死亡。\n\n你上个夜晚选择过且当前死亡的玩家之一可能会被你反刍。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5c/Shabaloth.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B2%99%E5%B7%B4%E6%B4%9B%E6%96%AF"
+    },
+    {
+      "name": "涡流",
+      "english_name": "Vortox",
+      "role_type": "恶魔",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。\n\n镇民玩家的能力都会产生错误信息。\n\n如果白天没人被处决，邪恶阵营获胜。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/78/Vortox.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B6%A1%E6%B5%81"
+    },
+    {
+      "name": "混沌",
+      "english_name": "Hun Dun",
+      "role_type": "恶魔",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。如果你以这种方式杀死了一名与你邻近的镇民玩家，除旅行者外的所有善良玩家会中毒直到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/49/Hundun.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B7%B7%E6%B2%8C"
+    },
+    {
+      "name": "牙噶巴卜",
+      "english_name": "Yaggababble",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "在你的首个夜晚，你会得知一段秘密短语。每次你在白天公开说出这段短语，当天便可能会有一名玩家在这之后死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/50/Yaggababble.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%89%99%E5%99%B6%E5%B7%B4%E5%8D%9C"
+    },
+    {
+      "name": "珀",
+      "english_name": "Po",
+      "role_type": "恶魔",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个夜晚*，你可以选择一名玩家：他死亡。\n\n如果你上次选择时没有选择任何玩家，当晚你要选择三名玩家：他们死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/bf/Po.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%8F%80"
+    },
+    {
+      "name": "痢蛭",
+      "english_name": "Lleech",
+      "role_type": "恶魔",
+      "scripts": [
+        "实验性角色",
+        "黯月初升卡牌版"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。在你的首个夜晚，你要选择一名存活的玩家：他中毒，只有当他处于死亡状态时你才会立即死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/70/Lleech.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%97%A2%E8%9B%AD"
+    },
+    {
+      "name": "穷奇",
+      "english_name": "Qiong Qi",
+      "role_type": "恶魔",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。如果今天白天有外来者死亡，当晚改为你要选择一名玩家：他死亡，但被当作仍然存活，随后会有一名其他玩家死亡。[+1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/13/Qiongqi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A9%B7%E5%A5%87"
+    },
+    {
+      "name": "诺-达鲺",
+      "english_name": "No Dashii",
+      "role_type": "恶魔",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你要选择一名玩家：他死亡。\n\n与你邻近的两名镇民中毒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/16/Nodashii.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%AF%BA-%E8%BE%BE%E9%B2%BA"
+    },
+    {
+      "name": "饕餮",
+      "english_name": "Tao Tie",
+      "role_type": "恶魔",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个夜晚*，你要选择任意数量的非旅行者玩家或一名旅行者玩家：如果他们的角色类型均不相同，他们死亡。[+1外来者]",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/85/Taotie.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%A5%95%E9%A4%AE"
+    },
+    {
+      "name": "主教",
+      "english_name": "Bishop",
+      "role_type": "旅行者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "只有说书人可以发起提名。每个白天说书人至少要提名一名你对立阵营的玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f0/Bishop.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%B8%BB%E6%95%99"
+    },
+    {
+      "name": "乞丐",
+      "english_name": "Beggar",
+      "role_type": "旅行者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "你只能使用投票标记才能投票。\n\n死亡的玩家可以将他的投票标记给你，如果他这么做，你会得知他的阵营。\n\n你不会中毒和醉酒。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/fa/Beggar.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%B9%9E%E4%B8%90"
+    },
+    {
+      "name": "侏儒",
+      "english_name": "Gnome",
+      "role_type": "旅行者",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "当你加入游戏时，所有玩家会得知一名与你阵营相同的玩家。每当他被提名时，你可以杀死提名者。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/7/78/Gnome.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BE%8F%E5%84%92"
+    },
+    {
+      "name": "叫花子",
+      "english_name": "Pauper",
+      "role_type": "旅行者",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "每个白天限一次，你可以公开选择一名其他玩家，让他选择一个非恶魔角色：你可能会获得这个角色的能力，直到下个黎明。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/22/Jiaohuazi.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8F%AB%E8%8A%B1%E5%AD%90"
+    },
+    {
+      "name": "咖啡师",
+      "english_name": "Barista",
+      "role_type": "旅行者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚，直至下个黄昏，由说书人二选一：1）一名玩家解除并免受醉酒和中毒影响，且会得知正确信息；2）一名玩家的能力可以生效两次。该玩家会得知是哪个效果。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/05/Barista.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%92%96%E5%95%A1%E5%B8%88"
+    },
+    {
+      "name": "女舍监",
+      "english_name": "Matron",
+      "role_type": "旅行者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每个白天，你可以选择至多三对玩家交换座位。\n\n玩家不能离开座位私聊。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/85/Matron.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A5%B3%E8%88%8D%E7%9B%91"
+    },
+    {
+      "name": "学徒",
+      "english_name": "Apprentice",
+      "role_type": "旅行者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "在你的首个夜晚，如果你是善良的，你会获得一个镇民角色的能力；如果你是邪恶的，你会获得一个爪牙角色的能力。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/66/Apprentice.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AD%A6%E5%BE%92"
+    },
+    {
+      "name": "官员",
+      "english_name": "Bureaucrat",
+      "role_type": "旅行者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的一名玩家：明天白天，他的投票算作三票。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5c/Bureaucrat.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%AE%98%E5%91%98"
+    },
+    {
+      "name": "屠夫",
+      "english_name": "Butcher",
+      "role_type": "旅行者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个白天，首次处决后，你可以再次发起提名。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/fb/Butcher.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B1%A0%E5%A4%AB"
+    },
+    {
+      "name": "巫毒师",
+      "english_name": "Voudon",
+      "role_type": "旅行者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "只有你和死亡的玩家可以投票，且投票不需要使用投票标记。忽略票数需要过半的要求。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/62/Voudon.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B7%AB%E6%AF%92%E5%B8%88"
+    },
+    {
+      "name": "怪咖",
+      "english_name": "Deviant",
+      "role_type": "旅行者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "如果你表现得很有趣，当天你不能被流放。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/d/d5/Deviant.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%80%AA%E5%92%96"
+    },
+    {
+      "name": "替罪羊",
+      "english_name": "Scapegoat",
+      "role_type": "旅行者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "如果你的阵营的一名玩家被处决，你可能会代替他被处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/0/0b/Scapegoat.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9B%BF%E7%BD%AA%E7%BE%8A"
+    },
+    {
+      "name": "枪手",
+      "english_name": "Gunslinger",
+      "role_type": "旅行者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个白天，当首次投票被统计后，你可以选择一名刚投过票的玩家：他死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c2/Gunslinger.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9E%AA%E6%89%8B"
+    },
+    {
+      "name": "法官",
+      "english_name": "Judge",
+      "role_type": "旅行者",
+      "scripts": [
+        "黯月初升"
+      ],
+      "ability": "每局游戏限一次，如果其他玩家发起了提名，你可以选择让本次提名直接执行处决或让投票无效。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/8a/Judge.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B3%95%E5%AE%98"
+    },
+    {
+      "name": "流莺",
+      "english_name": "Harlot",
+      "role_type": "旅行者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每个夜晚*，你要选择一名存活的玩家：如果他同意，你会得知他的角色，但是你们两个可能同时死亡。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/89/Harlot.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%B5%81%E8%8E%BA"
+    },
+    {
+      "name": "窃贼",
+      "english_name": "Thief",
+      "role_type": "旅行者",
+      "scripts": [
+        "暗流涌动"
+      ],
+      "ability": "每个夜晚，你要选择除你以外的一名玩家：明天白天他的投票会被算作负数。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/fc/Thief.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%AA%83%E8%B4%BC"
+    },
+    {
+      "name": "笑匠",
+      "english_name": "Cacklejack",
+      "role_type": "旅行者",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每个白天，你要选择一名玩家：一名其他玩家会在当晚改变角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5f/Cacklejack.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%AC%91%E5%8C%A0"
+    },
+    {
+      "name": "集骨者",
+      "english_name": "Bone Collector",
+      "role_type": "旅行者",
+      "scripts": [
+        "梦殒春宵"
+      ],
+      "ability": "每局游戏限一次，在夜晚时*，你可以选择一名死亡的玩家：他重新获得能力直到下个黄昏。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/48/Bonecollector.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%9B%86%E9%AA%A8%E8%80%85"
+    },
+    {
+      "name": "黑帮",
+      "english_name": "Gangster",
+      "role_type": "旅行者",
+      "scripts": [
+        "实验性角色",
+        "暗流涌动卡牌版"
+      ],
+      "ability": "每个白天限一次，你可以杀死与你邻近的两名存活的玩家中的一名，但需要另一边那个存活的玩家同意。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/4/44/Gangster.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%BB%91%E5%B8%AE"
+    },
+    {
+      "name": "佛教徒",
+      "english_name": "Buddhist",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "每个白天的前两分钟老玩家不能发言。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/6b/Buddhist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E4%BD%9B%E6%95%99%E5%BE%92"
+    },
+    {
+      "name": "公爵夫人",
+      "english_name": "Duchess",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "每个白天，三名玩家可以一起拜访你。当晚*，他们会得知他们之中有几个是邪恶的，但其中一人的信息是错的。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/12/Duchess.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%85%AC%E7%88%B5%E5%A4%AB%E4%BA%BA"
+    },
+    {
+      "name": "哨兵",
+      "english_name": "Sentinel",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "在初始设置时，可能会额外增加或减少一个外来者。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/91/Sentinel.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%93%A8%E5%85%B5"
+    },
+    {
+      "name": "圣洁之魂",
+      "english_name": "Spirit Of Ivory",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "游戏过程中邪恶玩家的总数最多能比初始设置多一名。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/9f/Spiritofivory.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9C%A3%E6%B4%81%E4%B9%8B%E9%AD%82"
+    },
+    {
+      "name": "地狱藏书员",
+      "english_name": "Hell's Librarian",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "当说书人宣布安静时，仍在说话的玩家可能会遭遇一些不好的事情。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/69/Hellslibrarian.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9C%B0%E7%8B%B1%E8%97%8F%E4%B9%A6%E5%91%98"
+    },
+    {
+      "name": "天使",
+      "english_name": "Angel",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "对新玩家的死亡负最大责任的人，可能会遭遇一些不好的事情。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/83/Angel.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A4%A9%E4%BD%BF"
+    },
+    {
+      "name": "失败的上帝",
+      "english_name": "Deus Ex Fiasco",
+      "role_type": "传奇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每局游戏至少一次，说书人将会出现失误，但会纠正并公开承认自己曾处理有误。",
+      "image": null,
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%A4%B1%E8%B4%A5%E7%9A%84%E4%B8%8A%E5%B8%9D"
+    },
+    {
+      "name": "小提琴手",
+      "english_name": "Fiddler",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "每局游戏限一次，恶魔可以秘密选择一名对立阵营的玩家，所有玩家要表决：这两名玩家中谁的阵营获胜。（平局邪恶阵营获胜）",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/fc/Fiddler.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%B0%8F%E6%8F%90%E7%90%B4%E6%89%8B"
+    },
+    {
+      "name": "摆渡人",
+      "english_name": "Ferryman",
+      "role_type": "传奇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "在游戏的最后一天，所有已死亡玩家会重新获得投票标记。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c8/Ferryman.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%91%86%E6%B8%A1%E4%BA%BA"
+    },
+    {
+      "name": "末日预言者",
+      "english_name": "Doomsayer",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "如果大于等于四名玩家存活，每名当前存活的玩家可以公开要求你杀死一名与他阵营相同的玩家（每名玩家限一次）。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/6/6c/Doomsayer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9C%AB%E6%97%A5%E9%A2%84%E8%A8%80%E8%80%85"
+    },
+    {
+      "name": "灯神",
+      "english_name": "Djinn",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "使用灯神的相克规则。所有玩家都会知道其内容。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/c/c4/Djinn.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%81%AF%E7%A5%9E"
+    },
+    {
+      "name": "玩具匠",
+      "english_name": "Toymaker",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "恶魔可以在夜晚选择放弃攻击（每局游戏至少一次）。邪恶玩家照常获取初始信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/30/Toymaker.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%8E%A9%E5%85%B7%E5%8C%A0"
+    },
+    {
+      "name": "赦令承旨",
+      "english_name": "Royal Messenger",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "解除所有角色能力在进行选择时的限制条件。",
+      "image": null,
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%B5%A6%E4%BB%A4%E6%89%BF%E6%97%A8"
+    },
+    {
+      "name": "革命者",
+      "english_name": "Revolutionary",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "公开声明一对邻座玩家本局游戏一直保持同一阵营。每局游戏限一次，他们中的一人可能被当作其他的角色/阵营。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/a/ac/Revolutionary.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%9D%A9%E5%91%BD%E8%80%85"
+    },
+    {
+      "name": "骗人精",
+      "english_name": "Fibbin",
+      "role_type": "传奇角色",
+      "scripts": [],
+      "ability": "每局游戏限一次，一名善良玩家可能会得知“有问题”的信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/90/Fibbin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%AA%97%E4%BA%BA%E7%B2%BE"
+    },
+    {
+      "name": "麒麟",
+      "english_name": "Qi Lin",
+      "role_type": "传奇角色",
+      "scripts": [
+        "华灯初上"
+      ],
+      "ability": "在游戏的最后一天，最幸运的玩家身上会发生一些好的事情。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/9b/Qilin.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%BA%92%E9%BA%9F"
+    },
+    {
+      "name": "印度教教徒",
+      "english_name": "Hindu",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "最先死亡的四名玩家会立刻以相同阵营的旅行者转世重生。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/b/b4/Hindu.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%8D%B0%E5%BA%A6%E6%95%99%E6%95%99%E5%BE%92"
+    },
+    {
+      "name": "园丁",
+      "english_name": "Gardener",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "由说书人来为所有玩家派发角色。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/19/Gardener.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%9B%AD%E4%B8%81"
+    },
+    {
+      "name": "异术士",
+      "english_name": "Zenomancer",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "一名或多名玩家各自拥有一个目标。当达成目标后，他会获得一条正确信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/8/81/Zenomancer.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E5%BC%82%E6%9C%AF%E5%A3%AB"
+    },
+    {
+      "name": "教皇",
+      "english_name": "Pope",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "会有重复的善良角色在场。他们也可能是恶魔的伪装。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/2/26/Pope.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%95%99%E7%9A%87"
+    },
+    {
+      "name": "暴风捕手",
+      "english_name": "Storm Catcher",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "游戏开始时，你要宣布一个善良角色。如果该角色在场，他只能死于处决，但所有邪恶玩家会在首个夜晚得知他是哪一名玩家。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/30/Stormcatcher.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E6%9A%B4%E9%A3%8E%E6%8D%95%E6%89%8B"
+    },
+    {
+      "name": "私货商人",
+      "english_name": "Bootlegger",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "这个剧本包含有自制角色或自制规则。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/9/97/Bootlegger.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E7%A7%81%E8%B4%A7%E5%95%86%E4%BA%BA"
+    },
+    {
+      "name": "腹语师",
+      "english_name": "Ventriloquist",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "如果一名玩家在被提名时“疯狂”地证明自己是一个新的角色，他可能不会死于当天的处决。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/3/35/Ventriloquist.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%85%B9%E8%AF%AD%E5%B8%88"
+    },
+    {
+      "name": "讷神",
+      "english_name": "God of Ug",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "会有一顶讷帽。当玩家戴着讷帽的时候，只能说单音节词，但投票算作两票。如果违反规则，讷帽会被转移。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/f/f7/Godofug.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%AE%B7%E7%A5%9E"
+    },
+    {
+      "name": "诡诈杰克",
+      "english_name": "Knaves",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "场上有两位说书人：一人说真话，一人说假话。每局游戏限一次，他们可能会在黄昏互换。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/5/5d/Knaves.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E8%AF%A1%E8%AF%88%E6%9D%B0%E5%85%8B"
+    },
+    {
+      "name": "遗忘之门",
+      "english_name": "Tor",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "玩家不知道自己的角色和阵营。当他们死亡时才会得知这些信息。",
+      "image": "https://clocktower-wiki.gstonegames.com/images/1/1f/Tor.png",
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%81%97%E5%BF%98%E4%B9%8B%E9%97%A8"
+    },
+    {
+      "name": "首席律师",
+      "english_name": "Big Wig",
+      "role_type": "奇遇角色",
+      "scripts": [
+        "实验性角色"
+      ],
+      "ability": "每个被提名者要选择一名玩家：在投票前，只有他可以发言，并且他要“疯狂”地证明被提名者是善良的，否则他可能死亡。",
+      "image": null,
+      "url": "https://clocktower-wiki.gstonegames.com/index.php?title=%E9%A6%96%E5%B8%AD%E5%BE%8B%E5%B8%88"
+    }
+  ]
+}
