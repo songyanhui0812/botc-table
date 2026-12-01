@@ -47,9 +47,13 @@ python -m unittest discover -s tests
 服务器需要 Docker Engine + Compose 插件，宿主机 nginx 反代到 `127.0.0.1:3008`。
 
 ```bash
+# 目录不存在时先 clone
 git clone https://github.com/songyanhui0812/botc-table.git /root/botc-table
+
 cd /root/botc-table
-sudo HOST_KEY='你的说书人口令' bash deploy/docker/install.sh
+git pull --ff-only
+sudo bash deploy/docker/install.sh
+# 按提示输入说书人口令；也可以 sudo env HOST_KEY='...' bash deploy/docker/install.sh
 ```
 
 仓库可以放在任意目录，`install.sh` 会按实际路径生成 systemd 服务，不依赖 `/opt/botc`。

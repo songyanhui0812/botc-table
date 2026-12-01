@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # 在服务器仓库根目录执行：
-#   sudo HOST_KEY='你的说书人口令' bash deploy/docker/install.sh
+#   sudo bash deploy/docker/install.sh
+# 或非交互：
+#   sudo env HOST_KEY='你的说书人口令' bash deploy/docker/install.sh
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
