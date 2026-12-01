@@ -30,7 +30,7 @@ APP_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 #: 当前这一局的大厅数据（进程内，重启即清空）
 _LOCK = threading.Lock()
 _UPLOAD_LOCK = threading.Lock()
-_DEPLOY_LOCK = threading.Lock()
+_DEPLOY_LOCK = threading.RLock()  # _deploy_log 会在持锁时再次进入，必须可重入
 STATE: dict[str, Any] = {"session": None}
 DEPLOY_STATE: dict[str, Any] = {"running": False, "ok": None, "version": "", "error": "", "log": []}
 

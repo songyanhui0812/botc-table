@@ -223,6 +223,11 @@ class LobbyServerTest(unittest.TestCase):
         status = self.call("/api/deploy/status", host=True)
         self.assertFalse(status["running"])
 
+    def test_deploy_lock_is_reentrant(self):
+        # 更新接口会在持有 _DEPLOY_LOCK 时调用 _deploy_log 写日志；
+        # 普通 Lock 会在这里自我死锁，状态接口也会一起卡住。
+        self.assertIsInstance(lobby._DEPLOY_LOCK, type(threading.RLock()))
+
     def test_upload_script_json(self):
         tmp = tempfile.mkdtemp()
         old_upload, old_scripts = self.httpd.upload_dir, self.httpd.scripts_path
