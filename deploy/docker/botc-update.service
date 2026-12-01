@@ -1,0 +1,10 @@
+[Unit]
+Description=Update BOTC Docker container from GitHub
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/botc
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/opt/botc/deploy/docker/botc-update.sh

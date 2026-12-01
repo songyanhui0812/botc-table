@@ -369,6 +369,32 @@ class TestRender(unittest.TestCase):
         ):
             self.assertTrue(marker in template, f"缺少上传/更新按钮标记：{marker}")
 
+    def test_docker_deployment_files(self):
+        paths = [
+            "Dockerfile",
+            "docker-compose.yml",
+            "deploy/docker/botc-update.sh",
+            "deploy/docker/botc-update.service",
+            "deploy/docker/botc-update.timer",
+            "deploy/docker/install.sh",
+        ]
+        for rel in paths:
+            self.assertTrue(os.path.exists(os.path.join(ROOT, rel)), f"缺少 Docker 部署文件：{rel}")
+        with open(os.path.join(ROOT, "Dockerfile"), encoding="utf-8") as fh:
+            dockerfile = fh.read()
+        self.assertIn("EXPOSE 3008", dockerfile)
+        self.assertIn("PORT=3008", dockerfile)
+        with open(os.path.join(ROOT, "docker-compose.yml"), encoding="utf-8") as fh:
+            compose = fh.read()
+        for marker in ("127.0.0.1:3008:3008", "BOTC_DOCKER", "BOTC_TRIGGER", "update-trigger"):
+            self.assertIn(marker, compose)
+        with open(os.path.join(ROOT, "deploy", "docker", "botc-update.sh"), encoding="utf-8") as fh:
+            script = fh.read()
+        self.assertIn("docker compose up -d --build", script)
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        self.assertIn("data.docker", template)
+
     def test_phase_record_vote_log_and_death_choice(self):
         with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
             template = fh.read()

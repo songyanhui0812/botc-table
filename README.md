@@ -15,7 +15,7 @@
 | --- | --- |
 | `panel/` | 说书人面板模板、夜晚顺序纯逻辑（`night_logic.js`）与构建脚本（生成单文件 HTML） |
 | `player/` | 玩家端 + 大厅服务器（纯标准库 HTTP，二维码用 vendor/segno） |
-| `deploy/` | 服务器面板「更新服务器」：从 GitHub 拉取 main + systemd 重启 |
+| `deploy/` | 服务器面板「更新服务器」：systemd 拉取重启 / Docker 宿主机 timer 重建 |
 | `engine/` | 规则计算：配比、夜晚顺序、相克、标记文本 |
 | `scriptjson/` | 社区剧本 JSON 解析 |
 | `data/` | 三个小快照（`index.json` / `night_order.json` / `jinx.json`）；完整数据由 crawler 仓库产出 |
@@ -42,11 +42,24 @@ Windows 可直接双击 `start-server.bat`。
 python -m unittest discover -s tests
 ```
 
-## 部署
+## 部署（Docker）
 
-- 服务器：Ubuntu + systemd，`HOST_KEY='...' bash deploy.sh`
-- 默认端口 8777；线上用 nginx 反代到 80（域名 `clocktower.rabbula.com`）
-- 更新：`.\publish.ps1 -Message "改了啥"`（打包 → scp → 解压 → 重启）
+服务器需要 Docker Engine + Compose 插件，宿主机 nginx 反代到 `127.0.0.1:3008`。
+
+```bash
+git clone https://github.com/songyanhui0812/botc-table.git /opt/botc
+cd /opt/botc
+sudo HOST_KEY='你的说书人口令' bash deploy/docker/install.sh
+```
+
+- 容器：`botc`，监听容器内 `3008`，映射到宿主机 `127.0.0.1:3008`
+- 数据：`./data` 挂载到 `/app/data`，上传的剧本会保留
+- 更新触发器：`./update-trigger` 挂载到 `/trigger`
+- 更新：`git push` 后在主持人页面点「更新服务器」；宿主机 `botc-update.timer` 会拉取 main、`docker compose up -d --build`
+- 更新日志：`journalctl -u botc-update.service -f`
+- 容器日志：`docker logs -f botc`
+
+旧的 systemd 方式仍可用：`HOST_KEY='...' bash deploy.sh`（监听 8777）。
 
 ## 数据更新（重建面板时才需要）
 

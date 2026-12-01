@@ -1,0 +1,17 @@
+services:
+  botc:
+    build: .
+    image: botc-table:latest
+    container_name: botc
+    restart: always
+    ports:
+      # 只给本机 nginx 用；服务器 nginx 反代到 127.0.0.1:3008
+      - "127.0.0.1:3008:3008"
+    environment:
+      HOST_KEY: ${HOST_KEY:?请在 .env 里设置 HOST_KEY}
+      PORT: "3008"
+      BOTC_DOCKER: "1"
+      BOTC_TRIGGER: /trigger/update
+    volumes:
+      - ./data:/app/data
+      - ./update-trigger:/trigger

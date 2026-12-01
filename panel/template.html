@@ -2424,7 +2424,7 @@ function openDeployModal() {
     '更新服务器',
     `<div class="modal-hint">从 GitHub 拉取最新的 <b>main</b> 分支，然后重启服务器。<br>
      请确认要上线的改动已经 push 到 GitHub。本按钮不会在服务器上提交或推送本地代码。</div>
-     <div class="modal-hint">只有部署在 Linux + systemd 的服务器面板可用；本地面板会提示先 push。</div>`,
+     <div class="modal-hint">支持 Linux + systemd 和 Docker 部署；Docker 会由宿主机重新拉取并重建容器。本地面板会提示先 push。</div>`,
     '<button class="btn" id="mCancel">取消</button><button class="btn primary" id="deployStart">开始更新</button>',
     () => {
       document.getElementById('mCancel').onclick = closeDeployModal;
@@ -2444,10 +2444,15 @@ async function startDeploy() {
     });
     const data = await res.json().catch(() => ({ error: '服务器返回异常' }));
     if (!res.ok || data.error) { toast(data.error || '更新服务器失败'); if (button) { button.disabled = false; button.textContent = '开始更新'; } return; }
-    document.getElementById('modalBody').innerHTML = `<div class="deploy-done">已从 GitHub 拉取最新 main${data.commit ? `（${esc(data.commit)}）` : ''}。<br>服务器将在几秒后重启，稍后刷新本页即可使用新版本。</div>`;
+    const docker = !!data.docker;
+    document.getElementById('modalBody').innerHTML = `<div class="deploy-done">${
+      docker
+        ? '已触发 Docker 更新：宿主机将拉取 main、重建容器并重启。构建可能需要几十秒，稍后刷新本页。'
+        : `已从 GitHub 拉取最新 main${data.commit ? `（${esc(data.commit)}）` : ''}。<br>服务器将在几秒后重启，稍后刷新本页即可使用新版本。`
+    }</div>`;
     const cancel = document.getElementById('mCancel');
     if (cancel) { cancel.textContent = '关闭'; cancel.onclick = closeDeployModal; }
-    setTimeout(() => { try { location.reload(); } catch (e) {} }, 8000);
+    setTimeout(() => { try { location.reload(); } catch (e) {} }, docker ? 20000 : 8000);
   } catch (e) {
     toast('更新服务器失败：' + (e.message || '连不上服务器'));
     if (button) { button.disabled = false; button.textContent = '开始更新'; }

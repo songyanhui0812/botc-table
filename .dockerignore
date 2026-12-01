@@ -11,3 +11,6 @@ data/bili
 examples/*.png
 *.pyc
 .host_key
+.env
+update-trigger
+server*.log

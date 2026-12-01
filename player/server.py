@@ -981,7 +981,8 @@ class Handler(BaseHTTPRequestHandler):
                 return _json(self, {"error": "只有说书人能更新服务器"}, 403)
             if os.name == "nt":
                 return _json(self, {"error": "更新服务器只能在部署的 Linux 服务器面板使用；本地请先 push 到 GitHub"}, 400)
-            if not os.path.isdir(os.path.join(APP_ROOT, ".git")):
+            docker_mode = os.environ.get("BOTC_DOCKER") == "1"
+            if not docker_mode and not os.path.isdir(os.path.join(APP_ROOT, ".git")):
                 return _json(self, {"error": "服务器不是 git 仓库，无法从 GitHub 拉取"}, 400)
             with _DEPLOY_LOCK:
                 if DEPLOY_STATE["running"]:

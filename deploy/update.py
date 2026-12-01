@@ -1,7 +1,11 @@
 """服务器端「更新服务器」：从 GitHub 拉取 main，然后重启 botc。
 
+支持两种服务器形态：
+* systemd：直接 fetch/reset + systemctl restart；
+* Docker：容器里没有 systemd，只写 /trigger/update，由宿主机上的
+  botc-update.timer 拉取、重建容器并重启。
+
 这个按钮的语义是**服务器自己拉取**，不是从本地开发机提交/推送/发版。
-所以只有部署在 Linux + systemd 的服务器面板能用；本地面板会提示去推送 GitHub。
 """
 
 from __future__ import annotations
@@ -10,6 +14,7 @@ import os
 import shlex
 import shutil
 import subprocess
+import time
 from typing import Callable
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -74,7 +79,25 @@ def plan() -> dict:
 
 
 def server_update(log: Log = _log_default, dry_run: bool = False) -> dict:
-    """fetch origin/main -> reset --hard origin/main -> 3 秒后重启 botc。"""
+    """Docker 写触发器；systemd 则 fetch/reset + 延迟重启 botc。"""
+    if os.environ.get("BOTC_DOCKER") == "1":
+        trigger = os.environ.get("BOTC_TRIGGER", "/trigger/update")
+        parent = os.path.dirname(trigger)
+        if not os.path.isdir(parent):
+            raise DeployError("Docker 更新触发器目录没有挂载：/trigger")
+        if dry_run:
+            return {"ok": True, "dryRun": True, "docker": True, "trigger": trigger}
+        with open(trigger, "w", encoding="utf-8") as fh:
+            fh.write(str(time.time()) + "\n")
+        log(f"已写入 Docker 更新触发器：{trigger}")
+        return {
+            "ok": True,
+            "docker": True,
+            "version": read_version(),
+            "trigger": trigger,
+            "restarting": True,
+        }
+
     if not is_git_repo():
         raise DeployError("当前目录不是 git 仓库，无法从 GitHub 拉取")
     if os.name == "nt" or not shutil.which("systemctl"):

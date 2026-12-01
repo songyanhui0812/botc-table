@@ -1,11 +1,22 @@
 # 更新日志
 
-版本号采用 `v主.次.修`（如 `v1.0.2`）。每个版本都会打 git tag 并在 GitHub Releases 里生成说明，可随时回退：
+版本号采用 `v主.次.修`（如 `v1.1.0`）。每个版本都会打 git tag 并在 GitHub Releases 里生成说明，可随时回退：
 
 ```bash
-git checkout v1.0.2          # 查看某个版本
+git checkout v1.1.0          # 查看某个版本
 git checkout main            # 回到最新
 ```
+
+---
+
+## v1.1.0 — 2026-12-01
+
+### Docker 部署
+- 容器默认监听 `3008`，`docker-compose.yml` 映射到宿主机 `127.0.0.1:3008`
+- 「更新服务器」支持 Docker：容器只写 `/trigger/update`，宿主机 `botc-update.timer` 每 2 秒检查，执行 `git fetch/reset main` + `docker compose up -d --build`
+- 新增 `deploy/docker/install.sh`、`botc-update.sh`、`botc-update.service`、`botc-update.timer`
+- 宿主机数据目录 `./data` 和更新触发器 `./update-trigger` 挂载进容器
+- systemd 部署方式保留，两种环境共用同一个按钮
 
 ---
 

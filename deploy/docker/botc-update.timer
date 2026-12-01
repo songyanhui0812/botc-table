@@ -1,0 +1,10 @@
+[Unit]
+Description=Check BOTC Docker update trigger every 2 seconds
+
+[Timer]
+OnBootSec=5s
+OnUnitActiveSec=2s
+Unit=botc-update.service
+
+[Install]
+WantedBy=timers.target

@@ -11,3 +11,5 @@ data/*
 !data/night_order.json
 !data/jinx.json
 .deploy_base
+.env
+update-trigger/
