@@ -3,7 +3,8 @@
 #   sudo HOST_KEY='你的说书人口令' bash deploy/docker/install.sh
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
+APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$APP_DIR"
 
 if ! command -v docker >/dev/null 2>&1; then
   echo "缺少 docker，先安装 Docker Engine"
@@ -31,7 +32,8 @@ if [ ! -f .env ]; then
   echo "已写入 .env（HOST_KEY 已保存，注意不要提交）"
 fi
 
-install -m 0644 deploy/docker/botc-update.service /etc/systemd/system/botc-update.service
+sed "s|__APP_DIR__|${APP_DIR}|g" deploy/docker/botc-update.service > /etc/systemd/system/botc-update.service
+chmod 0644 /etc/systemd/system/botc-update.service
 install -m 0644 deploy/docker/botc-update.timer /etc/systemd/system/botc-update.timer
 systemctl daemon-reload
 systemctl enable --now botc-update.timer

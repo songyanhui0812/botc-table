@@ -1,11 +1,21 @@
 # 更新日志
 
-版本号采用 `v主.次.修`（如 `v1.1.0`）。每个版本都会打 git tag 并在 GitHub Releases 里生成说明，可随时回退：
+版本号采用 `v主.次.修`（如 `v1.1.1`）。每个版本都会打 git tag 并在 GitHub Releases 里生成说明，可随时回退：
 
 ```bash
-git checkout v1.1.0          # 查看某个版本
+git checkout v1.1.1          # 查看某个版本
 git checkout main            # 回到最新
 ```
+
+---
+
+## v1.1.1 — 2026-12-01
+
+### 修复
+- Docker 更新脚本不再硬编码 `/opt/botc`：`botc-update.sh` 根据自身位置定位仓库，`install.sh` 按实际目录生成 systemd 服务
+- 支持把仓库放在 `/root/botc-table` 或任意目录
+- README 的 Docker 部署示例改为 `/root/botc-table`
+- `publish.ps1` 新增 `-RemoteDir` 参数，可指定服务器仓库目录（systemd 旧方式）
 
 ---
 

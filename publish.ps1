@@ -2,10 +2,12 @@
 # 用法：
 #   .\publish.ps1                         # 默认服务器
 #   .\publish.ps1 -Server root@1.2.3.4    # 指定服务器
-#   .\publish.ps1 -Message "加了抽牌动画"
+#   .\publish.ps1 -RemoteDir /root/botc-table  # 指定服务器仓库目录
+#   .\publish.ps1 -Message "加了抽牌动画"  # systemd 专用；Docker 用面板按钮更新
 param(
     [string]$Server = "root@192.144.172.119",
-    [string]$Message = "update"
+    [string]$Message = "update",
+    [string]$RemoteDir = "/opt/botc"
 )
 
 $ErrorActionPreference = "Stop"
@@ -41,11 +43,15 @@ try {
 }
 Write-Host "    $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"
 
-Write-Host "==> 3/4 上传到 $Server" -ForegroundColor Cyan
-scp $zip "${Server}:/opt/"
+$remoteParent = $RemoteDir.Substring(0, $RemoteDir.LastIndexOf("/"))
+$remoteName = $RemoteDir.Substring($RemoteDir.LastIndexOf("/") + 1)
+if ([string]::IsNullOrWhiteSpace($remoteParent)) { $remoteParent = "/" }
 
-Write-Host "==> 4/4 解压并重启服务" -ForegroundColor Cyan
-ssh $Server "cd /opt && unzip -o -q botc-table.zip -d botc && systemctl restart botc && sleep 1 && systemctl is-active botc"
+Write-Host "==> 3/4 上传到 $Server" -ForegroundColor Cyan
+scp $zip "${Server}:$remoteParent/botc-table.zip"
+
+Write-Host "==> 4/4 解压并重启服务（$RemoteDir）" -ForegroundColor Cyan
+ssh $Server "cd '$remoteParent' && unzip -o -q 'botc-table.zip' -d '$remoteName' && systemctl restart botc && sleep 1 && systemctl is-active botc"
 
 Write-Host ""
 Write-Host "发布完成，打开： http://$($Server.Split('@')[1]):8777/host" -ForegroundColor Green

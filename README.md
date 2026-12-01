@@ -47,10 +47,12 @@ python -m unittest discover -s tests
 服务器需要 Docker Engine + Compose 插件，宿主机 nginx 反代到 `127.0.0.1:3008`。
 
 ```bash
-git clone https://github.com/songyanhui0812/botc-table.git /opt/botc
-cd /opt/botc
+git clone https://github.com/songyanhui0812/botc-table.git /root/botc-table
+cd /root/botc-table
 sudo HOST_KEY='你的说书人口令' bash deploy/docker/install.sh
 ```
+
+仓库可以放在任意目录，`install.sh` 会按实际路径生成 systemd 服务，不依赖 `/opt/botc`。
 
 - 容器：`botc`，监听容器内 `3008`，映射到宿主机 `127.0.0.1:3008`
 - 数据：`./data` 挂载到 `/app/data`，上传的剧本会保留

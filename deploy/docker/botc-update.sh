@@ -2,7 +2,8 @@
 # 宿主机 systemd timer 每 2 秒调用一次；只有面板写了 trigger 才真正更新。
 set -euo pipefail
 
-cd /opt/botc
+APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+cd "$APP_DIR"
 [ -f update-trigger/update ] || exit 0
 rm -f update-trigger/update
 

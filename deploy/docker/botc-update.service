@@ -5,6 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-WorkingDirectory=/opt/botc
+# __APP_DIR__ 由 install.sh 替换成实际仓库路径
+WorkingDirectory=__APP_DIR__
 Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-ExecStart=/opt/botc/deploy/docker/botc-update.sh
+ExecStart=__APP_DIR__/deploy/docker/botc-update.sh

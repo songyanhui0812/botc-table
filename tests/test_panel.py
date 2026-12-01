@@ -391,6 +391,14 @@ class TestRender(unittest.TestCase):
         with open(os.path.join(ROOT, "deploy", "docker", "botc-update.sh"), encoding="utf-8") as fh:
             script = fh.read()
         self.assertIn("docker compose up -d --build", script)
+        self.assertNotIn("/opt/botc", script)
+        with open(os.path.join(ROOT, "deploy", "docker", "botc-update.service"), encoding="utf-8") as fh:
+            service = fh.read()
+        self.assertIn("__APP_DIR__", service)
+        with open(os.path.join(ROOT, "deploy", "docker", "install.sh"), encoding="utf-8") as fh:
+            installer = fh.read()
+        self.assertIn("sed", installer)
+        self.assertIn("APP_DIR", installer)
         with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
             template = fh.read()
         self.assertIn("data.docker", template)
