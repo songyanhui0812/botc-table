@@ -6,7 +6,8 @@ tests
 data/raw
 data/images
 data/rag
-data/scripts
+data/scripts/icons
+data/scripts/uploads
 data/bili
 examples/*.png
 *.pyc
