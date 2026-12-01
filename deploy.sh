@@ -44,8 +44,8 @@ if systemctl is-active --quiet botc; then
   PUBLIC="$(meta http://metadata.tencentyun.com/latest/meta-data/public-ipv4)"
   if [ -z "$PUBLIC" ]; then PUBLIC="$(hostname -I | awk '{print $1}')"; fi
   echo "部署完成："
-  echo "  说书人： http://${IP}:${PORT}/host"
-  echo "  玩家：   http://${IP}:${PORT}/"
+  echo "  说书人： http://${PUBLIC}:${PORT}/host"
+  echo "  玩家：   http://${PUBLIC}:${PORT}/"
   echo "  口令：   ${HOST_KEY}"
   echo "（如果上面是 10.x/172.x 内网地址，请换成云控制台里的公网 IP）"
   echo "（记得在腾讯云控制台「防火墙」放行 TCP ${PORT}）"
