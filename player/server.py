@@ -1,7 +1,8 @@
 """玩家端大厅：一个只用标准库的小服务器。
 
 * ``/``      玩家页面（选座位坐下、等待开始、开始后翻看自己的身份）
-* ``/host``  说书人面板（由 ``--panel`` 指定，默认 examples/night_panel.html）
+* ``/host``  说书人面板（默认由服务器从 data/ 构建的轻量面板；也可用 ``--panel`` 指定单文件面板）
+* ``/icons/*`` 角色缩略图（服务器版面板按需加载）
 * ``/api/*`` JSON 接口
 
 一次只维护一局（说书人重新「创建大厅」就覆盖），够用且省事。
@@ -10,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import io
 import json
 import os
@@ -761,24 +763,41 @@ setInterval(tick, 1500);
 """
 
 
-def _json(handler: BaseHTTPRequestHandler, payload: dict, status: int = 200) -> None:
-    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+def _send(
+    handler: BaseHTTPRequestHandler,
+    body: bytes,
+    content_type: str,
+    status: int = 200,
+    cache_control: str = "no-store",
+    gzip_ok: bool = True,
+) -> None:
+    """发送字节响应；大一点的文本响应按需 gzip（图标本身已压缩，跳过）。"""
+    accept = handler.headers.get("Accept-Encoding", "")
+    if gzip_ok and "gzip" in accept and len(body) >= 512:
+        body = gzip.compress(body)
+        handler.send_response(status)
+        handler.send_header("Content-Type", content_type)
+        handler.send_header("Content-Encoding", "gzip")
+        handler.send_header("Vary", "Accept-Encoding")
+        handler.send_header("Content-Length", str(len(body)))
+        handler.send_header("Cache-Control", cache_control)
+        handler.end_headers()
+        handler.wfile.write(body)
+        return
     handler.send_response(status)
-    handler.send_header("Content-Type", "application/json; charset=utf-8")
+    handler.send_header("Content-Type", content_type)
     handler.send_header("Content-Length", str(len(body)))
-    handler.send_header("Cache-Control", "no-store")
+    handler.send_header("Cache-Control", cache_control)
     handler.end_headers()
     handler.wfile.write(body)
 
 
+def _json(handler: BaseHTTPRequestHandler, payload: dict, status: int = 200) -> None:
+    _send(handler, json.dumps(payload, ensure_ascii=False).encode("utf-8"), "application/json; charset=utf-8", status)
+
+
 def _html(handler: BaseHTTPRequestHandler, body: str, status: int = 200) -> None:
-    data = body.encode("utf-8")
-    handler.send_response(status)
-    handler.send_header("Content-Type", "text/html; charset=utf-8")
-    handler.send_header("Content-Length", str(len(data)))
-    handler.send_header("Cache-Control", "no-store")
-    handler.end_headers()
-    handler.wfile.write(data)
+    _send(handler, body.encode("utf-8"), "text/html; charset=utf-8", status)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -828,6 +847,26 @@ class Handler(BaseHTTPRequestHandler):
         self.server.panel_cache = (st.st_mtime_ns, st.st_size, html)  # type: ignore[attr-defined]
         return html
 
+    def _serve_icon(self, name: str) -> None:
+        """服务器版图标：从 data/web-icons/ 按需返回，浏览器可缓存。
+
+        缩略图文件名本身是百分号编码的（和 URL 一致），所以这里按原样匹配，
+        不做 unquote，避免和磁盘上的文件名对不上。
+        """
+        if not name or ".." in name or "/" in name or "\\" in name:
+            return _json(self, {"error": "bad icon"}, 404)
+        icons_dir = getattr(self.server, "icons_dir", None) or os.path.join(APP_ROOT, "data", "web-icons")
+        file_path = os.path.join(icons_dir, name)
+        if not os.path.isfile(file_path):
+            return _json(self, {"error": "not found"}, 404)
+        try:
+            with open(file_path, "rb") as fh:
+                data = fh.read()
+        except OSError:
+            return _json(self, {"error": "not found"}, 404)
+        content_type = "image/png" if name.lower().endswith(".png") else "application/octet-stream"
+        _send(self, data, content_type, cache_control="public, max-age=86400, immutable", gzip_ok=False)
+
     def _is_host(self) -> bool:
         key = getattr(self.server, "host_key", "")
         return bool(key) and self._cookies().get("botc_host") == key
@@ -840,6 +879,8 @@ class Handler(BaseHTTPRequestHandler):
     # ---------------------------------------------------------------- routes
     def do_GET(self) -> None:  # noqa: N802
         path = self.path.split("?", 1)[0]
+        if path.startswith("/icons/"):
+            return self._serve_icon(path[len("/icons/"):])
         if path == "/":
             return _html(self, PLAYER_PAGE)
         if path == "/host":
@@ -858,7 +899,7 @@ class Handler(BaseHTTPRequestHandler):
                 return _html(self, LOGIN_PAGE)
             panel = self._panel_html()
             if panel is None:
-                return _html(self, "<p>没有找到说书人面板文件，请用 --panel 指定。</p>", 404)
+                return _html(self, "<p>面板构建失败：请确认 data/roles.jsonl 等数据已提交，或改用 --panel 指定一个单文件面板。</p>", 404)
             return _html(self, panel)
         if path == "/api/host-link":
             if not self._is_host():
@@ -1223,6 +1264,17 @@ def load_or_create_key(key_file: str | None, explicit: str | None) -> str:
     return secrets.token_urlsafe(12)
 
 
+def _build_panel_html() -> str | None:
+    """服务器版面板：从 git 里提交的 data/ 构建（图标走 /icons/，不内联）。"""
+    try:
+        from panel.build import build_server_html
+
+        return build_server_html()
+    except Exception as exc:  # noqa: BLE001 - 数据缺失时给可读日志，不打断启动
+        print(f"[panel] 服务器面板构建失败（缺 data/？）：{exc}", flush=True)
+        return None
+
+
 def create_server(
     port: int = 8777,
     host: str = "0.0.0.0",
@@ -1232,12 +1284,15 @@ def create_server(
     upload_dir: str | None = None,
     scripts_path: str | None = None,
     night_book_path: str | None = None,
+    icons_dir: str | None = None,
 ) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer((host, port), Handler)
     server.host_key = load_or_create_key(key_file, host_key)  # type: ignore[attr-defined]
     server.upload_dir = upload_dir or os.path.join(APP_ROOT, "data", "scripts", "uploads")  # type: ignore[attr-defined]
     server.scripts_path = scripts_path or os.path.join(APP_ROOT, "data", "scripts", "scripts.jsonl")  # type: ignore[attr-defined]
     server.night_book_path = night_book_path or os.path.join(APP_ROOT, "data", "night_order.json")  # type: ignore[attr-defined]
+    server.icons_dir = icons_dir or os.path.join(APP_ROOT, "data", "web-icons")  # type: ignore[attr-defined]
+
     panel_html = None
     if panel_path:
         try:
@@ -1245,8 +1300,13 @@ def create_server(
                 panel_html = handle.read()
         except OSError:
             panel_html = None
+    if panel_html is None:
+        # 没指定 --panel（或文件不存在）：服务器自己从 data/ 构建轻量面板
+        panel_html = _build_panel_html()
+
     server.panel_html = panel_html  # type: ignore[attr-defined]
-    server.panel_path = panel_path  # type: ignore[attr-defined]
+    # panel_path 只在「读文件」模式下有意义；构建模式下置空，走内存缓存
+    server.panel_path = panel_path if (panel_path and panel_html is not None and os.path.exists(panel_path)) else None  # type: ignore[attr-defined]
     server.panel_cache = None  # type: ignore[attr-defined]
     return server
 
@@ -1266,7 +1326,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="血染钟楼 · 玩家端大厅")
     parser.add_argument("--port", type=int, default=8777)
     parser.add_argument("--host", default="0.0.0.0")
-    parser.add_argument("--panel", default=os.path.join("examples", "night_panel.html"))
+    parser.add_argument("--panel", default=None, help="可选：指定已构建的单文件面板；不填则服务器从 data/ 自己构建轻量面板")
     parser.add_argument(
         "--host-key",
         default="",

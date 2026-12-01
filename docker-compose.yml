@@ -13,5 +13,7 @@ services:
       BOTC_DOCKER: "1"
       BOTC_TRIGGER: /trigger/update
     volumes:
-      - ./data:/app/data
+      # data 已提交进 git（角色数据 + 缩略图），随镜像自带；
+      # 只把「上传剧本」目录挂出来，跨重建保留。
+      - ./data/scripts/uploads:/app/data/scripts/uploads
       - ./update-trigger:/trigger

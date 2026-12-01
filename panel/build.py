@@ -15,12 +15,20 @@ import re
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import quote
 
 from engine.jinx import load_rules
 from engine.night import load_book
 from engine.setup import BASE_DISTRIBUTION, ScriptIndex, build_setup
 from engine.tokens import for_role
-from .icons import DEFAULT_IMAGES, icon_for, icon_from_url
+from .icons import (
+    DEFAULT_IMAGES,
+    fetch_icon_bytes,
+    find_icon,
+    icon_for,
+    icon_from_url,
+    write_thumbnail,
+)
 from scriptjson.bili_links import normalize_name
 
 TEMPLATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "template.html")
@@ -29,6 +37,10 @@ DEFAULT_OUT = "night_panel.html"
 DEFAULT_ICON_SIZE = 64  # 整本目录都要带图，64px 是清晰度和体积的平衡点
 CUSTOM_ICON_LIMIT = 600  # 自制角色最多尝试补前 N 个（含失败重试），成功约一半
 CUSTOM_ICON_SIZE = 48   # 自制头像用 48px，体积只有官方的 1/3
+
+#: 服务器版面板：图标不走 data URI，而是引用提交在 data/web-icons/ 的缩略图
+WEB_ICONS_DIR = "data/web-icons"
+ICON_URL_PREFIX = "/icons/"
 
 #: 页面里可切换的板子（有序，官方剧本在前）
 SELECTABLE_SCRIPTS = [
@@ -128,7 +140,92 @@ def _scripts_with_roles(index: ScriptIndex) -> list[str]:
     return out
 
 
-def build_catalog(index: ScriptIndex, icons_dir: str, icon_size: int, with_icons: bool) -> dict:
+def icon_file_name(name: str) -> str:
+    """角色名 -> 缩略图文件名（百分号编码，和 data/images/ 的命名规则一致）。"""
+    return quote(name, safe="") + ".png"
+
+
+def icon_url_for(name: str, thumbnails_dir: str, prefix: str = ICON_URL_PREFIX) -> str | None:
+    """服务器版图标 URL：缩略图文件存在才返回路径，否则 None（前端用首字兜底）。"""
+    if thumbnails_dir and os.path.exists(os.path.join(thumbnails_dir, icon_file_name(name))):
+        return prefix + icon_file_name(name)
+    return None
+
+
+def build_thumbnails(
+    index: ScriptIndex,
+    extras: dict,
+    icons_dir: str,
+    out_dir: str,
+    size: int = DEFAULT_ICON_SIZE,
+    custom_limit: int = CUSTOM_ICON_LIMIT,
+    cache_dir: str = "data/scripts/icons",
+) -> int:
+    """生成提交进 git 的缩略图（官方角色从 data/images/，自制角色从图床下载）。
+
+    只在本地构建时调用；服务器直接读这些已提交的文件，不重新下载。
+    """
+    os.makedirs(out_dir, exist_ok=True)
+    made = 0
+
+    # 官方角色：data/images/<角色名>.png -> 缩略图
+    for name in index.roles:
+        src = find_icon(name, icons_dir)
+        if not src:
+            continue
+        try:
+            with open(src, "rb") as fh:
+                raw = fh.read()
+        except OSError:
+            continue
+        if write_thumbnail(raw, os.path.join(out_dir, icon_file_name(name)), size):
+            made += 1
+
+    # 自制角色：按被引用次数从多到少，最多补前 N 个（并发下载，图床连挂就跳过）
+    targets = [(name, extras[name]["image"]) for name in extras if extras[name].get("image")]
+    targets.sort(key=lambda item: extras[item[0]].get("scripts", 0), reverse=True)
+    targets = targets[:custom_limit]
+    if not targets:
+        return made
+
+    dead_hosts: set[str] = set()
+    fails: dict[str, int] = {}
+    lock = threading.Lock()
+
+    def host_of(url: str) -> str:
+        return url.split("/")[2] if "//" in url else ""
+
+    def work(item):
+        name, url = item
+        host = host_of(url)
+        with lock:
+            if host in dead_hosts:
+                return 0
+        raw = fetch_icon_bytes(url, cache_dir=cache_dir, timeout=10)
+        if not raw:
+            with lock:
+                fails[host] = fails.get(host, 0) + 1
+                if fails[host] >= 2:
+                    dead_hosts.add(host)
+            return 0
+        if write_thumbnail(raw, os.path.join(out_dir, icon_file_name(name)), CUSTOM_ICON_SIZE):
+            return 1
+        return 0
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        made += sum(pool.map(work, targets))
+    return made
+
+
+def build_catalog(
+    index: ScriptIndex,
+    icons_dir: str,
+    icon_size: int,
+    with_icons: bool,
+    icon_mode: str = "inline",
+    icons_url_prefix: str = ICON_URL_PREFIX,
+    thumbnails_dir: str | None = None,
+) -> dict:
     catalog: dict[str, dict] = {}
     for name, record in index.roles.items():
         tokens = for_role(record)
@@ -138,7 +235,8 @@ def build_catalog(index: ScriptIndex, icons_dir: str, icon_size: int, with_icons
             "s": record.get("scripts") or [],
             "k": tokens,
         }
-        if with_icons:
+        # 服务器版（url）不在这里塞图标，等 build_library 补完自制角色后再统一赋值
+        if with_icons and icon_mode == "inline":
             icon = icon_for(name, icons_dir, icon_size)
             if icon:
                 entry["i"] = icon
@@ -424,14 +522,17 @@ def build_payload(
     with_icons: bool = True,
     custom_icons: bool = True,
     custom_icon_limit: int = CUSTOM_ICON_LIMIT,
+    icon_mode: str = "inline",
+    icons_url_prefix: str = ICON_URL_PREFIX,
+    thumbnails_dir: str | None = None,
 ) -> dict:
     if index is None and not os.path.exists(roles_path):
         raise SystemExit(
             f"缺少 {roles_path}\n"
             "面板需要爬虫数据：先在 botc-crawler 仓库运行\n"
             "  python -m crawler --out data\n"
-            "然后把 data/roles.jsonl 和 data/scripts/ 复制到本仓库的 data/ 目录。\n"
-            "（仓库里已带构建好的 examples/night_panel.html，只跑服务器不需要重建面板）"
+            "然后把 data/roles.jsonl 和 data/scripts/ 复制到本仓库的 data/ 目录，\n"
+            "并运行 python -m panel build-server 重新生成 data/web-icons/ 缩略图。"
         )
     index = index or ScriptIndex.load(roles_path)
     setup = build_setup((script,), players, index=index, seed=seed)
@@ -457,7 +558,7 @@ def build_payload(
             }
         )
 
-    catalog = build_catalog(index, icons_dir, icon_size, with_icons)
+    catalog = build_catalog(index, icons_dir, icon_size, with_icons, icon_mode, icons_url_prefix, thumbnails_dir)
     data_dir = os.path.dirname(roles_path) or "."
     extras = load_extras(os.path.join(data_dir, "scripts", "extra_roles.jsonl"))
     links = load_bili_links(os.path.join(data_dir, "scripts", "bili_links.json"))
@@ -470,13 +571,20 @@ def build_payload(
         night_book=night_book,
     )
     custom_icon_count = 0
-    if with_icons and custom_icons:
-        custom_icon_count = attach_custom_icons(
-            catalog,
-            extras,
-            limit=custom_icon_limit,
-            cache_dir=os.path.join(data_dir, "scripts", "icons"),
-        )
+    if with_icons:
+        if icon_mode == "url" and thumbnails_dir:
+            # 服务器版：图标统一指向提交好的缩略图文件（官方 + 自制都覆盖）
+            for name in list(catalog):
+                url = icon_url_for(name, thumbnails_dir, icons_url_prefix)
+                if url:
+                    catalog[name]["i"] = url
+        elif custom_icons:
+            custom_icon_count = attach_custom_icons(
+                catalog,
+                extras,
+                limit=custom_icon_limit,
+                cache_dir=os.path.join(data_dir, "scripts", "icons"),
+            )
     travelers = sorted(n for n, r in index.roles.items() if r.get("role_type") == "旅行者")
 
     return {
@@ -519,6 +627,35 @@ def render(payload: dict, template_path: str = TEMPLATE) -> str:
     # 纯逻辑单独成文件，方便 tests/night_logic.test.js 用 Node 直接测
     html = template.replace("/*__NIGHT_LOGIC__*/", night_logic)
     return html.replace("/*__DATA__*/null", data)
+
+
+def build_server_html(
+    script: str = "暗流涌动",
+    players: int = 8,
+    seed: int = 1,
+    roles_path: str = "data/roles.jsonl",
+    icons_dir: str = DEFAULT_IMAGES,
+    icons_out: str = WEB_ICONS_DIR,
+) -> str:
+    """服务器版面板 HTML：数据仍内联，但图标走 ``/icons/`` URL。
+
+    缩略图由本地 ``build_thumbnails`` 预生成并提交到 git；服务器构建时不再下载、
+    也不再依赖 Pillow，只把 catalog 里的 ``i`` 指向缩略图路径。
+    """
+    index = ScriptIndex.load(roles_path)
+    payload = build_payload(
+        script,
+        players,
+        seed,
+        index=index,
+        roles_path=roles_path,
+        icons_dir=icons_dir,
+        with_icons=True,
+        custom_icons=False,
+        icon_mode="url",
+        thumbnails_dir=icons_out,
+    )
+    return render(payload)
 
 
 def build(

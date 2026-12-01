@@ -38,14 +38,12 @@ def find_icon(role: str, images_dir: str = DEFAULT_IMAGES) -> str | None:
     return None
 
 
-def to_data_uri(path: str, size: int = DEFAULT_SIZE) -> str:
-    with open(path, "rb") as fh:
-        raw = fh.read()
+def resize_png_bytes(raw: bytes, size: int = DEFAULT_SIZE) -> bytes:
+    """把图片缩到 ``size`` 内并转成 PNG；没有 Pillow 或失败就原样返回。"""
     try:
         from PIL import Image  # 可选依赖，只用于构建
     except ImportError:
-        return "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
-
+        return raw
     try:
         image = Image.open(io.BytesIO(raw))
         image = image.convert("RGBA")
@@ -53,11 +51,26 @@ def to_data_uri(path: str, size: int = DEFAULT_SIZE) -> str:
         buffer = io.BytesIO()
         image.save(buffer, format="PNG", optimize=True)
         payload = buffer.getvalue()
-        if len(payload) < len(raw):
-            return "data:image/png;base64," + base64.b64encode(payload).decode("ascii")
+        return payload if len(payload) < len(raw) else raw
     except Exception:
-        pass
-    return "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+        return raw
+
+
+def to_data_uri(path: str, size: int = DEFAULT_SIZE) -> str:
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    return "data:image/png;base64," + base64.b64encode(resize_png_bytes(raw, size)).decode("ascii")
+
+
+def write_thumbnail(raw: bytes, out_path: str, size: int = DEFAULT_SIZE) -> bool:
+    """把图片缩放后落盘成缩略图文件，返回是否成功。"""
+    try:
+        os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        with open(out_path, "wb") as fh:
+            fh.write(resize_png_bytes(raw, size))
+        return True
+    except OSError:
+        return False
 
 
 def icon_for(role: str, images_dir: str = DEFAULT_IMAGES, size: int = DEFAULT_SIZE) -> str | None:
@@ -82,8 +95,8 @@ def _cache_path(url: str, cache_dir: str) -> str:
     return os.path.join(cache_dir, digest + ext)
 
 
-def icon_from_url(url: str, cache_dir: str = "data/scripts/icons", size: int = DEFAULT_SIZE, timeout: int = 10) -> str | None:
-    """下载（带缓存）并缩成 data URI；失败返回 None，调用方继续用首字兜底。"""
+def fetch_icon_bytes(url: str, cache_dir: str = "data/scripts/icons", timeout: int = 10) -> bytes | None:
+    """下载（带缓存）返回原始字节；失败返回 None。"""
     if not url or not url.startswith("http"):
         return None
     path = _cache_path(url, cache_dir)
@@ -107,6 +120,15 @@ def icon_from_url(url: str, cache_dir: str = "data/scripts/icons", size: int = D
         except Exception:
             return None
     try:
-        return to_data_uri(path, size)
-    except Exception:
+        with open(path, "rb") as fh:
+            return fh.read()
+    except OSError:
         return None
+
+
+def icon_from_url(url: str, cache_dir: str = "data/scripts/icons", size: int = DEFAULT_SIZE, timeout: int = 10) -> str | None:
+    """下载（带缓存）并缩成 data URI；失败返回 None，调用方继续用首字兜底。"""
+    raw = fetch_icon_bytes(url, cache_dir=cache_dir, timeout=timeout)
+    if not raw:
+        return None
+    return "data:image/png;base64," + base64.b64encode(resize_png_bytes(raw, size)).decode("ascii")

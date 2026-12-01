@@ -6,4 +6,4 @@ ENV PYTHONUNBUFFERED=1
 ENV PORT=3008
 
 EXPOSE 3008
-CMD ["sh", "-c", "python -m player.server --port ${PORT} --host 0.0.0.0 --panel examples/night_panel.html"]
+CMD ["sh", "-c", "python -m player.server --port ${PORT} --host 0.0.0.0"]

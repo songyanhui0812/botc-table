@@ -26,7 +26,7 @@ After=network.target
 WorkingDirectory=${APP_DIR}
 Environment=HOST_KEY=${HOST_KEY}
 Environment=PORT=${PORT}
-ExecStart=/usr/bin/python3 -m player.server --port ${PORT} --panel examples/night_panel.html
+ExecStart=/usr/bin/python3 -m player.server --port ${PORT}
 Restart=always
 RestartSec=3
 

@@ -6,10 +6,25 @@ tmp_*/
 .venv/
 *.log
 .DS_Store
+# data/ 只提交「服务器构建面板所需」的输入 + 缩略图；
+# 爬虫原图 / 中间产物 / 下载缓存仍留在本地，不进 git。
 data/*
 !data/index.json
 !data/night_order.json
 !data/jinx.json
+!data/roles.jsonl
+!data/scripts/
+data/scripts/*
+!data/scripts/scripts.jsonl
+!data/scripts/extra_roles.jsonl
+!data/scripts/bili_links.json
+!data/scripts/index.json
+!data/web-icons/
+
+# 单文件面板是本地构建的发布产物，不进 git
+night_panel.html
+examples/night_panel.html
+server/panel.html
 .deploy_base
 .env
 update-trigger/
