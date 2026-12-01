@@ -1,11 +1,21 @@
 # 更新日志
 
-版本号采用 `v主.次.修`（如 `v1.0.0`）。每个版本都会打 git tag 并在 GitHub Releases 里生成说明，可随时回退：
+版本号采用 `v主.次.修`（如 `v1.0.1`）。每个版本都会打 git tag 并在 GitHub Releases 里生成说明，可随时回退：
 
 ```bash
-git checkout v1.0.0          # 查看某个版本
+git checkout v1.0.1          # 查看某个版本
 git checkout main            # 回到最新
 ```
+
+---
+
+## v1.0.1 — 2026-12-01
+
+### 修复
+- 「更新服务器」改为**服务器端从 GitHub 拉取 main 并重启**，不再从本地面板提交、推送或创建 Release
+- 更新按钮只在部署的 Linux + systemd 服务器面板可用；本地面板会提示先 `git push`
+- 服务器首次需是 git checkout，之后在 Web 端一键 `fetch/reset main` + `systemctl restart botc`
+- 部署说明与 README 同步修正
 
 ---
 

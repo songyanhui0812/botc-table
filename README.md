@@ -15,7 +15,7 @@
 | --- | --- |
 | `panel/` | 说书人面板模板、夜晚顺序纯逻辑（`night_logic.js`）与构建脚本（生成单文件 HTML） |
 | `player/` | 玩家端 + 大厅服务器（纯标准库 HTTP，二维码用 vendor/segno） |
-| `deploy/` | 面板「更新服务器」：提交推送、GitHub Release、增量 scp + systemd 重启 |
+| `deploy/` | 服务器面板「更新服务器」：从 GitHub 拉取 main + systemd 重启 |
 | `engine/` | 规则计算：配比、夜晚顺序、相克、标记文本 |
 | `scriptjson/` | 社区剧本 JSON 解析 |
 | `data/` | 三个小快照（`index.json` / `night_order.json` / `jinx.json`）；完整数据由 crawler 仓库产出 |

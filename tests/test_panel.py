@@ -365,7 +365,7 @@ class TestRender(unittest.TestCase):
             'id="uploadScriptBtn"', 'id="scriptFile"', 'id="deployBtn"',
             "function mergeUploadedScript", "function loadUploadedScripts",
             "function uploadScriptFile", "function openDeployModal", "function startDeploy",
-            "/api/scripts/upload", "/api/deploy/status", "deploy-log",
+            "/api/scripts/upload", "/api/deploy", "deploy-done", "从 GitHub 拉取最新",
         ):
             self.assertTrue(marker in template, f"缺少上传/更新按钮标记：{marker}")
 

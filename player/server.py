@@ -43,11 +43,11 @@ def _deploy_log(message: str) -> None:
             del log[: len(log) - 500]
 
 
-def _run_deploy(notes: str) -> None:
+def _run_deploy() -> None:
     try:
-        from deploy.update import deploy
+        from deploy.update import server_update
 
-        result = deploy(notes, log=_deploy_log)
+        result = server_update(log=_deploy_log)
         with _DEPLOY_LOCK:
             DEPLOY_STATE["ok"] = True
             DEPLOY_STATE["version"] = result.get("version", "")
@@ -979,20 +979,34 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/deploy":
             if not self._is_host():
                 return _json(self, {"error": "只有说书人能更新服务器"}, 403)
+            if os.name == "nt":
+                return _json(self, {"error": "更新服务器只能在部署的 Linux 服务器面板使用；本地请先 push 到 GitHub"}, 400)
             if not os.path.isdir(os.path.join(APP_ROOT, ".git")):
-                return _json(self, {"error": "当前服务器不是开发机；请在本地面板执行更新"}, 400)
-            notes = str(body.get("notes") or "").strip()
-            if not notes:
-                return _json(self, {"error": "请填写本次更新内容"}, 400)
+                return _json(self, {"error": "服务器不是 git 仓库，无法从 GitHub 拉取"}, 400)
             with _DEPLOY_LOCK:
                 if DEPLOY_STATE["running"]:
                     return _json(self, {"error": "已有更新正在进行"}, 409)
                 DEPLOY_STATE.update({
                     "running": True, "ok": None, "version": "", "error": "", "log": [],
                 })
-                _deploy_log("开始更新…")
-            threading.Thread(target=_run_deploy, args=(notes,), daemon=True).start()
-            return _json(self, {"ok": True, "running": True})
+                _deploy_log("开始从 GitHub 拉取…")
+            try:
+                from deploy.update import server_update
+
+                result = server_update(log=_deploy_log)
+                with _DEPLOY_LOCK:
+                    DEPLOY_STATE["ok"] = True
+                    DEPLOY_STATE["version"] = result.get("version", "")
+                return _json(self, {"ok": True, **result})
+            except Exception as exc:  # noqa: BLE001 - 把可读错误给面板
+                _deploy_log(f"更新失败：{exc}")
+                with _DEPLOY_LOCK:
+                    DEPLOY_STATE["ok"] = False
+                    DEPLOY_STATE["error"] = str(exc)
+                return _json(self, {"error": str(exc)}, 400)
+            finally:
+                with _DEPLOY_LOCK:
+                    DEPLOY_STATE["running"] = False
         if path == "/api/scripts/upload":
             if not self._is_host():
                 return _json(self, {"error": "只有说书人能上传剧本"}, 403)

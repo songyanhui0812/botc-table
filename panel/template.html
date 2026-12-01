@@ -472,6 +472,10 @@
     margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
     background: #f7f2e7; font-size: 12px; line-height: 1.65;
   }
+  .deploy-done {
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px;
+    background: #f7f2e7; font-size: 13px; line-height: 1.8; color: var(--ink);
+  }
   .modal-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
   .modal-foot .btn.danger { color: var(--blood); border-color: #e8c9c9; }
   .roster-item .edit-dot { margin-left: auto; font-size: 11px; color: #c9bba4; visibility: hidden; }
@@ -2410,10 +2414,7 @@ async function uploadScriptFile(file) {
 }
 
 /* ---------------------------------------------------------------- 更新服务器 */
-let deployPoll = null;
-
 function closeDeployModal() {
-  if (deployPoll) { clearInterval(deployPoll); deployPoll = null; }
   closeModal();
 }
 
@@ -2421,9 +2422,9 @@ function openDeployModal() {
   if (!lobbyHosted()) { toast('需要先通过服务器打开面板，才能更新服务器'); return; }
   openModal(
     '更新服务器',
-    `<label class="modal-field">本次更新内容<textarea id="deployNotes" placeholder="例如：修复首夜顺序、增加投票记录"></textarea></label>
-     <div class="modal-hint">会提交本地改动、推送到 GitHub、创建 Release，再把变化的文件增量上传到服务器并重启。
-     只能在本地面板执行；服务器端不能反向推送本地改动。</div>`,
+    `<div class="modal-hint">从 GitHub 拉取最新的 <b>main</b> 分支，然后重启服务器。<br>
+     请确认要上线的改动已经 push 到 GitHub。本按钮不会在服务器上提交或推送本地代码。</div>
+     <div class="modal-hint">只有部署在 Linux + systemd 的服务器面板可用；本地面板会提示先 push。</div>`,
     '<button class="btn" id="mCancel">取消</button><button class="btn primary" id="deployStart">开始更新</button>',
     () => {
       document.getElementById('mCancel').onclick = closeDeployModal;
@@ -2433,39 +2434,23 @@ function openDeployModal() {
 }
 
 async function startDeploy() {
-  const notesEl = document.getElementById('deployNotes');
-  const notes = notesEl ? notesEl.value.trim() : '';
-  if (!notes) { toast('请先填写本次更新内容'); return; }
-  document.getElementById('deployStart').disabled = true;
-  document.getElementById('deployStart').textContent = '正在更新…';
+  const button = document.getElementById('deployStart');
+  if (button) { button.disabled = true; button.textContent = '正在更新…'; }
   try {
     const res = await fetch('/api/deploy', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notes }),
+      body: '{}',
     });
     const data = await res.json().catch(() => ({ error: '服务器返回异常' }));
-    if (!res.ok || data.error) { toast(data.error || '更新服务器失败'); return; }
-    document.getElementById('modalBody').innerHTML = '<pre class="deploy-log" id="deployLog">正在提交、推送、部署…</pre>';
-    document.getElementById('mCancel').textContent = '关闭';
-    document.getElementById('mCancel').onclick = closeDeployModal;
-    if (deployPoll) clearInterval(deployPoll);
-    deployPoll = setInterval(async () => {
-      try {
-        const statusRes = await fetch('/api/deploy/status', { cache: 'no-store' });
-        const status = await statusRes.json();
-        const log = document.getElementById('deployLog');
-        if (log) log.textContent = (status.log || []).join('\n');
-        if (!status.running) {
-          clearInterval(deployPoll);
-          deployPoll = null;
-          if (status.ok) toast(`服务器已更新${status.version ? `：v${status.version}` : ''}`);
-          else toast(status.error || '更新失败，请看日志');
-        }
-      } catch (e) { /* 继续轮询 */ }
-    }, 1200);
+    if (!res.ok || data.error) { toast(data.error || '更新服务器失败'); if (button) { button.disabled = false; button.textContent = '开始更新'; } return; }
+    document.getElementById('modalBody').innerHTML = `<div class="deploy-done">已从 GitHub 拉取最新 main${data.commit ? `（${esc(data.commit)}）` : ''}。<br>服务器将在几秒后重启，稍后刷新本页即可使用新版本。</div>`;
+    const cancel = document.getElementById('mCancel');
+    if (cancel) { cancel.textContent = '关闭'; cancel.onclick = closeDeployModal; }
+    setTimeout(() => { try { location.reload(); } catch (e) {} }, 8000);
   } catch (e) {
     toast('更新服务器失败：' + (e.message || '连不上服务器'));
+    if (button) { button.disabled = false; button.textContent = '开始更新'; }
   }
 }
 

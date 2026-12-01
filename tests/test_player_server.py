@@ -216,8 +216,10 @@ class LobbyServerTest(unittest.TestCase):
         self.assertTrue(me["revealed"])
 
     def test_deploy_endpoint_validation(self):
-        self.assertIn("error", self.call("/api/deploy", {"notes": "x"}))
-        self.assertIn("error", self.call("/api/deploy", {"notes": ""}, host=True))
+        self.assertIn("error", self.call("/api/deploy", {}))
+        if os.name == "nt":
+            # 本地面板不允许执行服务器更新
+            self.assertIn("error", self.call("/api/deploy", {}, host=True))
         status = self.call("/api/deploy/status", host=True)
         self.assertFalse(status["running"])
 
