@@ -2871,7 +2871,7 @@ async function nextGame() {
 
 async function startLobby() {
   try {
-    const res = await lobbyApi('/api/start', { hostToken: state.lobbyToken });
+    const res = await lobbyApi('/api/start', { ...buildLobbyPayload(), hostToken: state.lobbyToken });
     if (res.error) { toast(res.error); return; }
     if (!state.record) {
       startRecord();

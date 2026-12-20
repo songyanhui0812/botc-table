@@ -87,6 +87,43 @@ def _new_session(script: str, seats: list[dict], role_info: dict, host_name: str
     }
 
 
+def _apply_game_setup(session: dict, body: dict, *, require_all_seats: bool = False) -> str | None:
+    """按座位号更新配置，保留玩家和凭证。开局前先校验整桌，避免混用新旧身份。"""
+    seats = body.get("seats", [])
+    if not isinstance(seats, list):
+        return "座位配置不正确"
+    updates = {}
+    for item in seats:
+        if not isinstance(item, dict):
+            return "座位配置不正确"
+        try:
+            seat = int(item.get("seat"))
+        except (TypeError, ValueError):
+            return "座位号不对"
+        role = item.get("role")
+        if not isinstance(role, str) or not role.strip():
+            if require_all_seats:
+                return f"请先给 {seat} 号位分配角色"
+            continue
+        updates[seat] = item
+    if require_all_seats and (len(updates) != len(seats) or updates.keys() != session["seats"].keys()):
+        return "座位与大厅不一致，请核对人数或重新创建大厅"
+
+    for seat, item in updates.items():
+        info = session["seats"].get(seat)
+        if info is not None:
+            info["role"] = item["role"]
+            info["cover"] = item.get("cover") or None
+            info["locked"] = bool(item.get("locked"))
+    if isinstance(body.get("roleInfo"), dict):
+        session["role_info"] = body["roleInfo"]
+    if isinstance(body.get("board"), dict):
+        session["board"] = body["board"]
+    if body.get("script"):
+        session["script"] = str(body["script"])
+    return None
+
+
 def _qr_svg(text: str) -> str | None:
     """生成二维码 SVG（优先用随项目 vendor 的 segno，纯 Python）。"""
     try:
@@ -544,15 +581,16 @@ function cardTransform(x, y, rot) {
 }
 
 function showDraw(me) {
-  $('drawCard').hidden = false;
-  $('roleCard').hidden = true;
-  $('boardCard').hidden = true;
   const count = (me.board && me.board.players) || (lobby && lobby.seats && lobby.seats.length) || 8;
   const stage = $('drawStage');
   const takenList = (me.takenCards || []).filter(i => i !== me.card);
   const takenKey = takenList.join(',');
+  // 仅在抽牌页仍打开时复用牌面。上一局抽过的牌已移除一次性点击监听。
   if (!$('drawCard').hidden && stage.dataset.count === String(count)
       && stage.dataset.taken === takenKey && stage.children.length) return;
+  $('drawCard').hidden = false;
+  $('roleCard').hidden = true;
+  $('boardCard').hidden = true;
   stage.dataset.count = String(count);
   stage.dataset.taken = takenKey;
   stage.classList.remove('dimmed', 'ready', 'shown');
@@ -948,9 +986,8 @@ class Handler(BaseHTTPRequestHandler):
                     return _json(self, {"active": False})
                 for seat, info in session["seats"].items():
                     if info["token"] and info["token"] == token:
-                        display = (info.get("cover") or info["role"]) if session["started"] else None
-                        role = display
-                        info_role = (session["role_info"] or {}).get(display) or (session["role_info"] or {}).get(info["role"]) or {}
+                        role = (info.get("cover") or info["role"]) if session["started"] else None
+                        info_role = session["role_info"].get(role, {}) if role else {}
                         return _json(self, {
                             "active": True,
                             "seat": seat,
@@ -1117,17 +1154,9 @@ class Handler(BaseHTTPRequestHandler):
                     return _json(self, {"error": "还没有大厅"}, 400)
                 if body.get("hostToken") != session["host_token"]:
                     return _json(self, {"error": "说书人凭证不对"}, 403)
-                seats = body.get("seats") or []
-                for item in seats:
-                    try:
-                        seat = int(item.get("seat"))
-                    except (TypeError, ValueError):
-                        continue
-                    info = session["seats"].get(seat)
-                    role = item.get("role")
-                    if info is not None and role:
-                        info["role"] = str(role)
-                        info["cover"] = (item.get("cover") or None)
+                error = _apply_game_setup(session, body)
+                if error:
+                    return _json(self, {"error": error}, 400)
                 for info in session["seats"].values():
                     info["revealed"] = False
                     info["card"] = None
@@ -1135,12 +1164,6 @@ class Handler(BaseHTTPRequestHandler):
                     info["dead_vote"] = False
                 session["taken_cards"] = {}
                 session["started"] = False
-                if isinstance(body.get("roleInfo"), dict):
-                    session["role_info"] = body["roleInfo"]
-                if isinstance(body.get("board"), dict):
-                    session["board"] = body["board"]
-                if body.get("script"):
-                    session["script"] = str(body["script"])
                 players = sum(1 for i in session["seats"].values() if i["player"])
                 return _json(self, {"ok": True, "players": players, "seats": len(session["seats"])})
 
@@ -1213,6 +1236,13 @@ class Handler(BaseHTTPRequestHandler):
                     return _json(self, {"error": "还没有大厅"}, 400)
                 if body.get("hostToken") != session["host_token"]:
                     return _json(self, {"error": "说书人凭证不对"}, 403)
+                if session["started"]:
+                    return _json(self, {"error": "游戏已经开始了"}, 409)
+                # 旧面板只传 hostToken。新面板在同一把锁内同步最终配置并开放抽牌。
+                if "seats" in body:
+                    error = _apply_game_setup(session, body, require_all_seats=True)
+                    if error:
+                        return _json(self, {"error": error}, 400)
                 session["started"] = True
                 return _json(self, {"ok": True})
 

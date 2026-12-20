@@ -93,12 +93,14 @@ class LobbyServerTest(unittest.TestCase):
 
     def test_me_hides_role_before_start(self):
         created = self.create()
-        joined = self.call("/api/join", {"seat": 3, "name": "阿明"})
+        joined = self.call("/api/join", {"seat": 1, "name": "阿明"})
         me = self.call(f"/api/me?token={joined['token']}")
         self.assertTrue(me["active"])
-        self.assertEqual(me["seat"], 3)
+        self.assertEqual(me["seat"], 1)
         self.assertFalse(me["started"])
         self.assertIsNone(me["role"])
+        self.assertEqual(me["roleInfo"], {})
+        self.assertEqual(me["icon"], "")
 
         denied = self.call("/api/start", {"hostToken": "wrong"}, host=True)
         self.assertIn("error", denied)
@@ -106,7 +108,55 @@ class LobbyServerTest(unittest.TestCase):
         self.call("/api/start", {"hostToken": created["hostToken"]}, host=True)
         me = self.call(f"/api/me?token={joined['token']}")
         self.assertTrue(me["started"])
-        self.assertEqual(me["role"], "角色3")
+        self.assertEqual(me["role"], "角色1")
+
+    def test_start_uses_latest_roles_for_seated_players(self):
+        created = self.call("/api/session", {"seats": [
+            {"seat": 1, "role": "酒鬼", "cover": "洗衣妇"},
+            {"seat": 2, "role": "僧侣"},
+        ]}, host=True)
+        a = self.call("/api/join", {"seat": 1, "name": "甲"})
+        b = self.call("/api/join", {"seat": 2, "name": "乙"})
+        setup = {
+            "hostToken": created["hostToken"],
+            "script": "暗流涌动",
+            "seats": [
+                {"seat": 1, "role": "镇长", "locked": True},
+                {"seat": 2, "role": "酒鬼", "cover": "占卜师"},
+            ],
+            "roleInfo": {"镇长": {"a": "镇长能力"}, "占卜师": {"a": "占卜师能力"}},
+            "board": {"script": "暗流涌动"},
+        }
+        self.assertTrue(self.call("/api/start", setup, host=True)["ok"])
+        self.assertTrue(self.call("/api/draw", {"token": a["token"], "card": 1})["ok"])
+        me = self.call(f"/api/me?token={a['token']}")
+        self.assertEqual((me["seat"], me["name"], me["role"]), (1, "甲", "镇长"))
+        self.assertEqual(me["roleInfo"]["a"], "镇长能力")
+        self.assertEqual(me["board"]["script"], "暗流涌动")
+        self.assertEqual(self.call("/api/lobby")["script"], "暗流涌动")
+        covered = self.call(f"/api/me?token={b['token']}")
+        self.assertEqual(covered["role"], "占卜师")
+        self.assertEqual(covered["roleInfo"]["a"], "占卜师能力")
+
+        # 重复的开局请求不能改掉已发出的身份或重置抽牌状态。
+        setup["seats"][0]["role"] = "僧侣"
+        self.call("/api/start", setup, host=True)
+        again = self.call(f"/api/me?token={a['token']}")
+        self.assertEqual((again["role"], again["card"]), ("镇长", 1))
+
+    def test_invalid_start_does_not_partially_change_seats(self):
+        created = self.create(2)
+        joined = self.call("/api/join", {"seat": 1, "name": "甲"})
+        auth = {"hostToken": created["hostToken"]}
+        first = {"seat": 1, "role": "镇长"}
+        for seats in ([first], [first, first], [first, {"seat": 2, "role": ""}]):
+            with self.subTest(seats=seats):
+                res = self.call("/api/start", {**auth, "seats": seats}, host=True)
+                self.assertIn("error", res)
+                self.assertFalse(self.call("/api/lobby")["started"])
+        # 用旧面板的开局请求读取原配置，确认失败的请求没有改写第一个座位。
+        self.call("/api/start", auth, host=True)
+        self.assertEqual(self.call(f"/api/me?token={joined['token']}")["role"], "角色1")
 
     def test_newgame_keeps_players(self):
         created = self.create()
