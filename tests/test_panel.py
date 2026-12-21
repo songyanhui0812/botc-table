@@ -351,6 +351,11 @@ class TestRender(unittest.TestCase):
         self.assertIn("function focusPad", template)
         self.assertIn("const el = focusPad();", template)
 
+    def test_start_sends_current_lobby_setup(self):
+        with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
+            template = fh.read()
+        self.assertIn("lobbyApi('/api/start', { ...buildLobbyPayload()", template)
+
     def test_storyteller_lobby_has_no_host_link_or_qr(self):
         with open(os.path.join(ROOT, "panel", "template.html"), encoding="utf-8") as fh:
             template = fh.read()
